@@ -46,12 +46,21 @@ public final class CustomItemView {
         messenger.send(source, Message.error(StaffMessages.Items.NOT_FOUND).prefixed().with("name", name));
     }
 
-    public void info(CommandSourceStack source, SavedItem item) {
+    /** The wands ship with the mod, so nobody saved them and there is no date. */
+    public void builtInRemoval(CommandSourceStack source, String name) {
+        messenger.send(source, Message.error(StaffMessages.Items.BUILT_IN_REMOVE).prefixed().with("name", name));
+    }
+
+    public void info(CommandSourceStack source, SavedItem item, boolean builtIn) {
         messenger.send(source, Message.plain(StaffMessages.Items.INFO_HEADER).prefixed().with("name", item.name()));
         messenger.send(source, Message.plain(StaffMessages.Items.INFO_ID).with("id", "enriquecraft:" + item.name()));
         messenger.send(source, Message.plain(StaffMessages.Items.INFO_ITEM)
                 .with("item", item.stack().getHoverName())
                 .with("count", item.stack().getCount()));
+        if (builtIn) {
+            messenger.send(source, Message.plain(StaffMessages.Items.BUILT_IN_INFO));
+            return;
+        }
         messenger.send(source, Message.plain(StaffMessages.Items.INFO_SAVED_BY).with("player", item.savedByName()));
         messenger.send(source, Message.plain(StaffMessages.Items.INFO_DATE).with("date", Timestamps.dateTime(item.savedAt())));
     }

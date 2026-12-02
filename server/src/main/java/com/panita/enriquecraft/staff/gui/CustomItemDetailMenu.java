@@ -148,14 +148,15 @@ public final class CustomItemDetailMenu extends UiMenu {
     private UiElement controls(UiBuilder builder, SavedItem item) {
         UiElement back = builder.button(ButtonRole.BACK, new ItemStack(Items.OAK_DOOR), factory().text(Messages.Gui.BACK),
                 List.of(), click -> previous().open(click.player()));
-        UiElement delete = builder.button(ButtonRole.DANGER, new ItemStack(Items.LAVA_BUCKET),
+        UiElement none = new UiElement.Spacer();
+        // The items that ship with the mod cannot be deleted, so the place stays empty
+        UiElement delete = service.isBuiltIn(item.name()) ? none : builder.button(ButtonRole.DANGER, new ItemStack(Items.LAVA_BUCKET),
                 factory().text(StaffMessages.Items.DETAIL_DELETE),
                 List.of(factory().text(StaffMessages.Items.DETAIL_DELETE_LORE)), click -> {
                     if (click.isLeft()) {
                         confirmDelete(item).open(click.player());
                     }
                 });
-        UiElement none = new UiElement.Spacer();
         return new UiElement.Row(List.of(back, none, none, none, delete, none, none, none, none));
     }
 
@@ -185,10 +186,14 @@ public final class CustomItemDetailMenu extends UiMenu {
         return copy;
     }
 
-    /** What the mod itself knows: the id, who saved the item and when. */
+    /** What the mod itself knows: the id, who saved the item and when (an item that ships with the mod has no author). */
     private List<Component> ownLines(SavedItem item) {
+        Component id = factory().text(Message.plain(StaffMessages.Items.ENTRY_ID).with("id", CopyText.of("enriquecraft:" + item.name())));
+        if (service.isBuiltIn(item.name())) {
+            return List.of(id, factory().text(StaffMessages.Items.BUILT_IN_INFO));
+        }
         return List.of(
-                factory().text(Message.plain(StaffMessages.Items.ENTRY_ID).with("id", CopyText.of("enriquecraft:" + item.name()))),
+                id,
                 factory().text(Message.plain(StaffMessages.Items.ENTRY_SAVED_BY)
                         .with("player", PlayerHeads.inline(item.savedBy(), Component.literal(item.savedByName())))),
                 factory().text(Message.plain(StaffMessages.Items.ENTRY_DATE)

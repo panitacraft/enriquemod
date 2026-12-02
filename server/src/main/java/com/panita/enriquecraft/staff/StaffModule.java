@@ -5,21 +5,26 @@ import com.panita.enriquecraft.core.framework.inject.ServiceRegistry;
 import com.panita.enriquecraft.core.framework.module.EnriquecraftModule;
 import com.panita.enriquecraft.core.message.Messenger;
 import com.panita.enriquecraft.core.ui.UiService;
+import com.panita.enriquecraft.moderation.service.VoiceChatService;
 import com.panita.enriquecraft.staff.config.StaffConfig;
 import com.panita.enriquecraft.staff.gui.StaffMenus;
 import com.panita.enriquecraft.staff.message.CoordinateView;
 import com.panita.enriquecraft.staff.message.CustomItemView;
 import com.panita.enriquecraft.staff.message.DeathInventoryView;
 import com.panita.enriquecraft.staff.message.StaffMessages;
+import com.panita.enriquecraft.staff.message.WandView;
 import com.panita.enriquecraft.staff.service.CoordinateService;
 import com.panita.enriquecraft.staff.service.CustomItemService;
 import com.panita.enriquecraft.staff.service.DeathInventoryService;
+import com.panita.enriquecraft.staff.service.WandItems;
+import com.panita.enriquecraft.staff.service.WandService;
 
 import java.util.Optional;
 
 /**
  * Tools for the server staff: saved coordinates, saved custom items and death inventory
- * recovery, all under the {@code /staff} command.
+ * recovery, all under the {@code /staff} command, and the wands, which are custom items that act when they hit a player.
+ * Registered after the moderation module, whose voice chat service the wands use.
  */
 public final class StaffModule implements EnriquecraftModule {
 
@@ -34,8 +39,11 @@ public final class StaffModule implements EnriquecraftModule {
         services.register(CoordinateService.class, coordinates);
         services.register(CoordinateView.class, new CoordinateView(services.get(Messenger.class), coordinates));
 
-        CustomItemService customItems = new CustomItemService(services.get(WorldData.class));
+        WandItems wandItems = new WandItems(services.get(UiService.class).factory());
+        CustomItemService customItems = new CustomItemService(services.get(WorldData.class), wandItems::entries);
         services.register(CustomItemService.class, customItems);
+        services.register(WandService.class, new WandService(services.get(StaffConfig.class),
+                services.get(VoiceChatService.class), new WandView(services.get(Messenger.class))));
         services.register(CustomItemView.class, new CustomItemView(services.get(Messenger.class)));
 
         services.register(DeathInventoryService.class,

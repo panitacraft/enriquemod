@@ -137,6 +137,33 @@ class CustomItemServiceTest {
         assertFalse(service.remove("nada"));
     }
 
+    private CustomItemService withBuiltIn() {
+        SavedItem wand = new SavedItem("wand_x", new ItemStack(Items.STICK), new UUID(0L, 0L), "", Instant.EPOCH);
+        WorldData worldData = new WorldData();
+        worldData.attach(directory, MinecraftTestSupport.ops());
+        return new CustomItemService(worldData, () -> List.of(wand));
+    }
+
+    @Test
+    void builtInItemsAreListedAndFoundAmongTheSavedOnes() {
+        CustomItemService items = withBuiltIn();
+        items.save(sword(), "espada", STAFF, "Ana", NOW);
+
+        assertEquals(List.of("espada", "wand_x"), items.names());
+        assertTrue(items.find("WAND_X").isPresent());
+        assertTrue(items.isBuiltIn("wand_x"));
+        assertFalse(items.isBuiltIn("espada"));
+    }
+
+    @Test
+    void aBuiltInNameCannotBeSavedOverAndABuiltInItemCannotBeRemoved() {
+        CustomItemService items = withBuiltIn();
+
+        assertEquals(CustomItemService.AddResult.DUPLICATE, items.save(sword(), "wand_x", STAFF, "Ana", NOW));
+        assertFalse(items.remove("wand_x"));
+        assertTrue(items.find("wand_x").isPresent());
+    }
+
     @Test
     void itemsSurviveARestartWithEveryComponent() {
         ItemStack held = sword();

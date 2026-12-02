@@ -13,23 +13,34 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
- * The saved custom items. Names are lowercase and unique; lookups ignore the case of the input.
+ * The custom items: the ones staff saved and the built-in ones that ship with the mod (the wands), which are listed and handed
+ * out like the others but cannot be saved over or removed. Names are lowercase and unique; lookups ignore the case of the input.
  */
 public final class CustomItemService {
 
     public enum AddResult { ADDED, INVALID_NAME, DUPLICATE }
 
     private final SnbtStore<List<SavedItem>> store;
+    private final Supplier<List<SavedItem>> builtIn;
 
     public CustomItemService(WorldData worldData) {
+        this(worldData, List::of);
+    }
+
+    /** @param builtIn the items that ship with the mod; read at each use, since their text follows the messages file */
+    public CustomItemService(WorldData worldData, Supplier<List<SavedItem>> builtIn) {
         this.store = worldData.register("custom_items.snbt", SavedItem.CODEC.listOf(), List.of());
+        this.builtIn = builtIn;
     }
 
     /** All items, sorted by name. */
     public List<SavedItem> all() {
-        return store.get().stream().sorted(Comparator.comparing(SavedItem::name)).toList();
+        return Stream.concat(builtIn.get().stream(), store.get().stream())
+                .sorted(Comparator.comparing(SavedItem::name)).toList();
     }
 
     public List<String> names() {
@@ -38,7 +49,13 @@ public final class CustomItemService {
 
     public Optional<SavedItem> find(String name) {
         String lookup = name.toLowerCase(Locale.ROOT);
-        return store.get().stream().filter(item -> item.name().equals(lookup)).findFirst();
+        return all().stream().filter(item -> item.name().equals(lookup)).findFirst();
+    }
+
+    /** Whether the name is one of the items that ship with the mod. */
+    public boolean isBuiltIn(String name) {
+        String lookup = name.toLowerCase(Locale.ROOT);
+        return builtIn.get().stream().anyMatch(item -> item.name().equals(lookup));
     }
 
     /**
@@ -62,9 +79,10 @@ public final class CustomItemService {
         return AddResult.ADDED;
     }
 
-    /** Removes an item; returns whether there was one with that name. */
+    /** Removes a saved item; returns whether there was one with that name. A built-in item is never removed. */
     public boolean remove(String name) {
-        Optional<SavedItem> existing = find(name);
+        String lookup = name.toLowerCase(Locale.ROOT);
+        Optional<SavedItem> existing = store.get().stream().filter(item -> item.name().equals(lookup)).findFirst();
         if (existing.isEmpty()) {
             return false;
         }

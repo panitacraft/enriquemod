@@ -21,9 +21,9 @@ public class Enriquecraft implements ModInitializer {
         NetworkProtocol.registerPayloads();
         ModuleManager modules = new ModuleManager(MOD_ID);
         modules.register(new CoreModule());
-        modules.register(new StaffModule());
         modules.register(new AuthModule());
         modules.register(new ModerationModule());
+        modules.register(new StaffModule());
         modules.register(new ChatModule());
         modules.register(new LinkModule());
         modules.register(new ProfileModule());
