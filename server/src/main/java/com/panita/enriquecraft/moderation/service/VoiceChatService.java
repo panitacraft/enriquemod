@@ -7,6 +7,7 @@ import com.panita.enriquecraft.moderation.message.VoiceChatView;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 
@@ -44,6 +45,21 @@ public final class VoiceChatService {
 
     public int unmute(CommandSourceStack source, String player) {
         return forPlayer(source, player, commands -> commands.unmute(player), view::unmuted);
+    }
+
+    /**
+     * Frees several players at once and reports nothing, for a caller that tells its own result. A server without LuckPerms is still
+     * told so. Names that are not a Minecraft name are skipped.
+     *
+     * @return how many players the commands were sent for; 0 when none were
+     */
+    public int unmuteQuietly(CommandSourceStack source, Collection<String> players) {
+        List<String> valid = players.stream().filter(VoiceChatCommands::isPlayerName).toList();
+        if (valid.isEmpty()) {
+            return 0;
+        }
+        List<String> commands = valid.stream().flatMap(player -> commands().unmute(player).stream()).toList();
+        return run(source, commands, () -> { }) == Command.SINGLE_SUCCESS ? valid.size() : 0;
     }
 
     private int forPlayer(CommandSourceStack source, String player, Function<VoiceChatCommands, List<String>> commands,
