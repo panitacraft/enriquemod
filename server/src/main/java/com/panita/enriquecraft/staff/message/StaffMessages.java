@@ -99,6 +99,8 @@ public final class StaffMessages {
         public static final String REMOVED = "Objeto <bold>{name}</bold> eliminado.";
         public static final String NOT_FOUND = "No existe ningún objeto llamado <bold>{name}</bold>.";
         public static final String GIVEN = "Has recibido <bold>{name}</bold>.";
+        public static final String BUILT_IN_REMOVE = "El objeto <bold>{name}</bold> viene con el mod y no se puede eliminar.";
+        public static final String BUILT_IN_INFO = "<gray>Objeto incluido en el mod";
 
         public static final String INFO_HEADER = "<bold>{name}</bold>";
         public static final String INFO_ID = "<gray>ID: <white>{id}";
@@ -146,6 +148,24 @@ public final class StaffMessages {
         public static final String META_OTHER = "Otros datos";
 
         private Items() {
+        }
+    }
+
+    /** The wands of the staff: the items (name and lore) and what they report. */
+    public static final class Wands {
+        public static final String MUTE_NAME = "<red>Varita de silencio";
+        public static final String MUTE_LORE = "<gray>Golpea a un jugador para silenciarlo en el chat de voz.";
+        public static final String UNMUTE_NAME = "<green>Varita de voz";
+        public static final String UNMUTE_LORE = "<gray>Golpea a un jugador para devolverle la voz en el chat de voz.";
+        public static final String TELEPORT_NAME = "<aqua>Varita de traslado";
+        public static final String TELEPORT_LORE = "<gray>Golpea a un jugador para enviarlo al punto definido por el servidor.";
+        public static final String STAFF_ONLY_LORE = "<dark_gray>Solo funciona en manos del staff.";
+
+        public static final String TELEPORTED = "Has enviado a <bold>{player}</bold> a <white>{x}, {y}, {z}</white> en {dimension}.";
+        public static final String DIMENSION_UNAVAILABLE = "La dimensión {dimension} no está disponible.";
+        public static final String BOT_TARGET = "Las varitas solo funcionan con jugadores reales.";
+
+        private Wands() {
         }
     }
 

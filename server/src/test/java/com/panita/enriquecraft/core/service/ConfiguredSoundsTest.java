@@ -1,8 +1,8 @@
-package com.panita.enriquecraft.chat.service;
+package com.panita.enriquecraft.core.service;
 
 import com.panita.enriquecraft.MinecraftTestSupport;
-import com.panita.enriquecraft.core.framework.config.ConfigManager;
 import com.panita.enriquecraft.chat.config.ChatConfig;
+import com.panita.enriquecraft.core.framework.config.ConfigManager;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ShareSoundsTest {
+class ConfiguredSoundsTest {
 
     @TempDir
     Path directory;
@@ -25,14 +25,14 @@ class ShareSoundsTest {
 
     @Test
     void aSoundOfTheGameIsValid() {
-        assertTrue(ShareSounds.isValid("minecraft:entity.player.levelup"));
+        assertTrue(ConfiguredSounds.isValid("minecraft:entity.player.levelup"));
     }
 
     @Test
     void anUnknownSoundOrATextThatIsNotAnIdIsNotValid() {
-        assertFalse(ShareSounds.isValid("minecraft:no.such.sound"));
-        assertFalse(ShareSounds.isValid("Not An Id"));
-        assertFalse(ShareSounds.isValid(""));
+        assertFalse(ConfiguredSounds.isValid("minecraft:no.such.sound"));
+        assertFalse(ConfiguredSounds.isValid("Not An Id"));
+        assertFalse(ConfiguredSounds.isValid(""));
     }
 
     @Test

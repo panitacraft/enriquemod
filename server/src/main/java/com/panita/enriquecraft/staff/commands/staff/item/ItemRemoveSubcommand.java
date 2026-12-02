@@ -41,6 +41,10 @@ public final class ItemRemoveSubcommand implements ModCommand {
 
     private int remove(CommandContext<CommandSourceStack> context) {
         String name = StringArgumentType.getString(context, NAME_ARGUMENT);
+        if (service.isBuiltIn(name)) {
+            view.builtInRemoval(context.getSource(), name);
+            return 0;
+        }
         if (!service.remove(name)) {
             view.notFound(context.getSource(), name);
             return 0;

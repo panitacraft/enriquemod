@@ -48,7 +48,7 @@ public final class ItemInfoSubcommand implements ModCommand {
             view.notFound(context.getSource(), name);
             return 0;
         }
-        view.info(context.getSource(), item.get());
+        view.info(context.getSource(), item.get(), service.isBuiltIn(name));
         return Command.SINGLE_SUCCESS;
     }
 }

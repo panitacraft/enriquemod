@@ -31,13 +31,16 @@ public final class ChatService {
     private final HeldPlayers held;
     private final ChannelSelection selection;
     private final MuteService mutes;
+    private final Mentions mentions;
 
-    public ChatService(ChatTextParser parser, ChatView view, HeldPlayers held, ChannelSelection selection, MuteService mutes) {
+    public ChatService(ChatTextParser parser, ChatView view, HeldPlayers held, ChannelSelection selection, MuteService mutes,
+                       Mentions mentions) {
         this.parser = parser;
         this.view = view;
         this.held = held;
         this.selection = selection;
         this.mutes = mutes;
+        this.mentions = mentions;
     }
 
     /**
@@ -76,7 +79,7 @@ public final class ChatService {
             return List.of();
         }
         List<ServerPlayer> readers = readersOf(server, channel);
-        view.deliver(server, readers, view.externalLine(channel, sender, text.get()));
+        view.deliver(server, readers, view.externalLine(channel, sender, mentions.announce(server, text.get(), null, readers)));
         return readers;
     }
 
@@ -94,7 +97,7 @@ public final class ChatService {
         }
         MinecraftServer server = sender.level().getServer();
         List<ServerPlayer> readers = readersOf(server, channel);
-        view.deliver(server, readers, view.line(sender, channel, text.get()));
+        view.deliver(server, readers, view.line(sender, channel, mentions.announce(server, text.get(), sender, readers)));
         return readers;
     }
 
@@ -138,7 +141,8 @@ public final class ChatService {
         }
         MinecraftServer server = sender.level().getServer();
         List<ServerPlayer> readers = readersOf(server, channel);
-        view.deliver(server, readers, lineOf.apply(text, sender));
+        // The event below keeps the plain text: coloring a name does not change what was said
+        view.deliver(server, readers, lineOf.apply(mentions.announce(server, text, sender, readers), sender));
         ChatEvents.MESSAGE.invoker().onMessage(new ChatEvents.ChatMessage(channel, sender, text.getString(), emote));
         return true;
     }

@@ -1,8 +1,10 @@
 package com.panita.enriquecraft.chat.config;
 
+import com.panita.enriquecraft.MinecraftTestSupport;
 import com.panita.enriquecraft.core.framework.config.ConfigIssue;
 import com.panita.enriquecraft.core.framework.config.ConfigManager;
 import com.panita.enriquecraft.core.framework.config.ConfigReport;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -20,6 +22,12 @@ class ChatConfigTest {
     @TempDir
     Path directory;
 
+    /** The sound settings are checked against the game's registry, so it must exist whichever test runs first. */
+    @BeforeAll
+    static void bootstrap() {
+        MinecraftTestSupport.bootstrap();
+    }
+
     @Test
     void defaultsCarryTheStandardEmojis() {
         ConfigManager manager = new ConfigManager(directory);
@@ -28,6 +36,19 @@ class ChatConfigTest {
 
         assertEquals("<red>❤", config.emojis.get().get(":heart:"));
         assertEquals("<red>❤", config.emojis.get().get("<3"));
+        assertTrue(manager.reload().isClean());
+    }
+
+    @Test
+    void mentionsAndPrivateMessagePingsDefaultToTheAgreedWaits() {
+        ConfigManager manager = new ConfigManager(directory);
+
+        ChatConfig config = manager.bind("chat", ChatConfig.class);
+
+        assertTrue(config.mentionsEnabled.get());
+        assertEquals("&6", config.mentionsColor.get());
+        assertEquals(10, config.mentionsCooldownSeconds.get());
+        assertEquals(5, config.privateMessageCooldownSeconds.get());
         assertTrue(manager.reload().isClean());
     }
 
