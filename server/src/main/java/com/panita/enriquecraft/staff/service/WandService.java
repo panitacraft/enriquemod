@@ -77,7 +77,7 @@ public final class WandService {
             case TELEPORT -> teleport(attacker, target);
         };
         if (done && config.wandPlaySound.get()) {
-            sounds.playAt(level, spot.x, spot.y, spot.z, soundOf(wand));
+            sounds.playAt(level, spot.x, spot.y, spot.z, soundOf(wand), ConfiguredSounds.SOFT_VOLUME);
         }
     }
 

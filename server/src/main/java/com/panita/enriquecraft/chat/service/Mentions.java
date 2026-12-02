@@ -61,7 +61,7 @@ public final class Mentions {
         MentionHighlighter.Highlighted result = MentionHighlighter.highlight(text, names,
                 id -> cooldown.tryUseSeconds(id, tick, config.mentionsCooldownSeconds.get()), color());
         if (config.mentionsPlaySound.get()) {
-            result.mentioned().forEach(id -> sounds.play(players.get(id), config.mentionsSound.get(), ConfiguredSounds.PING_VOLUME));
+            result.mentioned().forEach(id -> sounds.play(players.get(id), config.mentionsSound.get(), ConfiguredSounds.SOFT_VOLUME));
         }
         return result.text();
     }

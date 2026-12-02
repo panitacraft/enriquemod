@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ConfiguredSounds {
 
-    /** The volume of the pings that tell a player they were named or written to: there, but not in the way. */
-    public static final float PING_VOLUME = 0.5f;
+    /** Half volume, for sounds that tell something (a ping, a wand) without taking over: there, but not in the way. */
+    public static final float SOFT_VOLUME = 0.5f;
 
     private static final float VOLUME = 1.0f;
     private static final float PITCH = 1.0f;
@@ -44,14 +44,16 @@ public final class ConfiguredSounds {
     /**
      * Plays the sound at a place, as the game plays its own: the players near it hear it, louder the closer they are. A text that is not
      * a known sound plays nothing.
+     *
+     * @param volume 1 is full
      */
-    public void playAt(ServerLevel level, double x, double y, double z, String id) {
+    public void playAt(ServerLevel level, double x, double y, double z, String id, float volume) {
         @Nullable Identifier parsed = Identifier.tryParse(id);
         if (parsed == null) {
             return;
         }
         BuiltInRegistries.SOUND_EVENT.get(parsed)
-                .ifPresent(sound -> level.playSound(null, x, y, z, sound.value(), SoundSource.PLAYERS, VOLUME, PITCH));
+                .ifPresent(sound -> level.playSound(null, x, y, z, sound.value(), SoundSource.PLAYERS, volume, PITCH));
     }
 
     private static void send(ServerPlayer player, Holder<SoundEvent> sound, float volume) {

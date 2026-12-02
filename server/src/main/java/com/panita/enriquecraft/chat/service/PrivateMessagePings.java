@@ -26,7 +26,7 @@ public final class PrivateMessagePings {
         }
         long tick = receiver.level().getServer().getTickCount();
         if (cooldown.tryUseSeconds(receiver.getUUID(), tick, config.privateMessageCooldownSeconds.get())) {
-            sounds.play(receiver, config.privateMessageSound.get(), ConfiguredSounds.PING_VOLUME);
+            sounds.play(receiver, config.privateMessageSound.get(), ConfiguredSounds.SOFT_VOLUME);
         }
     }
 }
