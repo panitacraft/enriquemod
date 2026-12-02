@@ -25,11 +25,19 @@ public final class ChatPermissions {
     /** Never showing as AFK. Nobody has it unless the permission manager grants it. */
     public static final String AFK_BYPASS = Enriquecraft.MOD_ID + ".chat.afk.bypass";
 
+    /** Being exempt from /ignore: nobody can ignore them, so a warning from staff always arrives. */
+    public static final String IGNORE_EXEMPT = Enriquecraft.MOD_ID + ".chat.ignore.exempt";
+
     private ChatPermissions() {
     }
 
     public static boolean canBypassAfk(ServerPlayer player) {
         return Permissions.check(player, AFK_BYPASS, false);
+    }
+
+    /** Game masters when the permission manager does not decide, the staff who need to be heard. */
+    public static boolean isIgnoreExempt(ServerPlayer player) {
+        return Permissions.check(player.createCommandSourceStack(), IGNORE_EXEMPT, PermissionLevel.GAMEMASTERS);
     }
 
     public static Set<ChatCapability> capabilitiesOf(ServerPlayer player) {

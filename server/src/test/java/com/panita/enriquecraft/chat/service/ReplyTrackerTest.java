@@ -29,6 +29,23 @@ class ReplyTrackerTest {
     }
 
     @Test
+    void aMessageThatWasNotDeliveredLetsOnlyTheWriterAnswer() {
+        tracker.wroteTo(ANA, BOB);
+
+        assertEquals(Optional.of(BOB), tracker.lastContactOf(ANA));
+        assertEquals(Optional.empty(), tracker.lastContactOf(BOB));
+    }
+
+    @Test
+    void aMessageThatWasNotDeliveredKeepsWhoTheReaderWasTalkingTo() {
+        tracker.exchanged(BOB, EVA);
+
+        tracker.wroteTo(ANA, BOB);
+
+        assertEquals(Optional.of(EVA), tracker.lastContactOf(BOB));
+    }
+
+    @Test
     void theLastContactWins() {
         tracker.exchanged(ANA, BOB);
         tracker.exchanged(EVA, ANA);

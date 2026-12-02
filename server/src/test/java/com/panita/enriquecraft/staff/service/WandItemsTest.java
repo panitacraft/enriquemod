@@ -43,20 +43,23 @@ class WandItemsTest {
     }
 
     @Test
-    void theThreeWandsUseTheItemsTheStaffAskedFor() {
-        assertEquals(Items.BLAZE_ROD, StaffWand.MUTE.item());
-        assertEquals(Items.BREEZE_ROD, StaffWand.UNMUTE.item());
+    void theWandsUseTheItemsTheStaffAskedFor() {
+        assertEquals(Items.BLAZE_ROD, StaffWand.VOICE.item());
+        assertEquals(Items.BONE, StaffWand.GAME_MODE.item());
+        assertEquals(Items.BREEZE_ROD, StaffWand.PVP.item());
+        assertEquals(Items.NETHER_STAR, StaffWand.RESET.item());
         assertEquals(Items.STICK, StaffWand.TELEPORT.item());
     }
 
     @Test
     void aWandHasANameAndLoreThatSayWhatItDoes() {
-        ItemStack stack = wands.create(StaffWand.MUTE);
+        ItemStack stack = wands.create(StaffWand.VOICE);
 
-        assertEquals("Varita de silencio", stack.get(DataComponents.CUSTOM_NAME).getString());
+        assertEquals("Varita de voz", stack.get(DataComponents.CUSTOM_NAME).getString());
         List<Component> lore = stack.get(DataComponents.LORE).lines();
         assertEquals(2, lore.size());
         assertTrue(lore.get(0).getString().contains("silenciarlo"));
+        assertTrue(lore.get(0).getString().contains("devolverle la voz"), "it says it toggles");
         assertTrue(lore.get(1).getString().contains("staff"));
     }
 
@@ -71,6 +74,7 @@ class WandItemsTest {
             assertEquals(Optional.empty(), WandItems.wandOf(new ItemStack(wand.item())), wand.item().toString());
         }
         assertEquals(Optional.empty(), WandItems.wandOf(new ItemStack(Items.BONE)));
+        assertEquals(Optional.empty(), WandItems.wandOf(new ItemStack(Items.NETHER_STAR)));
         assertEquals(Optional.empty(), WandItems.wandOf(ItemStack.EMPTY));
     }
 
@@ -85,8 +89,8 @@ class WandItemsTest {
 
     @Test
     void theMarkOnTheWrongItemIsNotAWand() {
-        ItemStack wrong = new ItemStack(Items.BONE);
-        CustomItemTag.apply(wrong, StaffWand.MUTE.itemName());
+        ItemStack wrong = new ItemStack(Items.COAL);
+        CustomItemTag.apply(wrong, StaffWand.VOICE.itemName());
 
         assertEquals(Optional.empty(), WandItems.wandOf(wrong));
     }
@@ -101,17 +105,17 @@ class WandItemsTest {
 
     @Test
     void renamingAWandDoesNotTakeAwayWhatItIs() {
-        ItemStack stack = wands.create(StaffWand.UNMUTE);
+        ItemStack stack = wands.create(StaffWand.PVP);
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Otro nombre"));
 
-        assertEquals(Optional.of(StaffWand.UNMUTE), WandItems.wandOf(stack));
+        assertEquals(Optional.of(StaffWand.PVP), WandItems.wandOf(stack));
     }
 
     @Test
     void theMenuEntriesAreTheWandsWithNoAuthor() {
         List<SavedItem> entries = wands.entries();
 
-        assertEquals(List.of("wand_mute", "wand_unmute", "wand_teleport"), entries.stream().map(SavedItem::name).toList());
+        assertEquals(List.of("wand_voice", "wand_gamemode", "wand_pvp", "wand_reset", "wand_teleport"), entries.stream().map(SavedItem::name).toList());
         entries.forEach(entry -> assertTrue(WandItems.wandOf(entry.stack()).isPresent(), entry.name()));
     }
 }

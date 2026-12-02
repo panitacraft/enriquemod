@@ -21,13 +21,16 @@ public final class CoordinateSharing {
     private final MuteService mutes;
     private final CoordinateShareView view;
     private final ConfiguredSounds sounds;
+    private final IgnoreService ignores;
 
-    public CoordinateSharing(ChatConfig config, HeldPlayers held, MuteService mutes, CoordinateShareView view, ConfiguredSounds sounds) {
+    public CoordinateSharing(ChatConfig config, HeldPlayers held, MuteService mutes, CoordinateShareView view, ConfiguredSounds sounds,
+                              IgnoreService ignores) {
         this.config = config;
         this.held = held;
         this.mutes = mutes;
         this.view = view;
         this.sounds = sounds;
+        this.ignores = ignores;
     }
 
     /**
@@ -40,7 +43,7 @@ public final class CoordinateSharing {
             return 0;
         }
         List<ServerPlayer> readers = sender.level().getServer().getPlayerList().getPlayers().stream()
-                .filter(player -> !held.isHeld(player))
+                .filter(player -> !held.isHeld(player) && !ignores.hidesChat(player, sender))
                 .toList();
         view.everyone(sender, readers);
         ChatEvents.COORDINATES.invoker().onCoordinatesShared(sender, sender.blockPosition(), sender.level().dimension());
@@ -67,9 +70,12 @@ public final class CoordinateSharing {
             view.notOnline(sender, receiver);
             return 0;
         }
-        view.toPlayer(sender, receiver);
+        // A player who ignores the sender is not shown it, and the sender is not told
+        if (!ignores.hidesPrivate(receiver, sender)) {
+            view.toPlayer(sender, receiver);
+            playPrivateSound(receiver);
+        }
         view.sent(sender, receiver);
-        playPrivateSound(receiver);
         playPrivateSound(sender);
         return 1;
     }

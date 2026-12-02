@@ -10,8 +10,10 @@ import net.minecraft.world.item.Items;
  */
 public enum StaffWand {
 
-    MUTE("wand_mute", Items.BLAZE_ROD, StaffMessages.Wands.MUTE_NAME, StaffMessages.Wands.MUTE_LORE),
-    UNMUTE("wand_unmute", Items.BREEZE_ROD, StaffMessages.Wands.UNMUTE_NAME, StaffMessages.Wands.UNMUTE_LORE),
+    VOICE("wand_voice", Items.BLAZE_ROD, StaffMessages.Wands.VOICE_NAME, StaffMessages.Wands.VOICE_LORE),
+    GAME_MODE("wand_gamemode", Items.BONE, StaffMessages.Wands.GAME_MODE_NAME, StaffMessages.Wands.GAME_MODE_LORE),
+    PVP("wand_pvp", Items.BREEZE_ROD, StaffMessages.Wands.PVP_NAME, StaffMessages.Wands.PVP_LORE),
+    RESET("wand_reset", Items.NETHER_STAR, StaffMessages.Wands.RESET_NAME, StaffMessages.Wands.RESET_LORE),
     TELEPORT("wand_teleport", Items.STICK, StaffMessages.Wands.TELEPORT_NAME, StaffMessages.Wands.TELEPORT_LORE);
 
     private final String itemName;
