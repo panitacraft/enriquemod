@@ -95,12 +95,15 @@ public final class WandService {
         UUID id = target.getUUID();
         String name = target.getGameProfile().name();
         boolean muted = effects.isMuted(id);
-        int sent = muted ? voiceChat.unmute(attacker.createCommandSourceStack(), name)
-                : voiceChat.mute(attacker.createCommandSourceStack(), name);
+        // Quietly: the staff member and the player are told by the wand, not by the feedback of a command
+        int sent = muted ? voiceChat.unmuteQuietly(attacker.createCommandSourceStack(), name)
+                : voiceChat.muteQuietly(attacker.createCommandSourceStack(), name);
         if (sent == 0) {
             return Optional.empty();
         }
         effects.setMuted(id, name, !muted);
+        view.voiceChanged(attacker, name, !muted);
+        view.voiceChangedForPlayer(target, !muted);
         return Optional.of(muted ? WandOutcome.UNMUTED : WandOutcome.MUTED);
     }
 
@@ -141,6 +144,7 @@ public final class WandService {
             return Optional.empty();
         }
         view.teleported(attacker, target.getGameProfile().name(), x, y, z, Dimensions.displayName(dimension));
+        view.teleportedForPlayer(target);
         return Optional.of(WandOutcome.TELEPORTED);
     }
 

@@ -48,6 +48,19 @@ public final class VoiceChatService {
     }
 
     /**
+     * {@link #mute} without the report of success, for a caller that tells its own result. A server without LuckPerms and a name that
+     * is not a Minecraft name are still reported.
+     */
+    public int muteQuietly(CommandSourceStack source, String player) {
+        return forPlayer(source, player, commands -> commands.mute(player), (reported, name) -> { });
+    }
+
+    /** {@link #unmute} without the report of success; see {@link #muteQuietly}. */
+    public int unmuteQuietly(CommandSourceStack source, String player) {
+        return forPlayer(source, player, commands -> commands.unmute(player), (reported, name) -> { });
+    }
+
+    /**
      * Frees several players at once and reports nothing, for a caller that tells its own result. A server without LuckPerms is still
      * told so. Names that are not a Minecraft name are skipped.
      *

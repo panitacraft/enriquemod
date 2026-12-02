@@ -39,15 +39,22 @@ public final class WandReset {
         int survival = 0;
         int pvp = 0;
         for (WandEffect effect : affected) {
+            @Nullable ServerPlayer online = server.getPlayerList().getPlayer(effect.id());
             if (effect.muted() && voiceFreed) {
                 effects.setMuted(effect.id(), effect.name(), false);
                 freed++;
+                if (online != null) {
+                    view.voiceChangedForPlayer(online, false);
+                }
             }
             if (effect.noPvp()) {
                 effects.setNoPvp(effect.id(), effect.name(), false);
                 pvp++;
+                if (online != null) {
+                    view.pvpChangedForPlayer(online, false);
+                }
             }
-            if (effect.adventure() && backToSurvival(server, effect)) {
+            if (effect.adventure() && backToSurvival(online, effect)) {
                 survival++;
             }
         }
@@ -68,8 +75,7 @@ public final class WandReset {
     }
 
     /** @return whether the player is, or will be when they return, in survival because of this */
-    private boolean backToSurvival(MinecraftServer server, WandEffect effect) {
-        @Nullable ServerPlayer online = server.getPlayerList().getPlayer(effect.id());
+    private boolean backToSurvival(@Nullable ServerPlayer online, WandEffect effect) {
         if (online == null) {
             effects.restoreSurvivalOnReturn(effect.id(), effect.name());
             return true;

@@ -23,6 +23,21 @@ public final class WandView {
                 .with("player", player).with("x", x).with("y", y).with("z", z).with("dimension", dimension));
     }
 
+    public void teleportedForPlayer(ServerPlayer player) {
+        messenger.send(player, Message.info(StaffMessages.Wands.TELEPORTED_FOR_PLAYER).prefixed());
+    }
+
+    /** @param muted whether the player is now silenced */
+    public void voiceChanged(ServerPlayer staff, String player, boolean muted) {
+        messenger.send(staff, Message.success(muted ? StaffMessages.Wands.VOICE_MUTED : StaffMessages.Wands.VOICE_UNMUTED).prefixed()
+                .with("player", player));
+    }
+
+    public void voiceChangedForPlayer(ServerPlayer player, boolean muted) {
+        messenger.send(player, Message.info(muted ? StaffMessages.Wands.VOICE_MUTED_FOR_PLAYER : StaffMessages.Wands.VOICE_UNMUTED_FOR_PLAYER)
+                .prefixed());
+    }
+
     public void dimensionUnavailable(ServerPlayer staff, String dimension) {
         messenger.send(staff, Message.error(StaffMessages.Wands.DIMENSION_UNAVAILABLE).prefixed().with("dimension", dimension));
     }

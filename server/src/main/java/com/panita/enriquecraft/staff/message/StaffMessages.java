@@ -169,6 +169,12 @@ public final class StaffMessages {
         public static final String DIMENSION_UNAVAILABLE = "La dimensión {dimension} no está disponible.";
         public static final String BOT_TARGET = "Las varitas solo funcionan con jugadores reales.";
 
+        public static final String VOICE_MUTED = "<bold>{player}</bold> ha sido silenciado en el chat de voz.";
+        public static final String VOICE_UNMUTED = "<bold>{player}</bold> ya puede hablar en el chat de voz.";
+        public static final String VOICE_MUTED_FOR_PLAYER = "Un miembro del staff te ha silenciado en el chat de voz.";
+        public static final String VOICE_UNMUTED_FOR_PLAYER = "Un miembro del staff te ha devuelto la voz en el chat de voz.";
+        public static final String TELEPORTED_FOR_PLAYER = "Un miembro del staff te ha teletransportado.";
+
         public static final String MODE_SURVIVAL = "supervivencia";
         public static final String MODE_ADVENTURE = "aventura";
         public static final String MODE_CREATIVE = "creativo";
