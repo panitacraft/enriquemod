@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.staff.service;
 
 import com.panita.enriquecraft.core.service.BotPlayers;
+import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.core.service.TickCooldown;
 import com.panita.enriquecraft.moderation.service.VoiceChatService;
 import com.panita.enriquecraft.staff.config.StaffConfig;
@@ -10,9 +11,11 @@ import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
 
@@ -31,12 +34,14 @@ public final class WandService {
     private final StaffConfig config;
     private final VoiceChatService voiceChat;
     private final WandView view;
+    private final ConfiguredSounds sounds;
     private final TickCooldown cooldown = new TickCooldown();
 
-    public WandService(StaffConfig config, VoiceChatService voiceChat, WandView view) {
+    public WandService(StaffConfig config, VoiceChatService voiceChat, WandView view, ConfiguredSounds sounds) {
         this.config = config;
         this.voiceChat = voiceChat;
         this.view = view;
+        this.sounds = sounds;
     }
 
     /**
@@ -63,14 +68,29 @@ public final class WandService {
 
     private void run(StaffWand wand, ServerPlayer attacker, ServerPlayer target) {
         String name = target.getGameProfile().name();
-        switch (wand) {
-            case MUTE -> voiceChat.mute(attacker.createCommandSourceStack(), name);
-            case UNMUTE -> voiceChat.unmute(attacker.createCommandSourceStack(), name);
+        // Where the player was hit, which the teleport wand leaves behind
+        ServerLevel level = target.level();
+        Vec3 spot = target.position();
+        boolean done = switch (wand) {
+            case MUTE -> voiceChat.mute(attacker.createCommandSourceStack(), name) != 0;
+            case UNMUTE -> voiceChat.unmute(attacker.createCommandSourceStack(), name) != 0;
             case TELEPORT -> teleport(attacker, target);
+        };
+        if (done && config.wandPlaySound.get()) {
+            sounds.playAt(level, spot.x, spot.y, spot.z, soundOf(wand));
         }
     }
 
-    private void teleport(ServerPlayer attacker, ServerPlayer target) {
+    private String soundOf(StaffWand wand) {
+        return switch (wand) {
+            case MUTE -> config.wandSoundMute.get();
+            case UNMUTE -> config.wandSoundUnmute.get();
+            case TELEPORT -> config.wandSoundTeleport.get();
+        };
+    }
+
+    /** @return whether the player was sent */
+    private boolean teleport(ServerPlayer attacker, ServerPlayer target) {
         String dimensionId = config.wandTeleportDimension.get();
         Identifier id = Identifier.tryParse(dimensionId);
         ResourceKey<Level> dimension = id == null ? null : ResourceKey.create(Registries.DIMENSION, id);
@@ -80,9 +100,10 @@ public final class WandService {
         if (dimension == null || Teleporter.teleport(target, dimension, x + BLOCK_CENTER, y, z + BLOCK_CENTER,
                 target.getYRot(), target.getXRot()) == Teleporter.Result.DIMENSION_UNAVAILABLE) {
             view.dimensionUnavailable(attacker, dimensionId);
-            return;
+            return false;
         }
         view.teleported(attacker, target.getGameProfile().name(), x, y, z, Dimensions.displayName(dimension));
+        return true;
     }
 
     private static boolean mayUse(ServerPlayer player) {

@@ -1,8 +1,10 @@
 package com.panita.enriquecraft.staff.config;
 
+import com.panita.enriquecraft.MinecraftTestSupport;
 import com.panita.enriquecraft.core.framework.config.ConfigIssue;
 import com.panita.enriquecraft.core.framework.config.ConfigManager;
 import com.panita.enriquecraft.core.framework.config.ConfigReport;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -19,6 +21,12 @@ class StaffConfigTest {
     @TempDir
     Path directory;
 
+    /** The wand sounds are checked against the game's registry, so it must exist whichever test runs first. */
+    @BeforeAll
+    static void bootstrap() {
+        MinecraftTestSupport.bootstrap();
+    }
+
     private StaffConfig bindWith(String maxPerPlayer) throws IOException {
         Files.writeString(directory.resolve("enriquecraft.json5"),
                 "{ \"staff\": { \"deathRecords\": { \"maxPerPlayer\": " + maxPerPlayer + " } } }");
@@ -33,6 +41,33 @@ class StaffConfigTest {
 
         assertEquals(20, config.maxDeathRecordsPerPlayer.get());
         assertTrue(manager.reload().isClean());
+    }
+
+    @Test
+    void eachWandHasItsOwnSoundByDefault() {
+        ConfigManager manager = new ConfigManager(directory);
+
+        StaffConfig config = manager.bind("staff", StaffConfig.class);
+
+        assertTrue(config.wandPlaySound.get());
+        assertEquals("minecraft:block.beacon.deactivate", config.wandSoundMute.get());
+        assertEquals("minecraft:block.beacon.activate", config.wandSoundUnmute.get());
+        assertEquals("minecraft:entity.enderman.teleport", config.wandSoundTeleport.get());
+        assertEquals(3, List.of(config.wandSoundMute.get(), config.wandSoundUnmute.get(), config.wandSoundTeleport.get()).stream().distinct().count());
+        assertTrue(manager.reload().isClean());
+    }
+
+    @Test
+    void aWandSoundThatIsNotASoundFallsBackToItsDefaultWithAReport() throws IOException {
+        Files.writeString(directory.resolve("enriquecraft.json5"),
+                "{ \"staff\": { \"wands\": { \"sound\": { \"mute\": \"minecraft:no.such.sound\" } } } }");
+        ConfigManager manager = new ConfigManager(directory);
+        StaffConfig config = manager.bind("staff", StaffConfig.class);
+
+        ConfigReport report = manager.reload();
+
+        assertEquals("minecraft:block.beacon.deactivate", config.wandSoundMute.get());
+        assertEquals("staff.wands.sound.mute", report.issues().get(0).path());
     }
 
     @Test

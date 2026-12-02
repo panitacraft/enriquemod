@@ -4,6 +4,7 @@ import com.panita.enriquecraft.core.framework.data.WorldData;
 import com.panita.enriquecraft.core.framework.inject.ServiceRegistry;
 import com.panita.enriquecraft.core.framework.module.EnriquecraftModule;
 import com.panita.enriquecraft.core.message.Messenger;
+import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.core.ui.UiService;
 import com.panita.enriquecraft.moderation.service.VoiceChatService;
 import com.panita.enriquecraft.staff.config.StaffConfig;
@@ -43,7 +44,7 @@ public final class StaffModule implements EnriquecraftModule {
         CustomItemService customItems = new CustomItemService(services.get(WorldData.class), wandItems::entries);
         services.register(CustomItemService.class, customItems);
         services.register(WandService.class, new WandService(services.get(StaffConfig.class),
-                services.get(VoiceChatService.class), new WandView(services.get(Messenger.class))));
+                services.get(VoiceChatService.class), new WandView(services.get(Messenger.class)), new ConfiguredSounds()));
         services.register(CustomItemView.class, new CustomItemView(services.get(Messenger.class)));
 
         services.register(DeathInventoryService.class,

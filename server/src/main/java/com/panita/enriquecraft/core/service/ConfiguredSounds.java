@@ -4,6 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -38,6 +39,19 @@ public final class ConfiguredSounds {
             return;
         }
         BuiltInRegistries.SOUND_EVENT.get(parsed).ifPresent(sound -> send(player, sound, volume));
+    }
+
+    /**
+     * Plays the sound at a place, as the game plays its own: the players near it hear it, louder the closer they are. A text that is not
+     * a known sound plays nothing.
+     */
+    public void playAt(ServerLevel level, double x, double y, double z, String id) {
+        @Nullable Identifier parsed = Identifier.tryParse(id);
+        if (parsed == null) {
+            return;
+        }
+        BuiltInRegistries.SOUND_EVENT.get(parsed)
+                .ifPresent(sound -> level.playSound(null, x, y, z, sound.value(), SoundSource.PLAYERS, VOLUME, PITCH));
     }
 
     private static void send(ServerPlayer player, Holder<SoundEvent> sound, float volume) {
