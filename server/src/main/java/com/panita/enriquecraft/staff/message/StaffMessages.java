@@ -153,10 +153,14 @@ public final class StaffMessages {
 
     /** The wands of the staff: the items (name and lore) and what they report. */
     public static final class Wands {
-        public static final String MUTE_NAME = "<red>Varita de silencio";
-        public static final String MUTE_LORE = "<gray>Golpea a un jugador para silenciarlo en el chat de voz.";
-        public static final String UNMUTE_NAME = "<green>Varita de voz";
-        public static final String UNMUTE_LORE = "<gray>Golpea a un jugador para devolverle la voz en el chat de voz.";
+        public static final String VOICE_NAME = "<gold>Varita de voz";
+        public static final String VOICE_LORE = "<gray>Golpea a un jugador para silenciarlo en el chat de voz, o devolverle la voz si ya lo estaba.";
+        public static final String GAME_MODE_NAME = "<yellow>Varita de aventura";
+        public static final String GAME_MODE_LORE = "<gray>Golpea a un jugador para pasarlo de supervivencia a aventura, o de aventura a supervivencia.";
+        public static final String PVP_NAME = "<light_purple>Varita de paz";
+        public static final String PVP_LORE = "<gray>Golpea a un jugador para quitarle el PvP (no ataca ni recibe daño de otros jugadores), o devolvérselo.";
+        public static final String RESET_NAME = "<white>Varita de restauración";
+        public static final String RESET_LORE = "<gray>Golpea a cualquier jugador para quitar los efectos de todas las varitas: todos con voz, en supervivencia y con PvP.";
         public static final String TELEPORT_NAME = "<aqua>Varita de traslado";
         public static final String TELEPORT_LORE = "<gray>Golpea a un jugador para enviarlo al punto definido por el servidor.";
         public static final String STAFF_ONLY_LORE = "<dark_gray>Solo funciona en manos del staff.";
@@ -164,6 +168,25 @@ public final class StaffMessages {
         public static final String TELEPORTED = "Has enviado a <bold>{player}</bold> a <white>{x}, {y}, {z}</white> en {dimension}.";
         public static final String DIMENSION_UNAVAILABLE = "La dimensión {dimension} no está disponible.";
         public static final String BOT_TARGET = "Las varitas solo funcionan con jugadores reales.";
+
+        public static final String MODE_SURVIVAL = "supervivencia";
+        public static final String MODE_ADVENTURE = "aventura";
+        public static final String MODE_CREATIVE = "creativo";
+        public static final String MODE_SPECTATOR = "espectador";
+        public static final String GAME_MODE_CHANGED = "<bold>{player}</bold> ahora está en modo {mode}.";
+        public static final String GAME_MODE_CHANGED_FOR_PLAYER = "Un miembro del staff ha cambiado tu modo de juego a {mode}.";
+        public static final String GAME_MODE_UNCHANGED = "<bold>{player}</bold> está en modo {mode}: la varita solo alterna entre supervivencia y aventura.";
+        public static final String RESTORED_ON_RETURN = "Un miembro del staff ha restablecido tu modo de juego a supervivencia.";
+
+        public static final String PVP_DISABLED = "<bold>{player}</bold> ya no puede atacar ni recibir daño de otros jugadores.";
+        public static final String PVP_ENABLED = "<bold>{player}</bold> vuelve a participar en el PvP.";
+        public static final String PVP_DISABLED_FOR_PLAYER = "Un miembro del staff ha desactivado tu PvP: no puedes atacar ni recibir daño de otros jugadores.";
+        public static final String PVP_ENABLED_FOR_PLAYER = "Un miembro del staff ha reactivado tu PvP.";
+        public static final String PVP_BLOCKED_ATTACKER = "<red>Tu PvP está desactivado: no puedes atacar a otros jugadores.";
+        public static final String PVP_BLOCKED_VICTIM = "<red>{player} tiene el PvP desactivado.";
+
+        public static final String RESET_DONE = "Efectos de las varitas quitados: <white>{muted}</white> con la voz devuelta, <white>{adventure}</white> en supervivencia y <white>{pvp}</white> con el PvP reactivado.";
+        public static final String RESET_NOTHING = "No había ningún efecto de varita que quitar.";
 
         private Wands() {
         }

@@ -17,7 +17,10 @@ import com.panita.enriquecraft.staff.message.WandView;
 import com.panita.enriquecraft.staff.service.CoordinateService;
 import com.panita.enriquecraft.staff.service.CustomItemService;
 import com.panita.enriquecraft.staff.service.DeathInventoryService;
+import com.panita.enriquecraft.staff.service.PvpGuard;
+import com.panita.enriquecraft.staff.service.WandEffects;
 import com.panita.enriquecraft.staff.service.WandItems;
+import com.panita.enriquecraft.staff.service.WandReset;
 import com.panita.enriquecraft.staff.service.WandService;
 
 import java.util.Optional;
@@ -43,8 +46,13 @@ public final class StaffModule implements EnriquecraftModule {
         WandItems wandItems = new WandItems(services.get(UiService.class).factory());
         CustomItemService customItems = new CustomItemService(services.get(WorldData.class), wandItems::entries);
         services.register(CustomItemService.class, customItems);
+        WandView wandView = new WandView(services.get(Messenger.class));
+        WandEffects wandEffects = new WandEffects(services.get(WorldData.class));
+        WandReset wandReset = new WandReset(wandEffects, services.get(VoiceChatService.class), wandView);
+        services.register(WandReset.class, wandReset);
+        services.register(PvpGuard.class, new PvpGuard(wandEffects, wandView));
         services.register(WandService.class, new WandService(services.get(StaffConfig.class),
-                services.get(VoiceChatService.class), new WandView(services.get(Messenger.class)), new ConfiguredSounds()));
+                services.get(VoiceChatService.class), wandView, new ConfiguredSounds(), wandEffects, wandReset));
         services.register(CustomItemView.class, new CustomItemView(services.get(Messenger.class)));
 
         services.register(DeathInventoryService.class,

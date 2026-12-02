@@ -44,7 +44,7 @@ class StaffConfigTest {
     }
 
     @Test
-    void eachWandHasItsOwnSoundByDefault() {
+    void eachWandOutcomeHasItsOwnSoundByDefault() {
         ConfigManager manager = new ConfigManager(directory);
 
         StaffConfig config = manager.bind("staff", StaffConfig.class);
