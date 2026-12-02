@@ -26,7 +26,9 @@ import com.panita.enriquecraft.chat.service.NameChanges;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.chat.service.NameTags;
 import com.panita.enriquecraft.chat.service.TabNames;
+import com.panita.enriquecraft.chat.service.Mentions;
 import com.panita.enriquecraft.chat.service.MotdService;
+import com.panita.enriquecraft.chat.service.PrivateMessagePings;
 import com.panita.enriquecraft.chat.service.PrivateMessages;
 import com.panita.enriquecraft.chat.service.ReplyTracker;
 import com.panita.enriquecraft.chat.service.ShareSounds;
@@ -87,9 +89,11 @@ public final class ChatModule implements EnriquecraftModule {
         ChatView view = new ChatView(messenger, names, heads, services.get(InlineArts.class));
         HeldPlayers held = services.get(HeldPlayers.class);
         MuteService mutes = services.get(MuteService.class);
-        ChatService chat = new ChatService(parser, view, held, selection, mutes);
+        ShareSounds sounds = new ShareSounds();
+        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds));
         ReplyTracker replies = new ReplyTracker();
-        PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes);
+        PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,
+                new PrivateMessagePings(config, sounds));
 
         services.register(ChatTextParser.class, parser);
         services.register(ChannelRegistry.class, channels);
@@ -113,7 +117,7 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(TabNames.class, tabNames);
         services.register(NameTags.class, new NameTags(messenger, services.get(InlineArts.class), config, held, services.get(ClientNames.class),
                 services.get(MessageCatalog.class)));
-        services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), new ShareSounds()));
+        services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds));
         MotdService motd = new MotdService(formatter, config);
         services.register(MotdService.class, motd);
         ChatHooks.install(nicknames, systemMessages, privateMessages, chat, motd, tabNames);

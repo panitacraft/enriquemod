@@ -29,13 +29,16 @@ public final class PrivateMessages {
     private final ReplyTracker replies;
     private final HeldPlayers held;
     private final MuteService mutes;
+    private final PrivateMessagePings pings;
 
-    public PrivateMessages(ChatTextParser parser, PrivateMessageView view, ReplyTracker replies, HeldPlayers held, MuteService mutes) {
+    public PrivateMessages(ChatTextParser parser, PrivateMessageView view, ReplyTracker replies, HeldPlayers held, MuteService mutes,
+                           PrivateMessagePings pings) {
         this.parser = parser;
         this.view = view;
         this.replies = replies;
         this.held = held;
         this.mutes = mutes;
+        this.pings = pings;
     }
 
     /**
@@ -61,6 +64,10 @@ public final class PrivateMessages {
         }
         for (ServerPlayer target : reachable) {
             view.incoming(source, target, text);
+            // Writing to oneself is not worth a ping
+            if (sender == null || !sender.getUUID().equals(target.getUUID())) {
+                pings.ping(target);
+            }
             view.outgoing(source, target, text, typedTarget.equalsIgnoreCase(target.getGameProfile().name()));
             if (sender != null) {
                 replies.exchanged(sender.getUUID(), target.getUUID());

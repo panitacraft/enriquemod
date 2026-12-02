@@ -14,6 +14,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ShareSounds {
 
+    /** The volume of the pings that tell a player they were named or written to: there, but not in the way. */
+    public static final float PING_VOLUME = 0.5f;
+
     private static final float VOLUME = 1.0f;
     private static final float PITCH = 1.0f;
 
@@ -25,15 +28,20 @@ public final class ShareSounds {
 
     /** Plays the sound to the player; a text that is not a known sound plays nothing. */
     public void play(ServerPlayer player, String id) {
+        play(player, id, VOLUME);
+    }
+
+    /** Plays the sound to the player at the given volume (1 is full); a text that is not a known sound plays nothing. */
+    public void play(ServerPlayer player, String id, float volume) {
         @Nullable Identifier parsed = Identifier.tryParse(id);
         if (parsed == null) {
             return;
         }
-        BuiltInRegistries.SOUND_EVENT.get(parsed).ifPresent(sound -> send(player, sound));
+        BuiltInRegistries.SOUND_EVENT.get(parsed).ifPresent(sound -> send(player, sound, volume));
     }
 
-    private static void send(ServerPlayer player, Holder<SoundEvent> sound) {
+    private static void send(ServerPlayer player, Holder<SoundEvent> sound, float volume) {
         player.connection.send(new ClientboundSoundPacket(sound, SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(),
-                VOLUME, PITCH, player.getRandom().nextLong()));
+                volume, PITCH, player.getRandom().nextLong()));
     }
 }

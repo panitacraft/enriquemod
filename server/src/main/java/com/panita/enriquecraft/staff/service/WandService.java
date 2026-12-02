@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.staff.service;
 
 import com.panita.enriquecraft.core.service.BotPlayers;
+import com.panita.enriquecraft.core.service.TickCooldown;
 import com.panita.enriquecraft.moderation.service.VoiceChatService;
 import com.panita.enriquecraft.staff.config.StaffConfig;
 import com.panita.enriquecraft.staff.data.Dimensions;
@@ -25,13 +26,12 @@ public final class WandService {
     /** Who may use a wand. LuckPerms decides; without it, game masters, who are the ones who may take a wand from the menu. */
     static final String PERMISSION = "enriquecraft.staff.wand";
     private static final PermissionLevel FALLBACK = PermissionLevel.GAMEMASTERS;
-    private static final int TICKS_PER_SECOND = 20;
     private static final double BLOCK_CENTER = 0.5;
 
     private final StaffConfig config;
     private final VoiceChatService voiceChat;
     private final WandView view;
-    private final WandCooldown cooldown = new WandCooldown();
+    private final TickCooldown cooldown = new TickCooldown();
 
     public WandService(StaffConfig config, VoiceChatService voiceChat, WandView view) {
         this.config = config;
@@ -55,7 +55,7 @@ public final class WandService {
             return true;
         }
         long tick = attacker.level().getServer().getTickCount();
-        if (cooldown.tryUse(attacker.getUUID(), tick, (long) config.wandCooldownSeconds.get() * TICKS_PER_SECOND)) {
+        if (cooldown.tryUseSeconds(attacker.getUUID(), tick, config.wandCooldownSeconds.get())) {
             run(wand.get(), attacker, target);
         }
         return true;

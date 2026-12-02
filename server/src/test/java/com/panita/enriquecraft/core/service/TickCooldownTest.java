@@ -1,4 +1,4 @@
-package com.panita.enriquecraft.staff.service;
+package com.panita.enriquecraft.core.service;
 
 import org.junit.jupiter.api.Test;
 
@@ -7,12 +7,12 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class WandCooldownTest {
+class TickCooldownTest {
 
     private static final UUID ANA = UUID.fromString("11111111-2222-3333-4444-555555555555");
     private static final UUID BEA = UUID.fromString("66666666-7777-8888-9999-000000000000");
 
-    private final WandCooldown cooldown = new WandCooldown();
+    private final TickCooldown cooldown = new TickCooldown();
 
     @Test
     void theFirstUseIsAllowed() {
@@ -32,6 +32,14 @@ class WandCooldownTest {
         cooldown.tryUse(ANA, 100, 20);
 
         assertTrue(cooldown.tryUse(BEA, 101, 20));
+    }
+
+    @Test
+    void aWaitInSecondsIsTwentyTicksForEachSecond() {
+        cooldown.tryUseSeconds(ANA, 100, 10);
+
+        assertFalse(cooldown.tryUseSeconds(ANA, 299, 10));
+        assertTrue(cooldown.tryUseSeconds(ANA, 300, 10));
     }
 
     @Test

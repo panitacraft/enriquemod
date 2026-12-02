@@ -32,6 +32,14 @@ public final class ChatConfig implements ModConfig {
     public final ConfigValue<Boolean> afkEnabled;
     public final ConfigValue<Integer> afkTimeoutSeconds;
     public final ConfigValue<String> afkColor;
+    public final ConfigValue<Boolean> mentionsEnabled;
+    public final ConfigValue<String> mentionsColor;
+    public final ConfigValue<Boolean> mentionsPlaySound;
+    public final ConfigValue<String> mentionsSound;
+    public final ConfigValue<Integer> mentionsCooldownSeconds;
+    public final ConfigValue<Boolean> privateMessagePlaySound;
+    public final ConfigValue<String> privateMessageSound;
+    public final ConfigValue<Integer> privateMessageCooldownSeconds;
     public final ConfigValue<Boolean> joinMessage;
     public final ConfigValue<Boolean> firstJoinMessage;
     public final ConfigValue<Boolean> leaveMessage;
@@ -99,6 +107,25 @@ public final class ChatConfig implements ModConfig {
         afkColor = builder.string("afk.color", AfkColor.DEFAULT,
                 "The color of the rank and name of a player who is AFK: a color code such as &7, or a hex color such as #aaaaaa.",
                 AfkColor::isValid, AfkColor.RULE);
+        mentionsEnabled = builder.bool("mentions.enabled", true,
+                "Colors the name of a player (the real name or the nickname, as a whole word) when someone writes it in chat, and plays a\n"
+                        + "soft sound to that player. Nobody is pinged by writing their own name.");
+        mentionsColor = builder.string("mentions.color", "&6",
+                "The color of a name that is mentioned: a color code such as &6, or a hex color such as #ffaa00.",
+                AfkColor::isValid, AfkColor.RULE);
+        mentionsPlaySound = builder.bool("mentions.playSound", true, "Plays a sound to the player whose name is mentioned.");
+        mentionsSound = builder.string("mentions.sound", "minecraft:block.note_block.chime",
+                "The sound the mentioned player hears.", ShareSounds::isValid, SHARE_SOUND_RULE);
+        mentionsCooldownSeconds = builder.intRange("mentions.cooldownSeconds", 10, 0, 3_600,
+                "Seconds a player's name goes without being colored and pinged after it was. A name written again in that time stays\n"
+                        + "plain, so a flood of messages with the same name does not flood the player. 0 turns the wait off.");
+        privateMessagePlaySound = builder.bool("privateMessages.playSound", true,
+                "Plays a sound to a player who receives a private message (/msg, /tell, /w and /r).");
+        privateMessageSound = builder.string("privateMessages.sound", "minecraft:block.note_block.bell",
+                "The sound the receiver of a private message hears.", ShareSounds::isValid, SHARE_SOUND_RULE);
+        privateMessageCooldownSeconds = builder.intRange("privateMessages.cooldownSeconds", 5, 0, 3_600,
+                "Seconds a player goes without hearing the sound of a private message after one. Messages in that time are still\n"
+                        + "delivered, only without the sound. 0 turns the wait off.");
         joinMessage = builder.bool("events.join.enabled", true, "Shows a message in chat when a player joins.");
         firstJoinMessage = builder.bool("events.firstJoin.enabled", true,
                 "Shows a message of its own when a player joins for the first time. When it is off that join gets the normal message.");
