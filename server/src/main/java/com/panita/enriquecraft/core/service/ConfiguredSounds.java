@@ -1,4 +1,4 @@
-package com.panita.enriquecraft.chat.service;
+package com.panita.enriquecraft.core.service;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Plays a configured sound to one player, at their own position so they hear it at full volume wherever they are.
  */
-public final class ShareSounds {
+public final class ConfiguredSounds {
 
     /** The volume of the pings that tell a player they were named or written to: there, but not in the way. */
     public static final float PING_VOLUME = 0.5f;

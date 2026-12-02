@@ -3,6 +3,7 @@ package com.panita.enriquecraft.chat.service;
 import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.text.AfkColor;
 import com.panita.enriquecraft.chat.text.MentionHighlighter;
+import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.core.service.TickCooldown;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -26,10 +27,10 @@ public final class Mentions {
 
     private final ChatConfig config;
     private final NicknameService nicknames;
-    private final ShareSounds sounds;
+    private final ConfiguredSounds sounds;
     private final TickCooldown cooldown = new TickCooldown();
 
-    public Mentions(ChatConfig config, NicknameService nicknames, ShareSounds sounds) {
+    public Mentions(ChatConfig config, NicknameService nicknames, ConfiguredSounds sounds) {
         this.config = config;
         this.nicknames = nicknames;
         this.sounds = sounds;
@@ -60,7 +61,7 @@ public final class Mentions {
         MentionHighlighter.Highlighted result = MentionHighlighter.highlight(text, names,
                 id -> cooldown.tryUseSeconds(id, tick, config.mentionsCooldownSeconds.get()), color());
         if (config.mentionsPlaySound.get()) {
-            result.mentioned().forEach(id -> sounds.play(players.get(id), config.mentionsSound.get(), ShareSounds.PING_VOLUME));
+            result.mentioned().forEach(id -> sounds.play(players.get(id), config.mentionsSound.get(), ConfiguredSounds.PING_VOLUME));
         }
         return result.text();
     }

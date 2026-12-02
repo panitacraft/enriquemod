@@ -31,7 +31,7 @@ import com.panita.enriquecraft.chat.service.MotdService;
 import com.panita.enriquecraft.chat.service.PrivateMessagePings;
 import com.panita.enriquecraft.chat.service.PrivateMessages;
 import com.panita.enriquecraft.chat.service.ReplyTracker;
-import com.panita.enriquecraft.chat.service.ShareSounds;
+import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.chat.service.SudoService;
 import com.panita.enriquecraft.chat.service.SystemMessageClassifier;
@@ -89,7 +89,7 @@ public final class ChatModule implements EnriquecraftModule {
         ChatView view = new ChatView(messenger, names, heads, services.get(InlineArts.class));
         HeldPlayers held = services.get(HeldPlayers.class);
         MuteService mutes = services.get(MuteService.class);
-        ShareSounds sounds = new ShareSounds();
+        ConfiguredSounds sounds = new ConfiguredSounds();
         ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds));
         ReplyTracker replies = new ReplyTracker();
         PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,

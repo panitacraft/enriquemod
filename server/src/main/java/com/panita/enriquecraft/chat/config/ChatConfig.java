@@ -1,7 +1,7 @@
 package com.panita.enriquecraft.chat.config;
 
 import com.panita.enriquecraft.chat.channel.ChannelDefinition;
-import com.panita.enriquecraft.chat.service.ShareSounds;
+import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.chat.text.AfkColor;
 import com.panita.enriquecraft.core.framework.config.ConfigSectionBuilder;
 import com.panita.enriquecraft.core.framework.config.ConfigValue;
@@ -115,14 +115,14 @@ public final class ChatConfig implements ModConfig {
                 AfkColor::isValid, AfkColor.RULE);
         mentionsPlaySound = builder.bool("mentions.playSound", true, "Plays a sound to the player whose name is mentioned.");
         mentionsSound = builder.string("mentions.sound", "minecraft:block.note_block.chime",
-                "The sound the mentioned player hears.", ShareSounds::isValid, SHARE_SOUND_RULE);
+                "The sound the mentioned player hears.", ConfiguredSounds::isValid, SHARE_SOUND_RULE);
         mentionsCooldownSeconds = builder.intRange("mentions.cooldownSeconds", 10, 0, 3_600,
                 "Seconds a player's name goes without being colored and pinged after it was. A name written again in that time stays\n"
                         + "plain, so a flood of messages with the same name does not flood the player. 0 turns the wait off.");
         privateMessagePlaySound = builder.bool("privateMessages.playSound", true,
                 "Plays a sound to a player who receives a private message (/msg, /tell, /w and /r).");
         privateMessageSound = builder.string("privateMessages.sound", "minecraft:block.note_block.bell",
-                "The sound the receiver of a private message hears.", ShareSounds::isValid, SHARE_SOUND_RULE);
+                "The sound the receiver of a private message hears.", ConfiguredSounds::isValid, SHARE_SOUND_RULE);
         privateMessageCooldownSeconds = builder.intRange("privateMessages.cooldownSeconds", 5, 0, 3_600,
                 "Seconds a player goes without hearing the sound of a private message after one. Messages in that time are still\n"
                         + "delivered, only without the sound. 0 turns the wait off.");
@@ -142,9 +142,9 @@ public final class ChatConfig implements ModConfig {
                 "Plays a sound to the players who receive the coordinates.");
         shareCoordinatesSoundPublic = builder.string("shareCoordinates.soundPublic", DEFAULT_SHARE_SOUND,
                 "The sound every player hears when someone shares their coordinates with everyone.",
-                ShareSounds::isValid, SHARE_SOUND_RULE);
+                ConfiguredSounds::isValid, SHARE_SOUND_RULE);
         shareCoordinatesSoundPrivate = builder.string("shareCoordinates.soundPrivate", DEFAULT_SHARE_SOUND,
                 "The sound the sender and the receiver hear when coordinates are shared with one player (or with oneself).",
-                ShareSounds::isValid, SHARE_SOUND_RULE);
+                ConfiguredSounds::isValid, SHARE_SOUND_RULE);
     }
 }

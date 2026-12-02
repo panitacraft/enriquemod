@@ -4,6 +4,7 @@ import com.panita.enriquecraft.auth.service.HeldPlayers;
 import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.event.ChatEvents;
 import com.panita.enriquecraft.chat.message.CoordinateShareView;
+import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.moderation.service.MuteService;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -19,9 +20,9 @@ public final class CoordinateSharing {
     private final HeldPlayers held;
     private final MuteService mutes;
     private final CoordinateShareView view;
-    private final ShareSounds sounds;
+    private final ConfiguredSounds sounds;
 
-    public CoordinateSharing(ChatConfig config, HeldPlayers held, MuteService mutes, CoordinateShareView view, ShareSounds sounds) {
+    public CoordinateSharing(ChatConfig config, HeldPlayers held, MuteService mutes, CoordinateShareView view, ConfiguredSounds sounds) {
         this.config = config;
         this.held = held;
         this.mutes = mutes;

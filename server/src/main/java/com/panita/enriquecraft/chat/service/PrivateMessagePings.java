@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.chat.service;
 
 import com.panita.enriquecraft.chat.config.ChatConfig;
+import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.core.service.TickCooldown;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -11,10 +12,10 @@ import net.minecraft.server.level.ServerPlayer;
 public final class PrivateMessagePings {
 
     private final ChatConfig config;
-    private final ShareSounds sounds;
+    private final ConfiguredSounds sounds;
     private final TickCooldown cooldown = new TickCooldown();
 
-    public PrivateMessagePings(ChatConfig config, ShareSounds sounds) {
+    public PrivateMessagePings(ChatConfig config, ConfiguredSounds sounds) {
         this.config = config;
         this.sounds = sounds;
     }
@@ -25,7 +26,7 @@ public final class PrivateMessagePings {
         }
         long tick = receiver.level().getServer().getTickCount();
         if (cooldown.tryUseSeconds(receiver.getUUID(), tick, config.privateMessageCooldownSeconds.get())) {
-            sounds.play(receiver, config.privateMessageSound.get(), ShareSounds.PING_VOLUME);
+            sounds.play(receiver, config.privateMessageSound.get(), ConfiguredSounds.PING_VOLUME);
         }
     }
 }
