@@ -14,6 +14,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import org.jspecify.annotations.Nullable;
+
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -32,15 +36,17 @@ public final class ChatService {
     private final ChannelSelection selection;
     private final MuteService mutes;
     private final Mentions mentions;
+    private final IgnoreService ignores;
 
     public ChatService(ChatTextParser parser, ChatView view, HeldPlayers held, ChannelSelection selection, MuteService mutes,
-                       Mentions mentions) {
+                       Mentions mentions, IgnoreService ignores) {
         this.parser = parser;
         this.view = view;
         this.held = held;
         this.selection = selection;
         this.mutes = mutes;
         this.mentions = mentions;
+        this.ignores = ignores;
     }
 
     /**
@@ -78,7 +84,7 @@ public final class ChatService {
         if (text.isEmpty()) {
             return List.of();
         }
-        List<ServerPlayer> readers = readersOf(server, channel);
+        List<ServerPlayer> readers = readersOf(server, channel, null);
         view.deliver(server, readers, view.externalLine(channel, sender, mentions.announce(server, text.get(), null, readers)));
         return readers;
     }
@@ -96,7 +102,7 @@ public final class ChatService {
             return List.of();
         }
         MinecraftServer server = sender.level().getServer();
-        List<ServerPlayer> readers = readersOf(server, channel);
+        List<ServerPlayer> readers = readersOf(server, channel, sender);
         view.deliver(server, readers, view.line(sender, channel, mentions.announce(server, text.get(), sender, readers)));
         return readers;
     }
@@ -116,9 +122,16 @@ public final class ChatService {
         return Optional.of(text);
     }
 
-    private List<ServerPlayer> readersOf(MinecraftServer server, ChannelDefinition channel) {
+    /**
+     * Who reads a line of this channel: those who may use it, are not on the PIN screen and do not ignore the player who said it.
+     * Those who ignore them are left out of the mentions and pings too, and the speaker is not told.
+     *
+     * @param speaker who said it, or null for a line from outside the game
+     */
+    private List<ServerPlayer> readersOf(MinecraftServer server, ChannelDefinition channel, @Nullable ServerPlayer speaker) {
         return server.getPlayerList().getPlayers().stream()
                 .filter(player -> channel.canUse(player) && !held.isHeld(player))
+                .filter(player -> speaker == null || !ignores.hidesChat(player, speaker))
                 .toList();
     }
 
@@ -140,7 +153,7 @@ public final class ChatService {
             return false;
         }
         MinecraftServer server = sender.level().getServer();
-        List<ServerPlayer> readers = readersOf(server, channel);
+        List<ServerPlayer> readers = readersOf(server, channel, sender);
         // The event below keeps the plain text: coloring a name does not change what was said
         view.deliver(server, readers, lineOf.apply(mentions.announce(server, text, sender, readers), sender));
         ChatEvents.MESSAGE.invoker().onMessage(new ChatEvents.ChatMessage(channel, sender, text.getString(), emote));

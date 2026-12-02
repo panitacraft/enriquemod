@@ -18,6 +18,11 @@ public final class ReplyTracker {
         lastContact.put(to, from);
     }
 
+    /** A message that reached nobody they could answer: only the writer can reply to the one they wrote to. */
+    public void wroteTo(UUID from, UUID to) {
+        lastContact.put(from, to);
+    }
+
     public Optional<UUID> lastContactOf(UUID player) {
         return Optional.ofNullable(lastContact.get(player));
     }

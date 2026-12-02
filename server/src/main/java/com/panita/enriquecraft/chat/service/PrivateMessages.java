@@ -30,15 +30,17 @@ public final class PrivateMessages {
     private final HeldPlayers held;
     private final MuteService mutes;
     private final PrivateMessagePings pings;
+    private final IgnoreService ignores;
 
     public PrivateMessages(ChatTextParser parser, PrivateMessageView view, ReplyTracker replies, HeldPlayers held, MuteService mutes,
-                           PrivateMessagePings pings) {
+                           PrivateMessagePings pings, IgnoreService ignores) {
         this.parser = parser;
         this.view = view;
         this.replies = replies;
         this.held = held;
         this.mutes = mutes;
         this.pings = pings;
+        this.ignores = ignores;
     }
 
     /**
@@ -63,14 +65,22 @@ public final class PrivateMessages {
             return 0;
         }
         for (ServerPlayer target : reachable) {
-            view.incoming(source, target, text);
-            // Writing to oneself is not worth a ping
-            if (sender == null || !sender.getUUID().equals(target.getUUID())) {
-                pings.ping(target);
+            // A player who ignores the sender gets nothing, and the sender is not told: it looks delivered to them
+            boolean ignored = sender != null && ignores.hidesPrivate(target, sender);
+            if (!ignored) {
+                view.incoming(source, target, text);
+                // Writing to oneself is not worth a ping
+                if (sender == null || !sender.getUUID().equals(target.getUUID())) {
+                    pings.ping(target);
+                }
             }
             view.outgoing(source, target, text, typedTarget.equalsIgnoreCase(target.getGameProfile().name()));
             if (sender != null) {
-                replies.exchanged(sender.getUUID(), target.getUUID());
+                if (ignored) {
+                    replies.wroteTo(sender.getUUID(), target.getUUID());
+                } else {
+                    replies.exchanged(sender.getUUID(), target.getUUID());
+                }
             }
         }
         return reachable.size();

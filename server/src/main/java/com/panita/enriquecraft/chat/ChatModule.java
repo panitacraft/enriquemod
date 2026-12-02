@@ -9,6 +9,7 @@ import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.ChatView;
 import com.panita.enriquecraft.chat.message.CoordinateShareView;
 import com.panita.enriquecraft.chat.message.HeadTooltip;
+import com.panita.enriquecraft.chat.message.IgnoreView;
 import com.panita.enriquecraft.chat.message.NicknameView;
 import com.panita.enriquecraft.chat.message.PrivateMessageView;
 import com.panita.enriquecraft.chat.message.RankTooltip;
@@ -36,6 +37,7 @@ import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.chat.service.SudoService;
 import com.panita.enriquecraft.chat.service.SystemMessageClassifier;
 import com.panita.enriquecraft.chat.service.SystemMessages;
+import com.panita.enriquecraft.chat.service.IgnoreService;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
 import com.panita.enriquecraft.chat.text.ChatTextParser;
 import com.panita.enriquecraft.chat.text.EmojiCatalog;
@@ -90,10 +92,11 @@ public final class ChatModule implements EnriquecraftModule {
         HeldPlayers held = services.get(HeldPlayers.class);
         MuteService mutes = services.get(MuteService.class);
         ConfiguredSounds sounds = new ConfiguredSounds();
-        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds));
+        IgnoreService ignores = new IgnoreService(services.get(WorldData.class));
+        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds), ignores);
         ReplyTracker replies = new ReplyTracker();
         PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,
-                new PrivateMessagePings(config, sounds));
+                new PrivateMessagePings(config, sounds), ignores);
 
         services.register(ChatTextParser.class, parser);
         services.register(ChannelRegistry.class, channels);
@@ -117,7 +120,9 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(TabNames.class, tabNames);
         services.register(NameTags.class, new NameTags(messenger, services.get(InlineArts.class), config, held, services.get(ClientNames.class),
                 services.get(MessageCatalog.class)));
-        services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds));
+        services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds, ignores));
+        services.register(IgnoreService.class, ignores);
+        services.register(IgnoreView.class, new IgnoreView(messenger));
         MotdService motd = new MotdService(formatter, config);
         services.register(MotdService.class, motd);
         ChatHooks.install(nicknames, systemMessages, privateMessages, chat, motd, tabNames);

@@ -40,6 +40,7 @@ public final class ChatConfig implements ModConfig {
     public final ConfigValue<Boolean> privateMessagePlaySound;
     public final ConfigValue<String> privateMessageSound;
     public final ConfigValue<Integer> privateMessageCooldownSeconds;
+    public final ConfigValue<Integer> ignoreMaxPerPlayer;
     public final ConfigValue<Boolean> joinMessage;
     public final ConfigValue<Boolean> firstJoinMessage;
     public final ConfigValue<Boolean> leaveMessage;
@@ -126,6 +127,8 @@ public final class ChatConfig implements ModConfig {
         privateMessageCooldownSeconds = builder.intRange("privateMessages.cooldownSeconds", 5, 0, 3_600,
                 "Seconds a player goes without hearing the sound of a private message after one. Messages in that time are still\n"
                         + "delivered, only without the sound. 0 turns the wait off.");
+        ignoreMaxPerPlayer = builder.intRange("ignore.maxPerPlayer", 50, 1, 500,
+                "How many players one player may ignore with /ignore. Players with the node enriquecraft.chat.ignore.exempt cannot be ignored.");
         joinMessage = builder.bool("events.join.enabled", true, "Shows a message in chat when a player joins.");
         firstJoinMessage = builder.bool("events.firstJoin.enabled", true,
                 "Shows a message of its own when a player joins for the first time. When it is off that join gets the normal message.");

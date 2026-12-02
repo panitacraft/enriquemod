@@ -49,6 +49,7 @@ class ChatConfigTest {
         assertEquals("&6", config.mentionsColor.get());
         assertEquals(10, config.mentionsCooldownSeconds.get());
         assertEquals(5, config.privateMessageCooldownSeconds.get());
+        assertEquals(50, config.ignoreMaxPerPlayer.get());
         assertTrue(manager.reload().isClean());
     }
 
