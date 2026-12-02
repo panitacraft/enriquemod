@@ -165,7 +165,7 @@ com.panita.enriquecraft
 │  ├─ service/              business logic (HelpService, ServerInfoService, ...)
 │  ├─ commands/             auto-discovered commands (see below)
 │  └─ listeners/            auto-discovered listeners
-├─ staff/                   the staff module: the /staff menu, /staff coords, /staff item, /staff invrestore
+├─ staff/                   the staff module: the /staff menu, /staff coords, /staff item, /staff invrestore, the wands (see Staff wands)
 │  ├─ StaffModule.java
 │  ├─ config/ commands/ listeners/ service/
 │  ├─ data/                 records with their codecs (SavedCoordinate, SavedItem, DeathRecord)
@@ -355,6 +355,12 @@ Rules:
 - Client mods: the server cannot read a client's mods, only the channels the client announces it listens on (`ClientboundPlayChannelEvents.REGISTER`, sent right after the join). `ClientModListener` kicks a player whose client announces a channel of `moderation.clientMods.blockedChannels` (channel id to the name shown, default `worldinfo:world_id` for JourneyMap and VoxelMap; Xaero's mods use channels of their own and are not blocked), with the screen of `ClientModView`. It is best effort: a client that does not announce the channel, or a modified one, is not caught, and it is only checked when the client announces it. `moderation.clientMods.enabled` turns it off. A player never needs the companion for this.
 - Staff see the result of `/ban`, `/mute` and `/unmute` as command feedback (`CommandSourceStack.sendSuccess`, so operators are told like for any game command).
 
+
+### Staff wands
+- Three custom items that act when a staff member hits a player with them: the blaze rod (`wand_mute`) silences the player in the voice chat, the breeze rod (`wand_unmute`) frees them, and the stick (`wand_teleport`) sends them to `staff.wands.teleport.dimension`, `.x`, `.y` and `.z` (the block, centered; the player keeps the way they face). They are the vanilla items, with a custom name, lore that says what they do and the `custom_item` mark (`StaffWand`, `WandItems`), so a plain stick or rod, or an item with only the same name and lore, does nothing: `WandItems.wandOf` needs both the mark and the right item, and never reads the name or lore. A wand stacks to one, so a "full stack" from the menu is one wand.
+- They are built-in entries of the custom items menu, the only way to get one: `CustomItemService` lists them with the saved items (built again at each use, so their text follows the messages file), a saved item cannot take their names and `/staff item remove` and the delete button refuse them. They have no author or date.
+- `WandListener` hooks Fabric's `AttackEntityCallback` and `WandService.use` decides. The attacker must hold the wand in the main hand, not be a spectator and hold the node `enriquecraft.staff.wand` (game masters when the permission manager does not grant it, as for the menu that hands them out). Otherwise the hit is an ordinary one. A hit that uses a wand is the whole effect: no damage, no knockback. The target must be a real player (`BotPlayers`). `staff.wands.cooldownSeconds` (default 1, 0 turns it off) is the wait between two uses, since every click sends an attack (`WandCooldown`, in memory).
+- Muting and freeing call `VoiceChatService.mute` and `unmute` directly, not the commands, so the wand's own node decides and not the administrator level of `/enriquecraft voicechat`; the result is reported to the staff member as those commands report it. The module therefore registers after the moderation module. The default teleport target is only a placeholder and must be set to a safe place.
 
 ### Link
 - The link module keeps the whitelist in step with the Panita accounts. It only reads: `GET /v1/mod/players` of `panita-api` with the `mod` service key, through the JDK `HttpClient` (no dependency added). It never sends anything to the API and never contacts Discord; the Discord bridge is a later module.
