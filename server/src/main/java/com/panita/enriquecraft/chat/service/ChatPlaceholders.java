@@ -22,7 +22,8 @@ import java.util.Optional;
 
 /**
  * The placeholders of the chat module, for every text that resolves them and for mods that read Placeholder API's, such as
- * a tab list mod: {@code %enriquecraft:nickname%}, {@code %enriquecraft:channel%} and {@code %enriquecraft:rank%}.
+ * a tab list mod: {@code %enriquecraft:nickname%}, {@code %enriquecraft:channel%}, {@code %enriquecraft:rank%} and
+ * {@code %enriquecraft:head%}.
  */
 public final class ChatPlaceholders {
 
@@ -33,9 +34,10 @@ public final class ChatPlaceholders {
     private final RankTooltip tooltips;
     private final AfkService afk;
     private final MessageFormatter formatter;
+    private final ChatHeads heads;
 
     public ChatPlaceholders(NicknameService nicknames, ChannelSelection selection, InlineArts arts, ChatConfig config, RankTooltip tooltips,
-                            AfkService afk, MessageFormatter formatter) {
+                            AfkService afk, MessageFormatter formatter, ChatHeads heads) {
         this.afk = afk;
         this.formatter = formatter;
         this.nicknames = nicknames;
@@ -43,9 +45,15 @@ public final class ChatPlaceholders {
         this.arts = arts;
         this.config = config;
         this.tooltips = tooltips;
+        this.heads = heads;
     }
 
     public void register() {
+        // Unlike the other placeholders, the head is only ever an image (an object text component): there is nothing to show
+        // in plain text, so there is no "_text" variant of it for mods that read only literal text.
+        Placeholders.registerServer(id("head"), (context, argument) -> context.hasServerPlayer()
+                ? PlaceholderResult.value(heads.of(context.serverPlayer()).orElse(Component.empty()))
+                : PlaceholderResult.invalid("No player"));
         Placeholders.registerServer(id("nickname"), (context, argument) -> {
             if (!context.hasServerPlayer()) {
                 return PlaceholderResult.invalid("No player");
