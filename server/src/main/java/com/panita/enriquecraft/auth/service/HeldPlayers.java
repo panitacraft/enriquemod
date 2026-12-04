@@ -39,6 +39,12 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class HeldPlayers {
 
+    /**
+     * How long to wait after joining before moving a held player to the waiting spot. A chunk-tracking mod
+     * (seen with VMP) can still be registering a just-joined player on the tick they join; moving them a
+     * moment later avoids racing that.
+     */
+    private static final int LIMBO_DELAY_TICKS = 2;
     /** How long to wait for the client companion to announce itself before showing a chest instead. */
     private static final int ANNOUNCEMENT_WAIT_TICKS = 20;
     private static final int REOPEN_DELAY_TICKS = 3;
@@ -59,6 +65,7 @@ public final class HeldPlayers {
         private final PinFlow flow;
         private PinScreens.Screen screen;
         private int ticks;
+        private int limboAt = -1;
         private int reopenAt = -1;
         private int introUntil = -1;
         private boolean begun;
@@ -136,7 +143,11 @@ public final class HeldPlayers {
         held.put(id, new Held(player, ip, flow));
     }
 
-    /** Called once the player is in the world: sends a held player to the waiting spot. */
+    /**
+     * Called once the player is in the world: records where they really are. The move to the waiting spot
+     * itself waits a couple of ticks (see {@link #tick()}), so other mods that track a freshly joined
+     * player's chunks have finished doing so before we move them.
+     */
     public void begin(ServerPlayer player) {
         Held holder = held.get(player.getUUID());
         if (holder == null) {
@@ -147,8 +158,7 @@ public final class HeldPlayers {
         if (accounts.heldAt(player.getUUID()).isEmpty()) {
             accounts.holdAt(player.getUUID(), player.getGameProfile().name(), HeldState.of(player));
         }
-        Limbo.enter(player, config.spectatorWhileWaiting.get());
-        holder.begun = true;
+        holder.limboAt = holder.ticks + LIMBO_DELAY_TICKS;
     }
 
     /**
@@ -180,6 +190,10 @@ public final class HeldPlayers {
                 continue;
             }
             holder.ticks++;
+            if (!holder.begun && holder.limboAt >= 0 && holder.ticks >= holder.limboAt) {
+                Limbo.enter(holder.player, config.spectatorWhileWaiting.get());
+                holder.begun = true;
+            }
             if (holder.flow.tick() && holder.screen != null) {
                 holder.screen.redraw();
             }
