@@ -27,6 +27,8 @@ public final class Protocol {
     public static final String FEATURE_COORDINATES = "coordinates";
     /** Only in the bot's welcome: it turns the {@code mentions} of a chat frame into pings, so the mod may send them. */
     public static final String FEATURE_MENTIONS = "mentions";
+    /** Only in the bot's welcome: it understands the {@code totem} event, so the mod may send it. */
+    public static final String FEATURE_TOTEM = "totem";
     /** The optional feature of drawing the custom emojis of a Discord message, announced in the hello: the bot then lists them in the chat frame. */
     public static final String FEATURE_EMOJIS = "emojis";
     /** The most custom emojis of one message that travel in a frame. */

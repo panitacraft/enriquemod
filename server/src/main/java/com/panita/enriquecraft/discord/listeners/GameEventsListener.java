@@ -48,6 +48,7 @@ public final class GameEventsListener implements ModListener {
             }
         });
         ChatEvents.COORDINATES.register((player, position, dimension) -> reporter.coordinates(infos.of(player), positionText(position, dimension)));
+        CoreEvents.TOTEM_USED.register(player -> reporter.totem(infos.of(player), positionText(player.blockPosition(), player.level().dimension())));
         // A player who joins hidden is not in the game for Discord until they appear
         AuthEvents.PLAYER_READY.register(player -> {
             if (!visibility.isHidden(player)) {

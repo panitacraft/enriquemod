@@ -107,6 +107,17 @@ public final class GameReporter {
         }
     }
 
+    /**
+     * A totem of undying saved a player. Only told to a bot that offers the feature, and only for players who were reported as in.
+     *
+     * @param position where it happened, as for {@link #coordinates}
+     */
+    public void totem(PlayerInfo player, String position) {
+        if (ready.contains(player.uuid()) && sink.offers(Protocol.FEATURE_TOTEM)) {
+            event(EventKind.TOTEM, Optional.of(player), Optional.of(PlainText.event(position)), Optional.empty());
+        }
+    }
+
     /** @param raw what staff wrote, which may carry text tags and color codes */
     public void broadcast(String raw) {
         String plain = PlainText.event(PlainText.withoutMarkup(raw));
