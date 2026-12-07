@@ -16,6 +16,7 @@ import com.panita.enriquecraft.chat.message.RankTooltip;
 import com.panita.enriquecraft.chat.message.SenderNameView;
 import com.panita.enriquecraft.chat.message.SudoView;
 import com.panita.enriquecraft.chat.message.SystemMessageView;
+import com.panita.enriquecraft.chat.message.TotemAlertView;
 import com.panita.enriquecraft.chat.message.WelcomeView;
 import com.panita.enriquecraft.chat.service.AfkService;
 import com.panita.enriquecraft.chat.service.ChatHeads;
@@ -27,6 +28,7 @@ import com.panita.enriquecraft.chat.service.NameChanges;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.chat.service.NameTags;
 import com.panita.enriquecraft.chat.service.TabNames;
+import com.panita.enriquecraft.chat.service.TotemAlerts;
 import com.panita.enriquecraft.chat.service.Mentions;
 import com.panita.enriquecraft.chat.service.MotdService;
 import com.panita.enriquecraft.chat.service.PrivateMessagePings;
@@ -121,6 +123,7 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(NameTags.class, new NameTags(messenger, services.get(InlineArts.class), config, held, services.get(ClientNames.class),
                 services.get(MessageCatalog.class)));
         services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds, ignores));
+        services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger), sounds));
         services.register(IgnoreService.class, ignores);
         services.register(IgnoreView.class, new IgnoreView(messenger));
         MotdService motd = new MotdService(formatter, config);

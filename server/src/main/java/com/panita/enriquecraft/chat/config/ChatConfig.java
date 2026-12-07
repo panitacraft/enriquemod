@@ -16,6 +16,7 @@ public final class ChatConfig implements ModConfig {
 
     private static final String SHARE_SOUND_RULE = "must be the id of a sound of the game, such as minecraft:entity.player.levelup";
     private static final String DEFAULT_SHARE_SOUND = "minecraft:entity.player.levelup";
+    private static final String DEFAULT_TOTEM_SOUND = "minecraft:entity.vindicator.hurt";
 
     public final ConfigValue<Map<String, ChannelDefinition>> channels;
     public final ConfigValue<Map<String, String>> emojis;
@@ -52,6 +53,9 @@ public final class ChatConfig implements ModConfig {
     public final ConfigValue<Boolean> shareCoordinatesPlaySound;
     public final ConfigValue<String> shareCoordinatesSoundPublic;
     public final ConfigValue<String> shareCoordinatesSoundPrivate;
+    public final ConfigValue<Boolean> totemAlertEnabled;
+    public final ConfigValue<Boolean> totemAlertPlaySound;
+    public final ConfigValue<String> totemAlertSound;
 
     public ChatConfig(ConfigSectionBuilder builder) {
         channels = builder.custom("channels", DefaultChannels.table(),
@@ -149,5 +153,11 @@ public final class ChatConfig implements ModConfig {
         shareCoordinatesSoundPrivate = builder.string("shareCoordinates.soundPrivate", DEFAULT_SHARE_SOUND,
                 "The sound the sender and the receiver hear when coordinates are shared with one player (or with oneself).",
                 ConfiguredSounds::isValid, SHARE_SOUND_RULE);
+        totemAlertEnabled = builder.bool("totemAlert.enabled", true,
+                "Tells everyone when a totem saves a player, and where.");
+        totemAlertPlaySound = builder.bool("totemAlert.playSound", true,
+                "Plays a sound to everyone with the totem alert.");
+        totemAlertSound = builder.string("totemAlert.sound", DEFAULT_TOTEM_SOUND,
+                "The sound every player hears with the totem alert.", ConfiguredSounds::isValid, SHARE_SOUND_RULE);
     }
 }
