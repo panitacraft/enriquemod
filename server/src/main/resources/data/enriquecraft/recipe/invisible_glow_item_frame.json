@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_item_frame",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "minecraft:glow_item_frame",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Marco luminoso invisible",
+        "color": "aqua",
+        "italic": false
+      },
+      "minecraft:entity_data": {
+        "id": "minecraft:glow_item_frame",
+        "Invisible": true
+      }
+    }
+  }
+}

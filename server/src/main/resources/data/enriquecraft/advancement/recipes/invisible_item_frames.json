@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "enriquecraft:invisible_item_frame",
+      "enriquecraft:invisible_glow_item_frame"
+    ]
+  }
+}
