@@ -88,7 +88,7 @@ public final class ChatService {
             return List.of();
         }
         List<ServerPlayer> readers = readersOf(server, channel, null);
-        view.deliver(server, readers, view.externalLine(channel, sender, mentions.announce(server, text.get(), null, readers)));
+        view.deliver(server, readers, mentions.announce(server, text.get(), null, readers).lines(line -> view.externalLine(channel, sender, line)));
         return readers;
     }
 
@@ -106,7 +106,7 @@ public final class ChatService {
         }
         MinecraftServer server = sender.level().getServer();
         List<ServerPlayer> readers = readersOf(server, channel, sender);
-        view.deliver(server, readers, view.line(sender, channel, mentions.announce(server, text.get(), sender, readers)));
+        view.deliver(server, readers, mentions.announce(server, text.get(), sender, readers).lines(line -> view.line(sender, channel, line)));
         return readers;
     }
 
@@ -158,7 +158,7 @@ public final class ChatService {
         MinecraftServer server = sender.level().getServer();
         List<ServerPlayer> readers = readersOf(server, channel, sender);
         // The event below keeps the plain text: coloring a name does not change what was said
-        view.deliver(server, readers, lineOf.apply(mentions.announce(server, text, sender, readers), sender));
+        view.deliver(server, readers, mentions.announce(server, text, sender, readers).lines(line -> lineOf.apply(line, sender)));
         ChatEvents.MESSAGE.invoker().onMessage(new ChatEvents.ChatMessage(channel, sender, text.getString(), emote));
         return true;
     }
