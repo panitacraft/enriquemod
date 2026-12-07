@@ -17,6 +17,8 @@ import com.panita.enriquecraft.staff.message.WandView;
 import com.panita.enriquecraft.staff.service.CoordinateService;
 import com.panita.enriquecraft.staff.service.CustomItemService;
 import com.panita.enriquecraft.staff.service.DeathInventoryService;
+import com.panita.enriquecraft.staff.message.StatView;
+import com.panita.enriquecraft.staff.service.PlayerStatistics;
 import com.panita.enriquecraft.staff.service.PvpGuard;
 import com.panita.enriquecraft.staff.service.WandEffects;
 import com.panita.enriquecraft.staff.service.WandItems;
@@ -58,6 +60,9 @@ public final class StaffModule implements EnriquecraftModule {
         services.register(DeathInventoryService.class,
                 new DeathInventoryService(services.get(WorldData.class), services.get(StaffConfig.class)));
         services.register(DeathInventoryView.class, new DeathInventoryView(services.get(Messenger.class)));
+
+        services.register(PlayerStatistics.class, new PlayerStatistics());
+        services.register(StatView.class, new StatView(services.get(Messenger.class)));
 
         services.register(StaffMenus.class, new StaffMenus(services.get(UiService.class),
                 services.get(CoordinateService.class), services.get(CoordinateView.class),

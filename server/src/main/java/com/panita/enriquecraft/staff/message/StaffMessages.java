@@ -249,4 +249,16 @@ public final class StaffMessages {
         private Deaths() {
         }
     }
+
+    public static final class Stats {
+        public static final String DESCRIPTION = "Cambia una estadística de uno o varios jugadores, estén conectados o no";
+        public static final String NOT_A_STATISTIC = "<bold>{criteria}</bold> no es una estadística.";
+        public static final String CHANGED = "{stat} de <bold>{player}</bold>: {before} → <bold>{after}</bold>";
+        public static final String NO_RECORD = "<bold>{player}</bold> no tiene estadísticas guardadas.";
+        public static final String UNREADABLE = "No se pudo leer el archivo de estadísticas de <bold>{player}</bold>; no se ha cambiado.";
+        public static final String NOT_SAVED = "No se pudieron guardar las estadísticas de <bold>{player}</bold>.";
+
+        private Stats() {
+        }
+    }
 }
