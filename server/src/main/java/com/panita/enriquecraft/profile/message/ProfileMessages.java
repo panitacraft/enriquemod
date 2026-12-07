@@ -51,6 +51,7 @@ public final class ProfileMessages {
         public static final String BASE_MARK_LORE = "<gray>Guarda el bloque donde estás y su dimensión.";
         public static final String BASE_CLEAR = "<red>Quitar ubicación";
         public static final String LOCATOR = "Compartir mi ubicación";
+        public static final String PING_SOUNDS = "Sonido al mencionarme o escribirme";
         public static final String BIO = "Descripción";
         public static final String SAVE = "Guardar cambios";
         public static final String PRANK_WAIT = "<dark_gray>Podrás cambiarlo en {time}";
@@ -69,6 +70,8 @@ public final class ProfileMessages {
         public static final String BIO_TOO_LONG = "Tu descripción tiene más de <white>{max}</white> caracteres. Acórtala e inténtalo de nuevo.";
         public static final String LOCATOR_ON = "Ahora los demás te ven en su barra de localización.";
         public static final String LOCATOR_OFF = "Ahora los demás no te ven en su barra de localización.";
+        public static final String PING_SOUNDS_ON = "Ahora oirás un sonido cuando te mencionen o te escriban en privado.";
+        public static final String PING_SOUNDS_OFF = "Ya no oirás un sonido cuando te mencionen o te escriban en privado.";
         public static final String NOT_LINKED = "Tu cuenta no está vinculada a Panitacraft, así que no se pueden guardar estos datos.";
         public static final String DIALOG_DONE = "Listo";
         public static final String DIALOG_CLOSE = "Cerrar";
@@ -87,8 +90,12 @@ public final class ProfileMessages {
         public static final String HUB_BASE = "Ubicación";
         public static final String HUB_EMBLEMS = "Emblemas";
         public static final String HUB_PRANK = "Nivel de Pranks";
+        public static final String HUB_SOUNDS = "Avisos";
         public static final String LOCATOR_SHARED = "<green>Te ven en la barra de localización";
         public static final String LOCATOR_HIDDEN = "<red>No te ven en la barra de localización";
+        public static final String PING_SOUNDS_HEARD = "<green>Oyes un sonido cuando te mencionan o te escriben";
+        public static final String PING_SOUNDS_SILENT = "<red>No oyes un sonido cuando te mencionan o te escriben";
+        public static final String SOUNDS_NOTE = "<gray>Los mensajes te llegan igual; esto solo decide si suenan.";
         public static final String TEXTS_NOTE = "<gray>Lo que escribas lo verá cualquiera que abra tu perfil.";
         public static final String TEXTS_PRONOUNS = "Pronombres (hasta {max} caracteres)";
         public static final String TEXTS_BIO = "Descripción (hasta {max} caracteres)";

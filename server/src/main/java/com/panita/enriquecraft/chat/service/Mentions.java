@@ -28,12 +28,14 @@ public final class Mentions {
     private final ChatConfig config;
     private final NicknameService nicknames;
     private final ConfiguredSounds sounds;
+    private final PingSounds pingSounds;
     private final TickCooldown cooldown = new TickCooldown();
 
-    public Mentions(ChatConfig config, NicknameService nicknames, ConfiguredSounds sounds) {
+    public Mentions(ChatConfig config, NicknameService nicknames, ConfiguredSounds sounds, PingSounds pingSounds) {
         this.config = config;
         this.nicknames = nicknames;
         this.sounds = sounds;
+        this.pingSounds = pingSounds;
     }
 
     /**
@@ -61,7 +63,8 @@ public final class Mentions {
         MentionHighlighter.Highlighted result = MentionHighlighter.highlight(text, names,
                 id -> cooldown.tryUseSeconds(id, tick, config.mentionsCooldownSeconds.get()), color());
         if (config.mentionsPlaySound.get()) {
-            result.mentioned().forEach(id -> sounds.play(players.get(id), config.mentionsSound.get(), ConfiguredSounds.SOFT_VOLUME));
+            result.mentioned().stream().map(players::get).filter(pingSounds::wants)
+                    .forEach(player -> sounds.play(player, config.mentionsSound.get(), ConfiguredSounds.SOFT_VOLUME));
         }
         return result.text();
     }

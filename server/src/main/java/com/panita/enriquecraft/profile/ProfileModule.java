@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.profile;
 
 import com.panita.enriquecraft.auth.service.HeldPlayers;
+import com.panita.enriquecraft.chat.service.PingSounds;
 import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.core.art.InlineArts;
 import com.panita.enriquecraft.core.dialog.DialogService;
@@ -79,6 +80,7 @@ public final class ProfileModule implements EnriquecraftModule {
         services.register(EmblemResolver.class, resolver);
         services.register(ProfileService.class, profiles);
         services.register(ProfileDetailsService.class, detailsService);
+        services.get(PingSounds.class).decideBy(player -> detailsService.detailsOf(player).pingSounds());
         LocatorBarService locatorBar = new LocatorBarService(player -> detailsService.detailsOf(player).shareLocation());
         services.register(LocatorBarService.class, locatorBar);
         services.register(RefreshCooldown.class, cooldown);

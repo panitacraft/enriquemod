@@ -303,6 +303,10 @@ final class ProfileMenu extends UiMenu {
                 menus.edits().locator(toggle.player(), toggle.checked());
                 refresh();
             }));
+            lines.add(builder.toggle(factory().text(ProfileMessages.Edit.PING_SOUNDS), subject.details().pingSounds(), toggle -> {
+                menus.edits().pingSounds(toggle.player(), toggle.checked());
+                refresh();
+            }));
         }
         return lines;
     }

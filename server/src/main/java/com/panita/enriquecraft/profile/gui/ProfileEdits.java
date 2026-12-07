@@ -66,6 +66,10 @@ final class ProfileEdits {
         view.saved(player, outcome, ProfileView.locatorChanged(shared));
     }
 
+    void pingSounds(ServerPlayer player, boolean wanted) {
+        view.saved(player, details.setPingSounds(player, wanted), ProfileView.pingSoundsChanged(wanted));
+    }
+
     /** A change that is not one says nothing: a form sends every field, the ones that did not change too. */
     void bio(ServerPlayer player, String text) {
         if (details.detailsOf(player).bio().equals(text)) {
