@@ -118,7 +118,7 @@ public final class DiscordModule implements EnriquecraftModule {
         PlayerVisibility visibility = FabricLoader.getInstance().isModLoaded(VanishVisibility.MOD_ID) ? new VanishVisibility() : PlayerVisibility.NOBODY_HIDDEN;
         services.register(PlayerVisibility.class, visibility);
         QueryAnswers answers = new QueryAnswers(connection, info,
-                new PlayerRoster(playerInfos, services.get(HeldPlayers.class), visibility, services.get(Messenger.class)),
+                new PlayerRoster(playerInfos, services.get(HeldPlayers.class), visibility, services.get(Messenger.class), services.get(ProfileService.class)),
                 services.get(KnownPlayers.class), Instant::now);
         router.onChat(delivery::deliver);
         router.onQuery(answers::answer);

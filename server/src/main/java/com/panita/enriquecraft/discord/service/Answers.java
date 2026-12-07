@@ -19,23 +19,32 @@ import java.util.Set;
 public final class Answers {
 
     /**
-     * A player who is online: who they are, their latency in milliseconds and the line the server shows for them, as
-     * {@link DisplayRuns}.
+     * How a player is drawn besides their line.
+     *
+     * @param bot      whether the player is a bot (Carpet's), which the bot marks as such since it has no rank
+     * @param emblems  the player's emblems, as {@link EmblemJson}
      */
-    public record Online(PlayerInfo player, int ping, JsonArray display) {
+    public record Look(boolean bot, JsonObject emblems) {
+    }
+
+    /**
+     * A player who is online: who they are, their latency in milliseconds, the line the server shows for them, as
+     * {@link DisplayRuns}, and how they look.
+     */
+    public record Online(PlayerInfo player, int ping, JsonArray display, Look look) {
     }
 
     /**
      * What the server knows about one player, for {@code playerinfo}. A player who is not online has no ping, and their line is
      * only their name, since their rank is only known to the server while they are connected.
      */
-    public record Info(PlayerInfo player, boolean online, OptionalInt ping, JsonArray display, OptionalLong playtimeSeconds) {
+    public record Info(PlayerInfo player, boolean online, OptionalInt ping, JsonArray display, Look look, OptionalLong playtimeSeconds) {
     }
 
     private Answers() {
     }
 
-    private static JsonObject describe(PlayerInfo player, JsonArray display) {
+    private static JsonObject describe(PlayerInfo player, JsonArray display, Look look) {
         JsonObject entry = new JsonObject();
         entry.addProperty("name", player.name());
         entry.addProperty("nickname", player.nickname().orElse(null));
@@ -43,13 +52,15 @@ public final class Answers {
         entry.addProperty("premium", player.premium());
         player.skin().ifPresent(skin -> entry.addProperty("skin", skin));
         entry.add("display", display);
+        entry.addProperty("bot", look.bot());
+        entry.add("emblems", look.emblems());
         return entry;
     }
 
     public static JsonObject playerlist(List<Online> online, int max) {
         JsonArray players = new JsonArray();
         for (Online player : online) {
-            JsonObject entry = describe(player.player(), player.display());
+            JsonObject entry = describe(player.player(), player.display(), player.look());
             entry.addProperty("ping", player.ping());
             players.add(entry);
         }
@@ -66,7 +77,7 @@ public final class Answers {
             none.addProperty("found", false);
             return none;
         }
-        JsonObject data = describe(info.get().player(), info.get().display());
+        JsonObject data = describe(info.get().player(), info.get().display(), info.get().look());
         data.addProperty("found", true);
         data.addProperty("online", info.get().online());
         info.get().ping().ifPresent(ping -> data.addProperty("ping", ping));

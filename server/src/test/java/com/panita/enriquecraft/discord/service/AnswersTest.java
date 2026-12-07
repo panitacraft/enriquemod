@@ -19,9 +19,20 @@ class AnswersTest {
 
     private static final UUID ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final String SKIN = "a".repeat(64);
+    private static final Answers.Look BOT = new Answers.Look(true, emblems("prank_0"));
+    private static final Answers.Look PERSON = new Answers.Look(false, emblems("prank_1"));
 
     private static PlayerInfo player(String name, Optional<String> nickname, Optional<String> skin) {
         return new PlayerInfo(ID, name, nickname, true, skin);
+    }
+
+    private static JsonObject emblems(String prank) {
+        JsonObject level = new JsonObject();
+        level.addProperty("id", prank);
+        JsonObject emblems = new JsonObject();
+        emblems.add("prank", level);
+        emblems.add("shown", new JsonArray());
+        return emblems;
     }
 
     @Test
@@ -47,8 +58,8 @@ class AnswersTest {
 
     @Test
     void thePlayerListHasANameAndANicknameOrNull() {
-        JsonObject data = Answers.playerlist(List.of(new Answers.Online(player("Javithor360", Optional.of("Javi"), Optional.of(SKIN)), 42, new JsonArray()),
-                new Answers.Online(player("Tezzlar", Optional.empty(), Optional.empty()), 7, new JsonArray())), 20);
+        JsonObject data = Answers.playerlist(List.of(new Answers.Online(player("Javithor360", Optional.of("Javi"), Optional.of(SKIN)), 42, new JsonArray(), BOT),
+                new Answers.Online(player("Tezzlar", Optional.empty(), Optional.empty()), 7, new JsonArray(), PERSON)), 20);
 
         assertEquals(20, data.get("max").getAsInt());
         assertEquals(2, data.getAsJsonArray("online").size());
@@ -59,12 +70,15 @@ class AnswersTest {
         assertEquals(ID.toString(), first.get("uuid").getAsString());
         assertTrue(data.getAsJsonArray("online").get(1).getAsJsonObject().get("nickname").isJsonNull());
         assertFalse(data.getAsJsonArray("online").get(1).getAsJsonObject().has("skin"));
+        assertTrue(first.get("bot").getAsBoolean());
+        assertEquals("prank_0", first.getAsJsonObject("emblems").getAsJsonObject("prank").get("id").getAsString());
+        assertFalse(data.getAsJsonArray("online").get(1).getAsJsonObject().get("bot").getAsBoolean());
     }
 
     @Test
     void theInfoOfAnOnlinePlayerHasTheirPingAndPlayTime() {
         JsonObject data = Answers.playerinfo(Optional.of(new Answers.Info(player("Javithor360", Optional.empty(), Optional.empty()), true,
-                OptionalInt.of(30), new JsonArray(), OptionalLong.of(3600))));
+                OptionalInt.of(30), new JsonArray(), PERSON, OptionalLong.of(3600))));
 
         assertTrue(data.get("found").getAsBoolean());
         assertTrue(data.get("online").getAsBoolean());
@@ -75,7 +89,7 @@ class AnswersTest {
     @Test
     void theInfoOfAPlayerWhoIsAwayHasNeitherPingNorPlayTimeWhenUnknown() {
         JsonObject data = Answers.playerinfo(Optional.of(new Answers.Info(player("Tezzlar", Optional.empty(), Optional.empty()), false,
-                OptionalInt.empty(), new JsonArray(), OptionalLong.empty())));
+                OptionalInt.empty(), new JsonArray(), PERSON, OptionalLong.empty())));
 
         assertFalse(data.get("online").getAsBoolean());
         assertFalse(data.has("ping"));
