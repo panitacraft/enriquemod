@@ -7,6 +7,7 @@ import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.message.RankTooltip;
 import com.panita.enriquecraft.chat.service.ChatHeads;
 import com.panita.enriquecraft.chat.service.ChatService;
+import com.panita.enriquecraft.core.art.InlineArts;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.core.framework.inject.ServiceRegistry;
@@ -86,7 +87,8 @@ public final class DiscordModule implements EnriquecraftModule {
         // Read at each attempt, so a key put in place later is found by the next one.
         Supplier<Optional<String>> key = () -> SecretFile.find(keyFile, KEY_VARIABLE, System::getenv);
         ServerInfo info = new ServerInfo(Instant::now,
-                () -> Stream.of(config.mediaEnabled.get() ? Protocol.FEATURE_MEDIA : null, config.showReplies.get() ? Protocol.FEATURE_REPLY : null)
+                () -> Stream.of(config.mediaEnabled.get() ? Protocol.FEATURE_MEDIA : null, config.showReplies.get() ? Protocol.FEATURE_REPLY : null,
+                        config.showEmojis.get() ? Protocol.FEATURE_EMOJIS : null)
                         .filter(Objects::nonNull).toList());
         FrameRouter router = new FrameRouter(info);
         BridgeConnection connection = new BridgeConnection(new WebSocketTransport(), new ExecutorScheduler(), Instant::now,
@@ -109,7 +111,7 @@ public final class DiscordModule implements EnriquecraftModule {
                 services.get(ChatHeads.class), services.get(ProfileService.class), services.get(EmblemPlaceholders.class),
                 services.get(LinkedPlayers.class), new RankTooltip(services.get(ChatConfig.class).tooltipWidth::get));
         DiscordDelivery delivery = new DiscordDelivery(services.get(ChatService.class), services.get(ChannelRegistry.class), config,
-                mediaView, previews, authors);
+                mediaView, previews, authors, services.get(InlineArts.class));
         PlayerInfos playerInfos = new PlayerInfos(nicknames);
         ScreenshotShares shares = new ScreenshotShares(new ShareTransfers(Instant::now), connection,
                 new HttpMediaUploader(worker, config.url::get, key), worker, services.get(ChatService.class),

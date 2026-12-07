@@ -3,6 +3,7 @@ package com.panita.enriquecraft.discord.service;
 import com.panita.enriquecraft.chat.channel.ChannelDefinition;
 import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.service.ChatService;
+import com.panita.enriquecraft.core.art.InlineArts;
 import com.panita.enriquecraft.discord.config.DiscordConfig;
 import com.panita.enriquecraft.discord.message.AuthorView;
 import com.panita.enriquecraft.discord.message.MediaView;
@@ -12,7 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -28,15 +31,17 @@ public final class DiscordDelivery {
     private final MediaView media;
     private final MediaPreviews previews;
     private final AuthorView authors;
+    private final InlineArts arts;
 
     public DiscordDelivery(ChatService chat, ChannelRegistry channels, DiscordConfig config, MediaView media, MediaPreviews previews,
-                           AuthorView authors) {
+                           AuthorView authors, InlineArts arts) {
         this.chat = chat;
         this.channels = channels;
         this.config = config;
         this.media = media;
         this.previews = previews;
         this.authors = authors;
+        this.arts = arts;
     }
 
     /** Called on the server thread. A message for a channel this server does not have, or with nothing to say, is dropped. */
@@ -52,8 +57,27 @@ public final class DiscordDelivery {
         }
         // Whose message it answers goes between the name and the text, so the reply reads in one line
         Component sender = authors.sender(server, frame.ign(), config.showReplies.get() ? frame.reply() : Optional.empty());
-        List<ServerPlayer> readers = chat.deliverExternal(server, channel.get(), sender, text, images);
+        Map<String, Component> emojis = config.showEmojis.get() ? emojis(frame.emojis()) : Map.of();
+        List<ServerPlayer> readers = chat.deliverExternal(server, channel.get(), sender, text, images, emojis);
         // The client companion draws the image itself, but only one from a host it trusts on its own
         previews.send(readers, allowed.stream().filter(MediaLinks::isTrusted).toList());
+    }
+
+    /**
+     * Each custom emoji as its {@code :name:} with its picture drawn in its place for a client companion; every other client reads the
+     * name. The address is built here from the id alone, so the bot never chooses where a client looks.
+     */
+    private Map<String, Component> emojis(List<InFrame.Emoji> emojis) {
+        Map<String, Component> pictures = new HashMap<>();
+        for (InFrame.Emoji emoji : emojis) {
+            String written = ":" + emoji.name() + ":";
+            pictures.putIfAbsent(written, arts.wrap(Component.literal(written), emojiUrl(emoji.id())));
+        }
+        return pictures;
+    }
+
+    /** The picture of a custom emoji on Discord's own host, as a PNG (the first frame of an animated one), large enough to scale down. */
+    static String emojiUrl(String id) {
+        return "https://cdn.discordapp.com/emojis/" + id + ".png?size=64";
     }
 }

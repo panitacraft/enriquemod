@@ -31,12 +31,15 @@ public sealed interface InFrame {
      * @param media         the images that passed the shape checks, at most {@link Protocol#MAX_MEDIA}
      * @param rejectedMedia how many entries were left out because they were invalid or too many
      * @param reply         the message this one answers, when the member replied to one
+     * @param emojis        the custom emojis written in the text as {@code :name:}, when the mod announced {@link Protocol#FEATURE_EMOJIS}
      */
-    record Chat(String channel, String discordId, String ign, String text, List<MediaEntry> media, int rejectedMedia, Optional<Reply> reply)
+    record Chat(String channel, String discordId, String ign, String text, List<MediaEntry> media, int rejectedMedia, Optional<Reply> reply,
+                List<Emoji> emojis)
             implements InFrame {
 
         public Chat {
             media = List.copyOf(media);
+            emojis = List.copyOf(emojis);
         }
     }
 
@@ -45,6 +48,13 @@ public sealed interface InFrame {
      * still shown.
      */
     record Reply(String author) {
+    }
+
+    /**
+     * A custom emoji of a Discord message: the name it is written with in the text, between colons, and the id of its picture on
+     * Discord. Cosmetic, so an entry that is not valid is left out and the text keeps its {@code :name:}.
+     */
+    record Emoji(String name, String id) {
     }
 
     /** A question about the server, to be answered with a reply of the same id. {@code player} is the name asked about, for {@code playerinfo}. */

@@ -27,6 +27,10 @@ public final class Protocol {
     public static final String FEATURE_COORDINATES = "coordinates";
     /** Only in the bot's welcome: it turns the {@code mentions} of a chat frame into pings, so the mod may send them. */
     public static final String FEATURE_MENTIONS = "mentions";
+    /** The optional feature of drawing the custom emojis of a Discord message, announced in the hello: the bot then lists them in the chat frame. */
+    public static final String FEATURE_EMOJIS = "emojis";
+    /** The most custom emojis of one message that travel in a frame. */
+    public static final int MAX_EMOJIS = 20;
     /** The most Discord members one line of chat can mention. */
     public static final int MAX_MENTIONS = 5;
     /** The longest name of the author of the message a reply answers; longer is cut by the bot and refused here. */

@@ -22,6 +22,7 @@ public final class DiscordConfig implements ModConfig {
     public final ConfigValue<Boolean> showReplies;
     public final ConfigValue<Boolean> reportAfk;
     public final ConfigValue<Boolean> mediaEnabled;
+    public final ConfigValue<Boolean> showEmojis;
     public final ConfigValue<String> mediaHosts;
     public final ConfigValue<Integer> mediaMapSeconds;
     public final ConfigValue<Integer> mediaCooldownSeconds;
@@ -42,6 +43,8 @@ public final class DiscordConfig implements ModConfig {
                 "Whether a Discord reply shows, before it, a line saying which message it answers. Applies at the next connection to the bot.");
         reportAfk = builder.bool("reportAfk", true,
                 "Whether the bot is told when a player becomes AFK and when they come back. Only sent to a bot that offers the afk feature.");
+        showEmojis = builder.bool("showEmojis", true,
+                "Whether the custom emojis of Discord messages are drawn in the game chat for players with the client companion; everyone else, and everyone when off, reads :name:. Applies at the next connection to the bot.");
         mediaEnabled = builder.bool("mediaEnabled", true,
                 "Whether the images that Discord members send are shown in the game chat as links. Off, they are written as [adjunto]. Applies at the next connection to the bot.");
         mediaHosts = builder.string("mediaHosts", "cdn.discordapp.com,media.discordapp.net,*.klipy.com,*.tenor.com,*.giphy.com",

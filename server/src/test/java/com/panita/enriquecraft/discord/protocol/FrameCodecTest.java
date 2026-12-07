@@ -159,8 +159,23 @@ class FrameCodecTest {
 
     @Test
     void decodesAChatLineOfALinkedMember() {
-        assertEquals(new InFrame.Chat("global", "123456789012345678", "Javithor360", "hola", List.of(), 0, Optional.empty()),
+        assertEquals(new InFrame.Chat("global", "123456789012345678", "Javithor360", "hola", List.of(), 0, Optional.empty(), List.of()),
                 frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Javithor360\"},\"text\":\"hola\"}"));
+    }
+
+    @Test
+    void aChatLineKeepsTheValidEmojisAndLeavesOutTheRest() {
+        InFrame.Chat chat = (InFrame.Chat) frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Tez\"},"
+                + "\"text\":\"hola :pepe: :x:\",\"emojis\":[{\"name\":\"pepe\",\"id\":\"112233445566778899\"},{\"name\":\"x\",\"id\":\"112233445566778899\"},"
+                + "{\"name\":\"bad name\",\"id\":\"112233445566778899\"},{\"name\":\"ok\",\"id\":\"12\"},{\"name\":\"num\",\"id\":112233445566778899},\"pepe\"]}");
+        assertEquals(List.of(new InFrame.Emoji("pepe", "112233445566778899")), chat.emojis());
+    }
+
+    @Test
+    void aChatLineWithEmojisThatAreNotAListStillShows() {
+        InFrame.Chat chat = (InFrame.Chat) frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Tez\"},"
+                + "\"text\":\"hola\",\"emojis\":\"pepe\"}");
+        assertEquals(List.of(), chat.emojis());
     }
 
     @Test

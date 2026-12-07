@@ -7,6 +7,7 @@ import com.panita.enriquecraft.chat.channel.ChannelSelection;
 import com.panita.enriquecraft.chat.event.ChatEvents;
 import com.panita.enriquecraft.chat.message.ChatView;
 import com.panita.enriquecraft.chat.text.ChatTextParser;
+import com.panita.enriquecraft.chat.text.TextReplacements;
 import com.panita.enriquecraft.moderation.service.MuteService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -76,11 +78,12 @@ public final class ChatService {
      *
      * @param sender   how the line names who wrote it, already finished
      * @param attached finished parts shown after the text, such as links to images; the line may have only these
+     * @param pictures finished parts that stand for exact pieces of the text, such as custom emojis written {@code :name:}
      * @return the players who read the line; empty when nothing was said
      */
     public List<ServerPlayer> deliverExternal(MinecraftServer server, ChannelDefinition channel, Component sender, String plain,
-                                              List<Component> attached) {
-        Optional<Component> text = plainWithAttached(plain, attached);
+                                              List<Component> attached, Map<String, Component> pictures) {
+        Optional<Component> text = plainWithAttached(plain, attached).map(line -> TextReplacements.replace(line, pictures));
         if (text.isEmpty()) {
             return List.of();
         }
