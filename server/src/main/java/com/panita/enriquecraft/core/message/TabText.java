@@ -32,7 +32,7 @@ public final class TabText {
 
     private static void append(MutableComponent plain, Component part, Style inherited) {
         Style style = part.getStyle().applyTo(inherited);
-        if (part.getContents() instanceof TranslatableContents translation && InlineArts.KEY.equals(translation.getKey())) {
+        if (part.getContents() instanceof TranslatableContents translation && InlineArts.isArtKey(translation.getKey())) {
             if (translation.getArgs().length > 0 && translation.getArgs()[0] instanceof Component shown) {
                 append(plain, shown, style);
             }

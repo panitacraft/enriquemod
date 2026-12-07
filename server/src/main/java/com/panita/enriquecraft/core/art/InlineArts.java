@@ -42,6 +42,11 @@ public final class InlineArts {
 
     /** The key a companion translates to its glyph; the version changes when the way a glyph is drawn does. */
     public static final String KEY = "enriquecraft.art.v1";
+    /**
+     * The key of a Discord emoji. Its host was trusted only from the companion that knows this key, so an older companion, which would
+     * refuse the address and draw nothing, has no translation for it and shows the text.
+     */
+    public static final String EMOJI_KEY = "enriquecraft.art.emoji.v1";
     /** The one character of a glyph. */
     public static final String GLYPH = "";
 
@@ -66,10 +71,24 @@ public final class InlineArts {
      * @param text what everyone else sees
      */
     public Component wrap(Component text, String url) {
+        return wrap(KEY, text, url);
+    }
+
+    /** Whether a translation key is one of the art of a line. */
+    public static boolean isArtKey(String key) {
+        return KEY.equals(key) || EMOJI_KEY.equals(key);
+    }
+
+    /** As {@link #wrap(Component, String)}, for a Discord emoji, which only a companion that knows {@link #EMOJI_KEY} draws. */
+    public Component wrapEmoji(Component text, String url) {
+        return wrap(EMOJI_KEY, text, url);
+    }
+
+    private Component wrap(String key, Component text, String url) {
         if (!ArtLinks.isTrusted(url)) {
             return text;
         }
-        return Component.translatableWithFallback(KEY, "%1$s", text, glyphOf(register(url).orElseThrow()));
+        return Component.translatableWithFallback(key, "%1$s", text, glyphOf(register(url).orElseThrow()));
     }
 
     /**
@@ -80,7 +99,7 @@ public final class InlineArts {
     public Component withHeight(Component text, int height) {
         MutableComponent copy;
         if (text.getContents() instanceof TranslatableContents translation) {
-            boolean art = KEY.equals(translation.getKey());
+            boolean art = isArtKey(translation.getKey());
             Object[] arguments = translation.getArgs().clone();
             for (int i = 0; i < arguments.length; i++) {
                 if (arguments[i] instanceof Component argument) {
@@ -179,7 +198,7 @@ public final class InlineArts {
         if (text.getContents() instanceof TranslatableContents translation) {
             for (Object argument : translation.getArgs()) {
                 if (argument instanceof Component component) {
-                    if (KEY.equals(translation.getKey())) {
+                    if (isArtKey(translation.getKey())) {
                         idOf(component).ifPresent(ids::add);
                     }
                     collect(component, ids);

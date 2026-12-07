@@ -71,7 +71,7 @@ public final class DiscordDelivery {
         Map<String, Component> pictures = new HashMap<>();
         for (InFrame.Emoji emoji : emojis) {
             String written = ":" + emoji.name() + ":";
-            pictures.putIfAbsent(written, arts.wrap(Component.literal(written), emojiUrl(emoji.id())));
+            pictures.putIfAbsent(written, arts.wrapEmoji(Component.literal(written), emojiUrl(emoji.id())));
         }
         return pictures;
     }
