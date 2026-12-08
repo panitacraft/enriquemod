@@ -7,6 +7,7 @@ import com.panita.enriquecraft.chat.channel.ChannelSelection;
 import com.panita.enriquecraft.chat.event.ChatEvents;
 import com.panita.enriquecraft.chat.message.ChatView;
 import com.panita.enriquecraft.chat.text.ChatTextParser;
+import com.panita.enriquecraft.chat.text.TextReplacements;
 import com.panita.enriquecraft.moderation.service.MuteService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -76,16 +78,17 @@ public final class ChatService {
      *
      * @param sender   how the line names who wrote it, already finished
      * @param attached finished parts shown after the text, such as links to images; the line may have only these
+     * @param pictures finished parts that stand for exact pieces of the text, such as custom emojis written {@code :name:}
      * @return the players who read the line; empty when nothing was said
      */
     public List<ServerPlayer> deliverExternal(MinecraftServer server, ChannelDefinition channel, Component sender, String plain,
-                                              List<Component> attached) {
-        Optional<Component> text = plainWithAttached(plain, attached);
+                                              List<Component> attached, Map<String, Component> pictures) {
+        Optional<Component> text = plainWithAttached(plain, attached).map(line -> TextReplacements.replace(line, pictures));
         if (text.isEmpty()) {
             return List.of();
         }
         List<ServerPlayer> readers = readersOf(server, channel, null);
-        view.deliver(server, readers, view.externalLine(channel, sender, mentions.announce(server, text.get(), null, readers)));
+        view.deliver(server, readers, mentions.announce(server, text.get(), null, readers).lines(line -> view.externalLine(channel, sender, line)));
         return readers;
     }
 
@@ -103,7 +106,7 @@ public final class ChatService {
         }
         MinecraftServer server = sender.level().getServer();
         List<ServerPlayer> readers = readersOf(server, channel, sender);
-        view.deliver(server, readers, view.line(sender, channel, mentions.announce(server, text.get(), sender, readers)));
+        view.deliver(server, readers, mentions.announce(server, text.get(), sender, readers).lines(line -> view.line(sender, channel, line)));
         return readers;
     }
 
@@ -155,7 +158,7 @@ public final class ChatService {
         MinecraftServer server = sender.level().getServer();
         List<ServerPlayer> readers = readersOf(server, channel, sender);
         // The event below keeps the plain text: coloring a name does not change what was said
-        view.deliver(server, readers, lineOf.apply(mentions.announce(server, text, sender, readers), sender));
+        view.deliver(server, readers, mentions.announce(server, text, sender, readers).lines(line -> lineOf.apply(line, sender)));
         ChatEvents.MESSAGE.invoker().onMessage(new ChatEvents.ChatMessage(channel, sender, text.getString(), emote));
         return true;
     }

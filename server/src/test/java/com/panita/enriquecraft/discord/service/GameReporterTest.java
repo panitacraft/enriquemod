@@ -297,6 +297,19 @@ class GameReporterTest {
     }
 
     @Test
+    void reportsATotemToABotThatOffersItAndNothingToOneThatDoesNot() {
+        reporter.ready(JAVI);
+        sent.clear();
+
+        reporter.totem(JAVI, "X: 1 Y: 2 Z: 3 (Nether)");
+        assertTrue(sent.isEmpty());
+
+        offered = Set.of("totem");
+        reporter.totem(JAVI, "X: 1 Y: 2 Z: 3 (Nether)");
+        assertEquals(List.of(event(EventKind.TOTEM, Optional.of(JAVI), Optional.of("X: 1 Y: 2 Z: 3 (Nether)"), Optional.empty())), sent);
+    }
+
+    @Test
     void reportsTheStartAndTheStopOfTheServer() {
         reporter.started();
         reporter.stopping();

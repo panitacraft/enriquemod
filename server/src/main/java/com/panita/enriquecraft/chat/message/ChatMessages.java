@@ -174,4 +174,12 @@ public final class ChatMessages {
         private ShareCoordinates() {
         }
     }
+
+    public static final class TotemAlert {
+        /** Sent to everyone when a totem saves a player. {player}, {x}, {y}, {z} and {dimension} describe that player. */
+        public static final String MESSAGE = "<aqua>{player}</aqua> <gray>ha activado un tótem en <aqua>X:</aqua> {x} <aqua>Y:</aqua> {y} <aqua>Z:</aqua> {z} (<aqua>{dimension}</aqua>)</gray>";
+
+        private TotemAlert() {
+        }
+    }
 }

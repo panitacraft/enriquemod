@@ -88,6 +88,14 @@ public final class ProfileDetailsService {
         return change(name, details -> details.withShareLocation(shared));
     }
 
+    public Outcome setPingSounds(ServerPlayer player, boolean wanted) {
+        return setPingSounds(player.getGameProfile().name(), wanted);
+    }
+
+    Outcome setPingSounds(String name, boolean wanted) {
+        return change(name, details -> details.withPingSounds(wanted));
+    }
+
     private Outcome change(String name, UnaryOperator<ProfileDetails> change) {
         Optional<Integer> account = account(name);
         if (account.isEmpty()) {

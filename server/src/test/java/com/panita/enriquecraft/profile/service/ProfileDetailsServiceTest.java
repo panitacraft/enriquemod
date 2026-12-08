@@ -41,8 +41,9 @@ class ProfileDetailsServiceTest {
         assertEquals(ProfileDetailsService.Outcome.SAVED, service.setBio("alex", "hola\nmundo"));
         assertEquals(ProfileDetailsService.Outcome.SAVED, service.setBase("Alex", Optional.of(base)));
         assertEquals(ProfileDetailsService.Outcome.SAVED, service.setShareLocation("ALEX", false));
+        assertEquals(ProfileDetailsService.Outcome.SAVED, service.setPingSounds("alex", false));
 
-        assertEquals(new ProfileDetails(Optional.of(base), "hola\nmundo", "", false), service.detailsOf("Alex"));
+        assertEquals(new ProfileDetails(Optional.of(base), "hola\nmundo", "", false, false), service.detailsOf("Alex"));
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.panita.enriquecraft.chat.message;
 
 import com.panita.enriquecraft.chat.channel.ChannelDefinition;
 import com.panita.enriquecraft.chat.service.ChatHeads;
+import com.panita.enriquecraft.chat.service.Mentions;
 import com.panita.enriquecraft.core.art.InlineArts;
 import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.message.Messenger;
@@ -12,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * Builds and sends the lines of chat and reports about channels. Presentation only: who gets a line is decided by
@@ -58,10 +60,16 @@ public final class ChatView {
         return heads.of(sender).<Component>map(head -> Component.empty().append(head).append(line)).orElse(line);
     }
 
-    /** Delivers a line to the readers and to the console, after telling the readers who draw art what its images are. */
-    public void deliver(MinecraftServer server, Collection<ServerPlayer> readers, Component line) {
-        arts.announce(readers, line);
-        messenger.deliver(server, readers, line);
+    /**
+     * Delivers a line to the readers and to the console, after telling the readers who draw art what its images are. The players named
+     * in it each get their own copy, with their name colored; the others and the console get the line as written. The images are the
+     * same in every copy.
+     */
+    public void deliver(MinecraftServer server, Collection<ServerPlayer> readers, Mentions.Lines lines) {
+        arts.announce(readers, lines.plain());
+        messenger.deliver(server, readers.stream().filter(reader -> !lines.personal().containsKey(reader.getUUID())).toList(), lines.plain());
+        readers.stream().filter(reader -> lines.personal().containsKey(reader.getUUID()))
+                .forEach(reader -> messenger.deliver(List.of(reader), lines.of(reader)));
     }
 
     public void switched(ServerPlayer player, ChannelDefinition channel) {

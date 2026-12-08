@@ -57,6 +57,7 @@ final class ProfileDialogs {
     private static final String HUB_BASE = "hub_base";
     private static final String HUB_EMBLEMS = "hub_emblems";
     private static final String HUB_PRANK = "hub_prank";
+    private static final String HUB_SOUNDS = "hub_sounds";
     private static final String MARK_BASE = "mark_base";
     private static final String CLEAR_BASE = "clear_base";
     private static final String SLOT = "slot_";
@@ -65,6 +66,7 @@ final class ProfileDialogs {
     private static final String PRONOUNS = "pronouns";
     private static final String BIO = "bio";
     private static final String LOCATOR = "locator";
+    private static final String PING_SOUNDS = "ping_sounds";
 
     private final DialogService dialogs;
     private final EmblemTooltip tooltip;
@@ -165,6 +167,8 @@ final class ProfileDialogs {
         spec.button(new DialogButton(HUB_EMBLEMS, factory.text(ProfileMessages.Dialogs.HUB_EMBLEMS), Optional.of(join(emblems.slots().stream()
                 .map(tooltip::title).toList()))));
         spec.button(new DialogButton(HUB_PRANK, factory.text(ProfileMessages.Dialogs.HUB_PRANK), Optional.of(tooltip.title(emblems.prank()))));
+        spec.button(new DialogButton(HUB_SOUNDS, factory.text(ProfileMessages.Dialogs.HUB_SOUNDS), Optional.of(factory.text(
+                subject.details().pingSounds() ? ProfileMessages.Dialogs.PING_SOUNDS_HEARD : ProfileMessages.Dialogs.PING_SOUNDS_SILENT))));
         spec.cancel(new DialogButton(DONE, factory.text(ProfileMessages.Edit.DIALOG_DONE)));
         return dialogs.show(player, spec.build(), (viewer, button, values) -> {
             switch (button) {
@@ -172,6 +176,7 @@ final class ProfileDialogs {
                 case HUB_BASE -> base(viewer, menu);
                 case HUB_EMBLEMS -> emblems(viewer, menu);
                 case HUB_PRANK -> prank(viewer, menu);
+                case HUB_SOUNDS -> sounds(viewer, menu);
                 default -> {
                     menu.edit(false);
                     show(viewer, menu);
@@ -241,6 +246,24 @@ final class ProfileDialogs {
         if (values.toggle(LOCATOR) != details.detailsOf(player).shareLocation()) {
             edits.locator(player, values.toggle(LOCATOR));
         }
+    }
+
+    // ---- editing: the sounds of mentions and private messages
+
+    private boolean sounds(ServerPlayer player, ProfileMenu menu) {
+        DialogSpec spec = DialogSpec.builder(factory.text(ProfileMessages.Dialogs.HUB_SOUNDS)).width(WIDTH).columns(1)
+                .body(factory.text(ProfileMessages.Dialogs.SOUNDS_NOTE))
+                .field(new DialogField.Toggle(PING_SOUNDS, factory.text(ProfileMessages.Edit.PING_SOUNDS), details.detailsOf(player).pingSounds()))
+                .button(new DialogButton(SAVE, factory.text(ProfileMessages.Dialogs.SAVE)))
+                .cancel(new DialogButton(BACK, factory.text(ProfileMessages.Dialogs.BACK)))
+                .build();
+        return dialogs.show(player, spec, (viewer, button, values) -> {
+            // Only a change says something, as for the locator bar
+            if (SAVE.equals(button) && values.toggle(PING_SOUNDS) != details.detailsOf(viewer).pingSounds()) {
+                edits.pingSounds(viewer, values.toggle(PING_SOUNDS));
+            }
+            show(viewer, menu);
+        });
     }
 
     // ---- editing: the prank level

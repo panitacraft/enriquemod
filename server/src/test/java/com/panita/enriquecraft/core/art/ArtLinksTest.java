@@ -48,4 +48,11 @@ class ArtLinksTest {
         assertFalse(ArtLinks.isTrusted("https://example.com/a.png#size=8"));
         assertFalse(ArtLinks.isTrusted("http://res.cloudinary.com/a.png#size=8"));
     }
+
+    @Test
+    void theEmojisOfDiscordAreTrustedOnlyOnItsOwnHost() {
+        assertTrue(ArtLinks.isTrusted("https://cdn.discordapp.com/emojis/112233445566778899.png?size=64"));
+        assertFalse(ArtLinks.isTrusted("https://evil.cdn.discordapp.com/emojis/1.png"));
+        assertFalse(ArtLinks.isTrusted("https://media.discordapp.net/emojis/1.png"));
+    }
 }

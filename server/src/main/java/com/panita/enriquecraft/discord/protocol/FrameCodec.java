@@ -41,6 +41,8 @@ public final class FrameCodec {
     private static final Pattern PLAYER_NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
     private static final Pattern DISCORD_ID = Pattern.compile("[0-9]{17,20}");
     private static final Pattern FEATURE = Pattern.compile("[a-z0-9_]{1,32}");
+    /** The name of a custom emoji as Discord allows it. */
+    private static final Pattern EMOJI_NAME = Pattern.compile("[A-Za-z0-9_]{2,32}");
     private static final Pattern CONTROL = Pattern.compile("[\\p{Cntrl}\\p{Cf}\u00A7]");
     private static final int MAX_FEATURES = 16;
     private static final long MAX_DIMENSION = 100_000;
@@ -175,7 +177,35 @@ public final class FrameCodec {
                 || !PLAYER_NAME.matcher(ign).matches() || (text.isEmpty() && media.isEmpty()) || text.length() > Protocol.MAX_CHAT_LENGTH) {
             return new Decoded.Invalid("bad chat");
         }
-        return new Decoded.Frame(new InFrame.Chat(channel, discordId, ign, text, media, rejected, reply(json.get("reply"))));
+        return new Decoded.Frame(new InFrame.Chat(channel, discordId, ign, text, media, rejected, reply(json.get("reply")),
+                emojis(json.get("emojis"))));
+    }
+
+    /**
+     * The custom emojis of a chat frame, each read on its own: one that is not the documented shape, or one past the limit, is left
+     * out, since it only changes how the text is drawn.
+     */
+    private static List<InFrame.Emoji> emojis(JsonElement element) {
+        List<InFrame.Emoji> emojis = new ArrayList<>();
+        if (element == null || !element.isJsonArray()) {
+            return emojis;
+        }
+        for (JsonElement entry : element.getAsJsonArray()) {
+            if (emojis.size() >= Protocol.MAX_EMOJIS) {
+                break;
+            }
+            try {
+                JsonObject json = entry.getAsJsonObject();
+                String name = strictString(json.get("name"));
+                String id = strictString(json.get("id"));
+                if (EMOJI_NAME.matcher(name).matches() && DISCORD_ID.matcher(id).matches()) {
+                    emojis.add(new InFrame.Emoji(name, id));
+                }
+            } catch (RuntimeException e) {
+                // Not the documented shape: left out
+            }
+        }
+        return emojis;
     }
 
     /** Whose message a reply answers; anything that is not the documented shape is left out, since it only adds context. */

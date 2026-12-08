@@ -90,13 +90,13 @@ public final class CoordinateSharing {
 
     private void playPublicSound(ServerPlayer player) {
         if (config.shareCoordinatesPlaySound.get()) {
-            sounds.play(player, config.shareCoordinatesSoundPublic.get());
+            sounds.play(player, config.shareCoordinatesSoundPublic.get(), ConfiguredSounds.SOFT_VOLUME);
         }
     }
 
     private void playPrivateSound(ServerPlayer player) {
         if (config.shareCoordinatesPlaySound.get()) {
-            sounds.play(player, config.shareCoordinatesSoundPrivate.get());
+            sounds.play(player, config.shareCoordinatesSoundPrivate.get(), ConfiguredSounds.SOFT_VOLUME);
         }
     }
 }

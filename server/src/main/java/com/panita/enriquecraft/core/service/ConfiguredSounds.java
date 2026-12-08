@@ -18,18 +18,12 @@ public final class ConfiguredSounds {
     /** Half volume, for sounds that tell something (a ping, a wand) without taking over: there, but not in the way. */
     public static final float SOFT_VOLUME = 0.5f;
 
-    private static final float VOLUME = 1.0f;
     private static final float PITCH = 1.0f;
 
     /** Whether the text is the id of a sound the game knows, which is what the settings accept. */
     public static boolean isValid(String id) {
         Identifier parsed = Identifier.tryParse(id);
         return parsed != null && BuiltInRegistries.SOUND_EVENT.containsKey(parsed);
-    }
-
-    /** Plays the sound to the player; a text that is not a known sound plays nothing. */
-    public void play(ServerPlayer player, String id) {
-        play(player, id, VOLUME);
     }
 
     /** Plays the sound to the player at the given volume (1 is full); a text that is not a known sound plays nothing. */

@@ -105,6 +105,21 @@ class InlineArtsTest {
     }
 
     @Test
+    void anEmojiHasAKeyOfItsOwnSoAnOlderCompanionShowsItsNameAndIsStillAnnounced() {
+        String emoji = "https://cdn.discordapp.com/emojis/112233445566778899.png?size=64";
+
+        Component wrapped = arts.wrapEmoji(Component.literal(":pepe:"), emoji);
+
+        TranslatableContents translation = assertInstanceOf(TranslatableContents.class, wrapped.getContents());
+        assertEquals(InlineArts.EMOJI_KEY, translation.getKey());
+        assertEquals("%1$s", translation.getFallback());
+        assertEquals(":pepe:", wrapped.getString());
+        Set<String> ids = new HashSet<>();
+        InlineArts.collect(Component.literal("hola ").append(wrapped), ids);
+        assertEquals(Set.of(ArtLinks.idOf(emoji)), ids);
+    }
+
+    @Test
     void theIdsOfTheImagesOfALineAreFoundWhereverTheyAre() {
         Component line = Component.literal("a ").append(arts.wrap(Component.literal("x"), URL))
                 .append(Component.literal(" b").append(arts.wrap(Component.literal("y"), URL + "?2")));

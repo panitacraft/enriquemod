@@ -104,6 +104,10 @@ public final class ProfileView {
     }
 
     /** The player's choice about the locator bar, once it is saved. */
+    public static Message pingSoundsChanged(boolean wanted) {
+        return Message.success(wanted ? ProfileMessages.Edit.PING_SOUNDS_ON : ProfileMessages.Edit.PING_SOUNDS_OFF);
+    }
+
     public static Message locatorChanged(boolean shared) {
         return Message.success(shared ? ProfileMessages.Edit.LOCATOR_ON : ProfileMessages.Edit.LOCATOR_OFF);
     }

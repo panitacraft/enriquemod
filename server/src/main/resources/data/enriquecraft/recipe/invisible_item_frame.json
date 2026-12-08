@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:item_frame",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "minecraft:item_frame",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Marco invisible",
+        "color": "aqua",
+        "italic": false
+      },
+      "minecraft:entity_data": {
+        "id": "minecraft:item_frame",
+        "Invisible": true
+      }
+    }
+  }
+}

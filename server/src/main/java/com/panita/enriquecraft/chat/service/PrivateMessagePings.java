@@ -13,15 +13,17 @@ public final class PrivateMessagePings {
 
     private final ChatConfig config;
     private final ConfiguredSounds sounds;
+    private final PingSounds pingSounds;
     private final TickCooldown cooldown = new TickCooldown();
 
-    public PrivateMessagePings(ChatConfig config, ConfiguredSounds sounds) {
+    public PrivateMessagePings(ChatConfig config, ConfiguredSounds sounds, PingSounds pingSounds) {
         this.config = config;
         this.sounds = sounds;
+        this.pingSounds = pingSounds;
     }
 
     public void ping(ServerPlayer receiver) {
-        if (!config.privateMessagePlaySound.get()) {
+        if (!config.privateMessagePlaySound.get() || !pingSounds.wants(receiver)) {
             return;
         }
         long tick = receiver.level().getServer().getTickCount();

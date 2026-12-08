@@ -3,9 +3,11 @@ package com.panita.enriquecraft.discord.service;
 import com.google.gson.JsonArray;
 import com.panita.enriquecraft.auth.service.HeldPlayers;
 import com.panita.enriquecraft.core.message.Message;
+import com.panita.enriquecraft.core.service.BotPlayers;
 import com.panita.enriquecraft.core.message.Messenger;
 import com.panita.enriquecraft.discord.message.DiscordMessages;
 import com.panita.enriquecraft.discord.protocol.PlayerInfo;
+import com.panita.enriquecraft.profile.service.ProfileService;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,19 +35,21 @@ public final class PlayerRoster {
     private final HeldPlayers held;
     private final PlayerVisibility visibility;
     private final Messenger messenger;
+    private final ProfileService profiles;
 
-    public PlayerRoster(PlayerInfos infos, HeldPlayers held, PlayerVisibility visibility, Messenger messenger) {
+    public PlayerRoster(PlayerInfos infos, HeldPlayers held, PlayerVisibility visibility, Messenger messenger, ProfileService profiles) {
         this.infos = infos;
         this.held = held;
         this.visibility = visibility;
         this.messenger = messenger;
+        this.profiles = profiles;
     }
 
     /** The players who are in the game as far as anyone can tell: not on the PIN screen and not hidden by a vanish mod. */
     public List<Answers.Online> online(MinecraftServer server) {
         return server.getPlayerList().getPlayers().stream()
                 .filter(player -> !held.isHeld(player) && !visibility.isHidden(player))
-                .map(player -> new Answers.Online(infos.of(player), player.connection.latency(), line(player)))
+                .map(player -> new Answers.Online(infos.of(player), player.connection.latency(), line(player), look(player)))
                 .toList();
     }
 
@@ -56,12 +60,13 @@ public final class PlayerRoster {
         if (online.isPresent()) {
             ServerPlayer player = online.get();
             long seconds = PlayTimes.secondsOfTicks(player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)));
-            return Optional.of(new Answers.Info(infos.of(player), true, OptionalInt.of(player.connection.latency()), line(player),
+            return Optional.of(new Answers.Info(infos.of(player), true, OptionalInt.of(player.connection.latency()), line(player), look(player),
                     OptionalLong.of(seconds)));
         }
         return whitelisted(server, name).map(user -> {
             PlayerInfo info = infos.offline(user.id(), user.name());
             return new Answers.Info(info, false, OptionalInt.empty(), plain(user.name()),
+                    new Answers.Look(false, EmblemJson.of(profiles.emblemsOf(user.name()))),
                     PlayTimes.secondsOf(server.getWorldPath(LevelResource.PLAYER_STATS_DIR), user.id()));
         });
     }
@@ -75,6 +80,10 @@ public final class PlayerRoster {
             }
         }
         return Optional.empty();
+    }
+
+    private Answers.Look look(ServerPlayer player) {
+        return new Answers.Look(BotPlayers.is(player), EmblemJson.of(profiles.emblemsOf(player)));
     }
 
     private JsonArray line(ServerPlayer player) {

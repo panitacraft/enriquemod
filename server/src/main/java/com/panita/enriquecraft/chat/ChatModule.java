@@ -16,6 +16,7 @@ import com.panita.enriquecraft.chat.message.RankTooltip;
 import com.panita.enriquecraft.chat.message.SenderNameView;
 import com.panita.enriquecraft.chat.message.SudoView;
 import com.panita.enriquecraft.chat.message.SystemMessageView;
+import com.panita.enriquecraft.chat.message.TotemAlertView;
 import com.panita.enriquecraft.chat.message.WelcomeView;
 import com.panita.enriquecraft.chat.service.AfkService;
 import com.panita.enriquecraft.chat.service.ChatHeads;
@@ -27,8 +28,10 @@ import com.panita.enriquecraft.chat.service.NameChanges;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.chat.service.NameTags;
 import com.panita.enriquecraft.chat.service.TabNames;
+import com.panita.enriquecraft.chat.service.TotemAlerts;
 import com.panita.enriquecraft.chat.service.Mentions;
 import com.panita.enriquecraft.chat.service.MotdService;
+import com.panita.enriquecraft.chat.service.PingSounds;
 import com.panita.enriquecraft.chat.service.PrivateMessagePings;
 import com.panita.enriquecraft.chat.service.PrivateMessages;
 import com.panita.enriquecraft.chat.service.ReplyTracker;
@@ -92,11 +95,12 @@ public final class ChatModule implements EnriquecraftModule {
         HeldPlayers held = services.get(HeldPlayers.class);
         MuteService mutes = services.get(MuteService.class);
         ConfiguredSounds sounds = new ConfiguredSounds();
+        PingSounds pingSounds = new PingSounds();
         IgnoreService ignores = new IgnoreService(services.get(WorldData.class));
-        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds), ignores);
+        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds, pingSounds), ignores);
         ReplyTracker replies = new ReplyTracker();
         PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,
-                new PrivateMessagePings(config, sounds), ignores);
+                new PrivateMessagePings(config, sounds, pingSounds), ignores);
 
         services.register(ChatTextParser.class, parser);
         services.register(ChannelRegistry.class, channels);
@@ -121,6 +125,8 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(NameTags.class, new NameTags(messenger, services.get(InlineArts.class), config, held, services.get(ClientNames.class),
                 services.get(MessageCatalog.class)));
         services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds, ignores));
+        services.register(PingSounds.class, pingSounds);
+        services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger), sounds));
         services.register(IgnoreService.class, ignores);
         services.register(IgnoreView.class, new IgnoreView(messenger));
         MotdService motd = new MotdService(formatter, config);

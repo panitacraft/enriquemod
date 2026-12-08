@@ -12,13 +12,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Which addresses of art (an emblem's image, a rank's image) a client companion may fetch on its own, and how an address is named
+ * Which addresses of art (an emblem's image, a rank's image, a Discord emoji) a client companion may fetch on its own, and how an address is named
  * between the server and the client. The hosts are fixed in the code, not a setting: the player's address goes to them, so neither
  * the administrator nor the API may widen the list, and a local host is never one of them.
  */
 public final class ArtLinks {
 
-    private static final List<String> TRUSTED = List.of("res.cloudinary.com");
+    private static final List<String> TRUSTED = List.of("res.cloudinary.com", "cdn.discordapp.com");
     private static final int ID_BYTES = 6;
     private static final Pattern ID = Pattern.compile("[0-9a-f]{" + ID_BYTES * 2 + "}");
     private static final Pattern SIZE = Pattern.compile("size=(\\d{1,2})");

@@ -2,6 +2,7 @@ package com.panita.enriquecraft.core.event;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * What happens in the core module, for the modules that follow it.
@@ -22,9 +23,23 @@ public final class CoreEvents {
                 }
             });
 
+    /** A totem of undying saved a player from death. Called on the server thread, after the game used the totem. */
+    public static final Event<TotemUsed> TOTEM_USED = EventFactory.createArrayBacked(TotemUsed.class,
+            listeners -> player -> {
+                for (TotemUsed listener : listeners) {
+                    listener.onTotemUsed(player);
+                }
+            });
+
     @FunctionalInterface
     public interface Broadcast {
 
         void onBroadcast(String text);
+    }
+
+    @FunctionalInterface
+    public interface TotemUsed {
+
+        void onTotemUsed(ServerPlayer player);
     }
 }
