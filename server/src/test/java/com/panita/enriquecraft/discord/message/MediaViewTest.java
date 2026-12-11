@@ -72,6 +72,19 @@ class MediaViewTest {
     }
 
     @Test
+    void aStickerTheBotSendsAsAnImageIsALabelThatOpensItLikeAnyOther() {
+        String sticker = "https://media.discordapp.net/stickers/112233445566778899.png";
+        MediaEntry entry = new MediaEntry(sticker, "Sticker", "image/png", 20_000, OptionalInt.of(320), OptionalInt.of(320), false);
+
+        Component line = view.link(entry);
+
+        assertEquals("[Sticker] (Link)", line.getString());
+        assertTrue(assertInstanceOf(ClickEvent.RunCommand.class, line.getSiblings().get(0).getStyle().getClickEvent()).command().startsWith("/imagen "));
+        assertTrue(MediaLinks.allows(entry, MediaLinks.hostsOf("cdn.discordapp.com,media.discordapp.net")), "its host is one of the default hosts");
+        assertTrue(MediaLinks.isTrusted(entry), "and one the client companion may fetch");
+    }
+
+    @Test
     void theCommandNeverCarriesTheAddress() {
         Component label = view.link(image("foto.png", false)).getSiblings().get(0);
 
