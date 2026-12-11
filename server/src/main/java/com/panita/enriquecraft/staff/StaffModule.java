@@ -45,7 +45,7 @@ public final class StaffModule implements EnriquecraftModule {
         services.register(CoordinateService.class, coordinates);
         services.register(CoordinateView.class, new CoordinateView(services.get(Messenger.class), coordinates));
 
-        WandItems wandItems = new WandItems(services.get(UiService.class).factory());
+        WandItems wandItems = new WandItems(services.get(UiService.class).factory(), services.get(StaffConfig.class).wandLoreWidth::get);
         CustomItemService customItems = new CustomItemService(services.get(WorldData.class), wandItems::entries);
         services.register(CustomItemService.class, customItems);
         WandView wandView = new WandView(services.get(Messenger.class));
