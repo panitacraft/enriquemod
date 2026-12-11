@@ -20,7 +20,9 @@ import java.util.UUID;
  * @param details     what they wrote about themselves, their base and their locator choice
  * @param playSeconds how long they have played, when it is known
  * @param deaths      how many times they died, when it is known
+ * @param location    where they are now, only for a player who is online and shares their location; empty otherwise
  */
 public record ProfileSubject(String name, UUID id, boolean online, Optional<GameProfile> skin, Optional<ModProfile> profile,
-                             PlayerEmblems emblems, ProfileDetails details, OptionalLong playSeconds, OptionalLong deaths) {
+                             PlayerEmblems emblems, ProfileDetails details, OptionalLong playSeconds, OptionalLong deaths,
+                             Optional<ProfileDetails.Base> location) {
 }

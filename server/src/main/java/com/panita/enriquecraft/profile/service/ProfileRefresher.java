@@ -84,14 +84,18 @@ public final class ProfileRefresher {
 
     /** Reads one player's profile and tells the listeners when it changed. The future never fails. */
     private CompletableFuture<ProfileLoader.Outcome> read(ServerPlayer player, ProfileLoader.Freshness freshness) {
-        MinecraftServer server = player.level().getServer();
-        UUID id = player.getUUID();
-        return loader.load(id, player.getGameProfile().name(), freshness).thenCompose(outcome -> {
+        return read(player.level().getServer(), player.getUUID(), player.getGameProfile().name(), freshness);
+    }
+
+    /** The same for a player who may not be online: the listeners are told only when they are. */
+    private CompletableFuture<ProfileLoader.Outcome> read(MinecraftServer server, UUID id, String name, ProfileLoader.Freshness freshness) {
+        return loader.load(id, name, freshness).thenCompose(outcome -> {
             CompletableFuture<ProfileLoader.Outcome> done = new CompletableFuture<>();
             server.execute(() -> {
                 boolean changed = outcome instanceof ProfileLoader.Outcome.Updated || outcome instanceof ProfileLoader.Outcome.NotLinked;
-                if (changed && server.getPlayerList().getPlayer(id) != null) {
-                    profiles.updated(player);
+                ServerPlayer online = server.getPlayerList().getPlayer(id);
+                if (changed && online != null) {
+                    profiles.updated(online);
                 }
                 logProblem(outcome);
                 done.complete(outcome);
@@ -113,6 +117,11 @@ public final class ProfileRefresher {
         }
         cooldown.start(player.getUUID());
         return read(player, new ProfileLoader.Freshness.Force()).thenApply(SelfResult.Finished::new);
+    }
+
+    /** Staff reading the profile of another player again, online or not. The wait of the player does not apply to staff. */
+    public CompletableFuture<ProfileLoader.Outcome> refreshOther(MinecraftServer server, UUID id, String name) {
+        return read(server, id, name, new ProfileLoader.Freshness.Force());
     }
 
     /**
