@@ -23,6 +23,7 @@ public final class DiscordConfig implements ModConfig {
     public final ConfigValue<Boolean> reportAfk;
     public final ConfigValue<Boolean> mediaEnabled;
     public final ConfigValue<Boolean> showEmojis;
+    public final ConfigValue<Boolean> emojiPicker;
     public final ConfigValue<String> mediaHosts;
     public final ConfigValue<Integer> mediaMapSeconds;
     public final ConfigValue<Integer> mediaCooldownSeconds;
@@ -45,6 +46,8 @@ public final class DiscordConfig implements ModConfig {
                 "Whether the bot is told when a player becomes AFK and when they come back. Only sent to a bot that offers the afk feature.");
         showEmojis = builder.bool("showEmojis", true,
                 "Whether the custom emojis of Discord messages are drawn in the game chat for players with the client companion; everyone else, and everyone when off, reads :name:. Applies at the next connection to the bot.");
+        emojiPicker = builder.bool("emojiPicker", true,
+                "Whether the custom emojis of the Discord server can be picked in the chat of players with the client companion, and typed as :name: by anyone who may use emojis. Applies at the next connection to the bot.");
         mediaEnabled = builder.bool("mediaEnabled", true,
                 "Whether the images that Discord members send are shown in the game chat as links. Off, they are written as [adjunto]. Applies at the next connection to the bot.");
         mediaHosts = builder.string("mediaHosts", "cdn.discordapp.com,media.discordapp.net,*.klipy.com,*.tenor.com,*.giphy.com",

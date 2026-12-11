@@ -180,6 +180,23 @@ class FrameCodecTest {
     }
 
     @Test
+    void anEmojiListIsReadEntryByEntryAndNeverFailsTheFrame() {
+        InFrame.EmojiList list = (InFrame.EmojiList) frame("{\"type\":\"emojis\",\"emojis\":[{\"name\":\"pepe\",\"id\":\"112233445566778899\",\"animated\":true},"
+                + "{\"name\":\"bad name\",\"id\":\"112233445566778899\"},{\"name\":\"ok\",\"id\":\"1\"},7]}");
+        assertEquals(List.of(new InFrame.Emoji("pepe", "112233445566778899", true)), list.emojis());
+        assertEquals(List.of(), ((InFrame.EmojiList) frame("{\"type\":\"emojis\"}")).emojis());
+    }
+
+    @Test
+    void anEmojiListMayBeLongerThanTheEmojisOfOneMessage() {
+        StringBuilder json = new StringBuilder("{\"type\":\"emojis\",\"emojis\":[");
+        for (int i = 0; i < Protocol.MAX_GUILD_EMOJIS + 20; i++) {
+            json.append(i > 0 ? "," : "").append("{\"name\":\"e").append(100 + i).append("\",\"id\":\"112233445566778899\"}");
+        }
+        assertEquals(Protocol.MAX_GUILD_EMOJIS, ((InFrame.EmojiList) frame(json.append("]}").toString())).emojis().size());
+    }
+
+    @Test
     void aChatLineWithEmojisThatAreNotAListStillShows() {
         InFrame.Chat chat = (InFrame.Chat) frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Tez\"},"
                 + "\"text\":\"hola\",\"emojis\":\"pepe\"}");

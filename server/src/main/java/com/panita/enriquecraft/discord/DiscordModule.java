@@ -9,6 +9,7 @@ import com.panita.enriquecraft.chat.service.AfkService;
 import com.panita.enriquecraft.chat.service.ChatHeads;
 import com.panita.enriquecraft.chat.service.ChatService;
 import com.panita.enriquecraft.core.art.InlineArts;
+import com.panita.enriquecraft.chat.service.ExternalEmojis;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.core.framework.inject.ServiceRegistry;
@@ -33,6 +34,7 @@ import com.panita.enriquecraft.discord.service.BridgeConnection;
 import com.panita.enriquecraft.discord.service.DiscordDelivery;
 import com.panita.enriquecraft.discord.service.ExecutorScheduler;
 import com.panita.enriquecraft.discord.service.FrameRouter;
+import com.panita.enriquecraft.discord.service.GuildEmojis;
 import com.panita.enriquecraft.discord.service.HttpMediaUploader;
 import com.panita.enriquecraft.discord.service.ScreenshotShares;
 import com.panita.enriquecraft.discord.service.ShareTransfers;
@@ -89,7 +91,7 @@ public final class DiscordModule implements EnriquecraftModule {
         Supplier<Optional<String>> key = () -> SecretFile.find(keyFile, KEY_VARIABLE, System::getenv);
         ServerInfo info = new ServerInfo(Instant::now,
                 () -> Stream.of(config.mediaEnabled.get() ? Protocol.FEATURE_MEDIA : null, config.showReplies.get() ? Protocol.FEATURE_REPLY : null,
-                        config.showEmojis.get() ? Protocol.FEATURE_EMOJIS : null)
+                        config.showEmojis.get() ? Protocol.FEATURE_EMOJIS : null, config.emojiPicker.get() ? Protocol.FEATURE_EMOJI_LIST : null)
                         .filter(Objects::nonNull).toList());
         FrameRouter router = new FrameRouter(info);
         BridgeConnection connection = new BridgeConnection(new WebSocketTransport(), new ExecutorScheduler(), Instant::now,
@@ -126,6 +128,10 @@ public final class DiscordModule implements EnriquecraftModule {
                 services.get(KnownPlayers.class), Instant::now);
         router.onChat(delivery::deliver);
         router.onQuery(answers::answer);
+        GuildEmojis guildEmojis = new GuildEmojis(services.get(ClientCapabilities.class), services.get(InlineArts.class),
+                services.get(ExternalEmojis.class), config.emojiPicker::get);
+        router.onEmojis((server, frame) -> guildEmojis.update(server, frame.emojis()));
+        services.register(GuildEmojis.class, guildEmojis);
 
         services.register(MediaTokens.class, tokens);
         services.register(MediaViewer.class, new MediaViewer(services.get(ClientCapabilities.class), config));

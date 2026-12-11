@@ -23,6 +23,17 @@ public sealed interface InFrame {
     }
 
     /**
+     * The custom emojis of the Discord server, which the bot sends to a mod that announced {@link Protocol#FEATURE_EMOJI_LIST}, after
+     * the welcome and whenever they change. Each replaces the whole list.
+     */
+    record EmojiList(List<Emoji> emojis) implements InFrame {
+
+        public EmojiList {
+            emojis = List.copyOf(emojis);
+        }
+    }
+
+    /**
      * A message of a linked Discord member for a chat channel.
      *
      * @param discordId     the Discord account of the author

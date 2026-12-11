@@ -17,6 +17,9 @@ public final class FrameRouter {
     private volatile BiConsumer<MinecraftServer, InFrame.Query> query = (server, frame) -> {
     };
 
+    private volatile BiConsumer<MinecraftServer, InFrame.EmojiList> emojis = (server, frame) -> {
+    };
+
     public FrameRouter(ServerInfo info) {
         this.info = info;
     }
@@ -29,12 +32,17 @@ public final class FrameRouter {
         query = handler;
     }
 
+    public void onEmojis(BiConsumer<MinecraftServer, InFrame.EmojiList> handler) {
+        emojis = handler;
+    }
+
     /** Hands a frame to its handler on the server thread; a frame that arrives while no server runs is dropped. */
     public void route(InFrame frame) {
         info.server().ifPresent(server -> server.execute(() -> {
             switch (frame) {
                 case InFrame.Chat message -> chat.accept(server, message);
                 case InFrame.Query question -> query.accept(server, question);
+                case InFrame.EmojiList list -> emojis.accept(server, list);
                 case InFrame.Welcome welcome -> {
                 }
                 case InFrame.Error error -> {

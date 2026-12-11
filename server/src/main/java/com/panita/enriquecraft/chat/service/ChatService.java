@@ -6,6 +6,7 @@ import com.panita.enriquecraft.chat.channel.ChannelDefinition;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
 import com.panita.enriquecraft.chat.event.ChatEvents;
 import com.panita.enriquecraft.chat.message.ChatView;
+import com.panita.enriquecraft.chat.text.ChatCapability;
 import com.panita.enriquecraft.chat.text.ChatTextParser;
 import com.panita.enriquecraft.chat.text.TextReplacements;
 import com.panita.enriquecraft.moderation.service.MuteService;
@@ -39,9 +40,10 @@ public final class ChatService {
     private final MuteService mutes;
     private final Mentions mentions;
     private final IgnoreService ignores;
+    private final ExternalEmojis externalEmojis;
 
     public ChatService(ChatTextParser parser, ChatView view, HeldPlayers held, ChannelSelection selection, MuteService mutes,
-                       Mentions mentions, IgnoreService ignores) {
+                       Mentions mentions, IgnoreService ignores, ExternalEmojis externalEmojis) {
         this.parser = parser;
         this.view = view;
         this.held = held;
@@ -49,6 +51,7 @@ public final class ChatService {
         this.mutes = mutes;
         this.mentions = mentions;
         this.ignores = ignores;
+        this.externalEmojis = externalEmojis;
     }
 
     /**
@@ -142,6 +145,13 @@ public final class ChatService {
                 .toList();
     }
 
+    /** What the player typed as the line shows it; those who may use emojis also get the emojis from outside, such as those of Discord. */
+    private Component parsed(ServerPlayer sender, String raw) {
+        Set<ChatCapability> capabilities = ChatPermissions.capabilitiesOf(sender);
+        Component text = parser.parse(raw, capabilities);
+        return capabilities.contains(ChatCapability.EMOJI) ? TextReplacements.replace(text, externalEmojis.pictures()) : text;
+    }
+
     private boolean deliver(ServerPlayer sender, ChannelDefinition channel, String raw,
                             BiFunction<Component, ServerPlayer, Component> lineOf, boolean emote) {
         if (held.isHeld(sender)) {
@@ -155,7 +165,7 @@ public final class ChatService {
         if (!channel.id().equals(ChannelDefinition.STAFF) && mutes.blocks(sender)) {
             return false;
         }
-        Component text = parser.parse(raw, ChatPermissions.capabilitiesOf(sender));
+        Component text = parsed(sender, raw);
         if (text.getString().isBlank()) {
             return false;
         }

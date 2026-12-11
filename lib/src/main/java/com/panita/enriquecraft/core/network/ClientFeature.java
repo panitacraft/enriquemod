@@ -22,7 +22,10 @@ public enum ClientFeature {
     SCREENSHOT_SHARE("screenshot_share"),
 
     /** Draws images inside lines of text (a rank, an emblem), which the server describes with a translation and announces once. */
-    INLINE_ART("inline_art");
+    INLINE_ART("inline_art"),
+
+    /** A button in the chat that lists the custom emojis of the Discord server and writes the one picked in the message. */
+    EMOJI_PICKER("emoji_picker");
 
     private final String id;
 

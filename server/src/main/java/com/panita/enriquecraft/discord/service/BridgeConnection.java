@@ -451,6 +451,7 @@ public final class BridgeConnection implements FrameSink {
                     deliver(frame);
                 }
                 case InFrame.Query query -> deliver(frame);
+                case InFrame.EmojiList list -> deliver(frame);
             }
         }
 

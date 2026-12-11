@@ -1,5 +1,6 @@
 package com.panita.enriquecraft.core.listeners;
 
+import com.panita.enriquecraft.core.event.CoreEvents;
 import com.panita.enriquecraft.core.framework.listener.ModListener;
 import com.panita.enriquecraft.core.network.ClientCapabilities;
 import com.panita.enriquecraft.core.network.HelloC2S;
@@ -21,7 +22,10 @@ public final class ClientHandshakeListener implements ModListener {
     @Override
     public void register() {
         ServerPlayNetworking.registerGlobalReceiver(HelloC2S.TYPE,
-                (hello, context) -> capabilities.accept(context.player().getUUID(), hello));
+                (hello, context) -> {
+                    capabilities.accept(context.player().getUUID(), hello);
+                    CoreEvents.CLIENT_ANNOUNCED.invoker().onClientAnnounced(context.player());
+                });
         ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> capabilities.forget(handler.getPlayer().getUUID()));
     }

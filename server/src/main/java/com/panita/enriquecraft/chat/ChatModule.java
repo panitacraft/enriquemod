@@ -43,6 +43,7 @@ import com.panita.enriquecraft.chat.service.SudoService;
 import com.panita.enriquecraft.chat.service.SystemMessageClassifier;
 import com.panita.enriquecraft.chat.service.SystemMessages;
 import com.panita.enriquecraft.chat.service.DiscordDirectory;
+import com.panita.enriquecraft.chat.service.ExternalEmojis;
 import com.panita.enriquecraft.chat.service.IgnoreActions;
 import com.panita.enriquecraft.chat.service.IgnoreResolver;
 import com.panita.enriquecraft.chat.service.IgnoreService;
@@ -102,10 +103,12 @@ public final class ChatModule implements EnriquecraftModule {
         ConfiguredSounds sounds = new ConfiguredSounds();
         PingSounds pingSounds = new PingSounds();
         IgnoreService ignores = new IgnoreService(services.get(WorldData.class));
+        ExternalEmojis externalEmojis = new ExternalEmojis();
+        services.register(ExternalEmojis.class, externalEmojis);
         // The link module loads after chat, so the Discord side of a name is asked for only when a player ignores someone
         DiscordDirectory discordMembers = name -> services.get(LinkedPlayers.class).byName(name)
                 .map(linked -> new DiscordDirectory.Member(linked.ign(), linked.discordId()));
-        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds, pingSounds), ignores);
+        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds, pingSounds), ignores, externalEmojis);
         ReplyTracker replies = new ReplyTracker();
         PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,
                 new PrivateMessagePings(config, sounds, pingSounds), ignores);
