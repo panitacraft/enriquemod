@@ -72,13 +72,13 @@ public final class DiscordDelivery {
         Map<String, Component> pictures = new HashMap<>();
         for (InFrame.Emoji emoji : emojis) {
             String written = ":" + emoji.name() + ":";
-            pictures.putIfAbsent(written, arts.wrapEmoji(Component.literal(written), emojiUrl(emoji.id())));
+            pictures.putIfAbsent(written, arts.wrapEmoji(Component.literal(written), emojiUrl(emoji.id(), emoji.animated())));
         }
         return pictures;
     }
 
-    /** The picture of a custom emoji on Discord's own host, as a PNG (the first frame of an animated one), large enough to scale down. */
-    static String emojiUrl(String id) {
-        return "https://cdn.discordapp.com/emojis/" + id + ".png?size=64";
+    /** The picture of a custom emoji on Discord's own host, a GIF when it is animated, large enough to scale down. */
+    static String emojiUrl(String id, boolean animated) {
+        return "https://cdn.discordapp.com/emojis/" + id + (animated ? ".gif" : ".png") + "?size=64";
     }
 }

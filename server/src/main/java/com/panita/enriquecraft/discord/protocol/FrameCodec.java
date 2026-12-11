@@ -199,13 +199,18 @@ public final class FrameCodec {
                 String name = strictString(json.get("name"));
                 String id = strictString(json.get("id"));
                 if (EMOJI_NAME.matcher(name).matches() && DISCORD_ID.matcher(id).matches()) {
-                    emojis.add(new InFrame.Emoji(name, id));
+                    emojis.add(new InFrame.Emoji(name, id, isTrue(json.get("animated"))));
                 }
             } catch (RuntimeException e) {
                 // Not the documented shape: left out
             }
         }
         return emojis;
+    }
+
+    /** Whether the element is the boolean true; anything else, including a missing field, is false. */
+    private static boolean isTrue(JsonElement element) {
+        return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean() && element.getAsBoolean();
     }
 
     /** Whose message a reply answers; anything that is not the documented shape is left out, since it only adds context. */

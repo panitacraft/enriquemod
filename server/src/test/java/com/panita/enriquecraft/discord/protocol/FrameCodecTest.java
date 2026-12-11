@@ -168,7 +168,15 @@ class FrameCodecTest {
         InFrame.Chat chat = (InFrame.Chat) frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Tez\"},"
                 + "\"text\":\"hola :pepe: :x:\",\"emojis\":[{\"name\":\"pepe\",\"id\":\"112233445566778899\"},{\"name\":\"x\",\"id\":\"112233445566778899\"},"
                 + "{\"name\":\"bad name\",\"id\":\"112233445566778899\"},{\"name\":\"ok\",\"id\":\"12\"},{\"name\":\"num\",\"id\":112233445566778899},\"pepe\"]}");
-        assertEquals(List.of(new InFrame.Emoji("pepe", "112233445566778899")), chat.emojis());
+        assertEquals(List.of(new InFrame.Emoji("pepe", "112233445566778899", false)), chat.emojis());
+    }
+
+    @Test
+    void anEmojiMayBeMarkedAsAnimatedAndOnlyByATrueBoolean() {
+        InFrame.Chat chat = (InFrame.Chat) frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Tez\"},"
+                + "\"text\":\"a :a: :b: :c:\",\"emojis\":[{\"name\":\"aa\",\"id\":\"112233445566778899\",\"animated\":true},"
+                + "{\"name\":\"bb\",\"id\":\"112233445566778899\",\"animated\":\"true\"},{\"name\":\"cc\",\"id\":\"112233445566778899\"}]}");
+        assertEquals(List.of(true, false, false), chat.emojis().stream().map(InFrame.Emoji::animated).toList());
     }
 
     @Test
