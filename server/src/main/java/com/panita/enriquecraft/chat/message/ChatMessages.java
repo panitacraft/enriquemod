@@ -121,21 +121,26 @@ public final class ChatMessages {
     }
 
     public static final class Ignore {
-        public static final String DESCRIPTION = "Ignora los mensajes de otros jugadores; sin argumentos muestra a quién ignoras";
-        public static final String ADD_DESCRIPTION = "Ignora a un jugador: su chat, sus mensajes privados o ambos";
+        public static final String DESCRIPTION = "Ignora a otros jugadores en el juego, en Discord o en ambos; sin argumentos muestra a quién ignoras";
+        public static final String ADD_DESCRIPTION = "Ignora a un jugador (también si no está conectado): su chat, sus mensajes privados o ambos";
         public static final String REMOVE_DESCRIPTION = "Deja de ignorar a un jugador";
         public static final String LIST_DESCRIPTION = "Muestra a quién ignoras";
 
-        public static final String ADDED = "Ahora ignoras a <bold>{player}</bold>: {scope}.";
-        public static final String UPDATED = "Ahora ignoras a <bold>{player}</bold> así: {scope}.";
+        public static final String ADDED = "Ahora ignoras a <bold>{player}</bold> en {source}: {scope}.";
+        public static final String UPDATED = "Ahora ignoras a <bold>{player}</bold> así, en {source}: {scope}.";
+        public static final String UNKNOWN = "No conozco a ningún jugador llamado <bold>{player}</bold>.";
+        public static final String NO_DISCORD = "<bold>{player}</bold> no tiene una cuenta de Discord vinculada.";
         public static final String REMOVED = "Ya no ignoras a <bold>{player}</bold>.";
         public static final String NOT_IGNORED = "No estás ignorando a <bold>{player}</bold>.";
         public static final String SELF = "No puedes ignorarte a ti mismo.";
         public static final String EXEMPT = "No puedes ignorar a <bold>{player}</bold>.";
         public static final String LIMIT = "No puedes ignorar a más de <bold>{max}</bold> jugadores. Deja de ignorar a alguno con /ignore remove.";
         public static final String LIST_HEADER = "Ignoras a <bold>{count}</bold> jugador(es):";
-        public static final String LIST_ENTRY = "<gray>- <white>{player}</white> <dark_gray>({scope})";
+        public static final String LIST_ENTRY = "<gray>- <white>{player}</white> <dark_gray>({source}: {scope})";
         public static final String LIST_EMPTY = "No ignoras a ningún jugador.";
+        public static final String SOURCE_GLOBAL = "el juego y Discord";
+        public static final String SOURCE_DISCORD = "Discord";
+        public static final String SOURCE_MINECRAFT = "el juego";
         public static final String SCOPE_ALL = "su chat y sus mensajes privados";
         public static final String SCOPE_CHAT = "solo su chat";
         public static final String SCOPE_PRIVATE = "solo sus mensajes privados";

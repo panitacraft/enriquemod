@@ -29,6 +29,7 @@ import com.panita.enriquecraft.chat.service.NameChanges;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.chat.service.NameTags;
 import com.panita.enriquecraft.chat.service.TabNames;
+import com.panita.enriquecraft.link.service.LinkedPlayers;
 import com.panita.enriquecraft.chat.service.TotemAlerts;
 import com.panita.enriquecraft.chat.service.Mentions;
 import com.panita.enriquecraft.chat.service.MotdService;
@@ -41,6 +42,9 @@ import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.chat.service.SudoService;
 import com.panita.enriquecraft.chat.service.SystemMessageClassifier;
 import com.panita.enriquecraft.chat.service.SystemMessages;
+import com.panita.enriquecraft.chat.service.DiscordDirectory;
+import com.panita.enriquecraft.chat.service.IgnoreActions;
+import com.panita.enriquecraft.chat.service.IgnoreResolver;
 import com.panita.enriquecraft.chat.service.IgnoreService;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
 import com.panita.enriquecraft.chat.text.ChatTextParser;
@@ -98,6 +102,9 @@ public final class ChatModule implements EnriquecraftModule {
         ConfiguredSounds sounds = new ConfiguredSounds();
         PingSounds pingSounds = new PingSounds();
         IgnoreService ignores = new IgnoreService(services.get(WorldData.class));
+        // The link module loads after chat, so the Discord side of a name is asked for only when a player ignores someone
+        DiscordDirectory discordMembers = name -> services.get(LinkedPlayers.class).byName(name)
+                .map(linked -> new DiscordDirectory.Member(linked.ign(), linked.discordId()));
         ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds, pingSounds), ignores);
         ReplyTracker replies = new ReplyTracker();
         PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,
@@ -130,6 +137,7 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(AfkView.class, new AfkView(messenger, names));
         services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger, heads, names), sounds));
         services.register(IgnoreService.class, ignores);
+        services.register(IgnoreActions.class, new IgnoreActions(new IgnoreResolver(services.get(KnownPlayers.class), nicknames, discordMembers), ignores, config));
         services.register(IgnoreView.class, new IgnoreView(messenger));
         MotdService motd = new MotdService(formatter, config);
         services.register(MotdService.class, motd);

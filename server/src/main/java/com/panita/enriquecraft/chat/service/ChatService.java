@@ -76,18 +76,22 @@ public final class ChatService {
      * A line from outside the game, such as the message of a Discord member. It is plain text, it goes to whoever may read the
      * channel, and it does not fire {@link ChatEvents#MESSAGE}, so it can never be sent back out.
      *
+     * @param speaker  who wrote it, to leave out the readers who ignore them
      * @param sender   how the line names who wrote it, already finished
      * @param attached finished parts shown after the text, such as links to images; the line may have only these
      * @param pictures finished parts that stand for exact pieces of the text, such as custom emojis written {@code :name:}
      * @return the players who read the line; empty when nothing was said
      */
-    public List<ServerPlayer> deliverExternal(MinecraftServer server, ChannelDefinition channel, Component sender, String plain,
-                                              List<Component> attached, Map<String, Component> pictures) {
+    public List<ServerPlayer> deliverExternal(MinecraftServer server, ChannelDefinition channel, ExternalSpeaker speaker, Component sender,
+                                              String plain, List<Component> attached, Map<String, Component> pictures) {
         Optional<Component> text = plainWithAttached(plain, attached).map(line -> TextReplacements.replace(line, pictures));
         if (text.isEmpty()) {
             return List.of();
         }
-        List<ServerPlayer> readers = readersOf(server, channel, null);
+        ServerPlayer asPlayer = server.getPlayerList().getPlayerByName(speaker.name());
+        List<ServerPlayer> readers = readersOf(server, channel, null).stream()
+                .filter(reader -> !ignores.hidesExternal(reader, speaker.discordId(), asPlayer))
+                .toList();
         view.deliver(server, readers, mentions.announce(server, text.get(), null, readers).lines(line -> view.externalLine(channel, sender, line)));
         return readers;
     }

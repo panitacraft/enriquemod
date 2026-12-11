@@ -48,7 +48,7 @@ public final class IgnoreRemoveSubcommand implements ModCommand {
                         view.notIgnored(context.getSource(), name);
                         return 0;
                     }
-                    ignores.unignore(owner.getUUID(), entry.get().target());
+                    ignores.unignore(owner.getUUID(), entry.get());
                     view.removed(context.getSource(), entry.get().name());
                     return Command.SINGLE_SUCCESS;
                 })));
