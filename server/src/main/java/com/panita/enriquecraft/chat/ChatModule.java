@@ -128,7 +128,7 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds, ignores));
         services.register(PingSounds.class, pingSounds);
         services.register(AfkView.class, new AfkView(messenger, names));
-        services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger), sounds));
+        services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger, heads, names), sounds));
         services.register(IgnoreService.class, ignores);
         services.register(IgnoreView.class, new IgnoreView(messenger));
         MotdService motd = new MotdService(formatter, config);
