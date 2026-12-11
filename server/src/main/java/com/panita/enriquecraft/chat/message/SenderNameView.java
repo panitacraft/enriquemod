@@ -8,6 +8,7 @@ import com.panita.enriquecraft.core.message.Messenger;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.net.URI;
@@ -16,8 +17,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.Predicate;
 
 /**
- * The name of a player as chat lines show it, with a tooltip that tells who is behind it and a click that opens their profile on
- * the website.
+ * The name of a player as chat lines show it, with a tooltip that tells who is behind it. A click opens their profile in the game
+ * and shift plus click starts a private message to them; the head is what opens the profile on the website.
  */
 public final class SenderNameView {
 
@@ -71,13 +72,21 @@ public final class SenderNameView {
                 .with("nickname", nicknames.nicknameOf(player.getUUID()).orElse(shown))
                 .with("name", name)
                 .with("level", player.experienceLevel), player);
-        return afk.shadeName(player, shown, hasRank).copy().withStyle(style -> style
-                .withHoverEvent(new HoverEvent.ShowText(tooltip))
-                .withClickEvent(new ClickEvent.OpenUrl(profileUri(name))));
+        return afk.shadeName(player, shown, hasRank).copy().withStyle(style -> linkStyle(name).applyTo(style)
+                .withHoverEvent(new HoverEvent.ShowText(tooltip)));
+    }
+
+    /**
+     * What a click on the name of a player does, by their real name and never a nickname: it shows their profile (the command anyone
+     * may use, which only shows a profile) and, with shift, writes the start of a private message in the chat box.
+     */
+    public static Style linkStyle(String realName) {
+        return Style.EMPTY.withClickEvent(new ClickEvent.RunCommand("/profile view " + realName))
+                .withInsertion("/tell " + realName + " ");
     }
 
     /** The web profile of the real player, never of a nickname; the name is encoded since offline names are not always plain. */
-    static URI profileUri(String name) {
+    public static URI profileUri(String name) {
         // URLEncoder writes a space as "+", which in a path is a literal plus.
         return URI.create(PROFILE_URL + URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20"));
     }

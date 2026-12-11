@@ -18,7 +18,7 @@ public final class ChatMessages {
         public static final String STAFF = "<dark_red>[Staff]</dark_red> %enriquecraft:rank%{sender}<dark_gray> » <aqua>{message}";
         public static final String EXTERNAL = "{sender}<dark_gray> » <white>{message}";
         public static final String EXTERNAL_STAFF = "<dark_red>[Staff]</dark_red> {sender}<dark_gray> » <aqua>{message}";
-        public static final String NAME_HOVER = "<yellow>Jugador {nickname}</yellow>\n\n<#6BF3FA>· <#B574FC>Vida: <red>%player:health%\n<#6BF3FA>· <#B574FC>Experiencia: <green>{level} niveles\n<#6BF3FA>· <#B574FC>Latencia: <yellow>%player:ping%\n\n<i><gray>Visitar perfil en la web";
+        public static final String NAME_HOVER = "<yellow>Jugador {nickname}</yellow>\n\n<#6BF3FA>· <#B574FC>Vida: <red>%player:health%\n<#6BF3FA>· <#B574FC>Experiencia: <green>{level} niveles\n<#6BF3FA>· <#B574FC>Latencia: <yellow>%player:ping%\n\n<i><gray>Clic para ver el perfil\n<i><gray>Shift + clic para escribirle";
         public static final String EMOTE = "<light_purple>* {sender} {message}";
         public static final String PRIVATE_INCOMING = "<dark_gray>[<gold>{sender}</gold> <gray>→</gray> <gold>tú</gold>]</dark_gray> <white>{message}";
         public static final String PRIVATE_OUTGOING = "<dark_gray>[<gold>tú</gold> <gray>→</gray> <gold>{target}</gold>]</dark_gray> <white>{message}";
@@ -34,7 +34,7 @@ public final class ChatMessages {
     public static final class Head {
         public static final String PREMIUM = "<green>Cuenta premium";
         public static final String NO_PREMIUM = "<gray>Cuenta no premium";
-        public static final String PROFILE = "<gray>Clic para ver el perfil";
+        public static final String PROFILE = "<gray>Clic para ver el perfil en la web";
 
         private Head() {
         }
@@ -188,7 +188,7 @@ public final class ChatMessages {
 
     public static final class TotemAlert {
         /** Sent to everyone when a totem saves a player. {player}, {x}, {y}, {z} and {dimension} describe that player. */
-        public static final String MESSAGE = "<aqua>{player}</aqua> <gray>ha activado un tótem en <aqua>X:</aqua> {x} <aqua>Y:</aqua> {y} <aqua>Z:</aqua> {z} (<aqua>{dimension}</aqua>)</gray>";
+        public static final String MESSAGE = "<gray>{player} ha activado un tótem en <aqua>X:</aqua> {x} <aqua>Y:</aqua> {y} <aqua>Z:</aqua> {z} (<aqua>{dimension}</aqua>)</gray>";
 
         private TotemAlert() {
         }
