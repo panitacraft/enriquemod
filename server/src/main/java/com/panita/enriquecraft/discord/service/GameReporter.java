@@ -118,6 +118,21 @@ public final class GameReporter {
         }
     }
 
+    /**
+     * A player shared a waypoint from a map mod, which would read in chat as a line of codes. Only told to a bot that offers the feature,
+     * and only for players who were reported as in.
+     *
+     * @param text the waypoint as one line, as {@link com.panita.enriquecraft.chat.text.XaeroWaypoint#describe} writes it
+     * @return whether the bot was told, so the caller sends the line as chat when it was not
+     */
+    public boolean waypoint(PlayerInfo player, String text) {
+        if (!ready.contains(player.uuid()) || !sink.offers(Protocol.FEATURE_WAYPOINT)) {
+            return false;
+        }
+        event(EventKind.WAYPOINT, Optional.of(player), Optional.of(PlainText.event(text)), Optional.empty());
+        return true;
+    }
+
     /** @param raw what staff wrote, which may carry text tags and color codes */
     public void broadcast(String raw) {
         String plain = PlainText.event(PlainText.withoutMarkup(raw));

@@ -29,6 +29,8 @@ public final class Protocol {
     public static final String FEATURE_MENTIONS = "mentions";
     /** Only in the bot's welcome: it understands the {@code totem} event, so the mod may send it. */
     public static final String FEATURE_TOTEM = "totem";
+    /** Only in the bot's welcome: it understands the {@code waypoint} event, so the mod may send it. */
+    public static final String FEATURE_WAYPOINT = "waypoint";
     /** The optional feature of drawing the custom emojis of a Discord message, announced in the hello: the bot then lists them in the chat frame. */
     public static final String FEATURE_EMOJIS = "emojis";
     /** The most custom emojis of one message that travel in a frame. */
