@@ -19,8 +19,8 @@ class AnswersTest {
 
     private static final UUID ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final String SKIN = "a".repeat(64);
-    private static final Answers.Look BOT = new Answers.Look(true, emblems("prank_0"));
-    private static final Answers.Look PERSON = new Answers.Look(false, emblems("prank_1"));
+    private static final Answers.Look BOT = new Answers.Look(true, false, emblems("prank_0"));
+    private static final Answers.Look PERSON = new Answers.Look(false, false, emblems("prank_1"));
 
     private static PlayerInfo player(String name, Optional<String> nickname, Optional<String> skin) {
         return new PlayerInfo(ID, name, nickname, true, skin);
@@ -73,6 +73,17 @@ class AnswersTest {
         assertTrue(first.get("bot").getAsBoolean());
         assertEquals("prank_0", first.getAsJsonObject("emblems").getAsJsonObject("prank").get("id").getAsString());
         assertFalse(data.getAsJsonArray("online").get(1).getAsJsonObject().get("bot").getAsBoolean());
+    }
+
+    @Test
+    void aPlayerWhoIsAfkIsMarkedAndOthersCarryNoField() {
+        Answers.Look away = new Answers.Look(false, true, emblems("prank_1"));
+
+        JsonObject data = Answers.playerlist(List.of(new Answers.Online(player("Javithor360", Optional.empty(), Optional.empty()), 1, new JsonArray(), away),
+                new Answers.Online(player("Tezzlar", Optional.empty(), Optional.empty()), 1, new JsonArray(), PERSON)), 20);
+
+        assertTrue(data.getAsJsonArray("online").get(0).getAsJsonObject().get("afk").getAsBoolean());
+        assertFalse(data.getAsJsonArray("online").get(1).getAsJsonObject().has("afk"));
     }
 
     @Test

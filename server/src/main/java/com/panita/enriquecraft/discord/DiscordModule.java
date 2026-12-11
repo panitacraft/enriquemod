@@ -5,6 +5,7 @@ import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
 import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.message.RankTooltip;
+import com.panita.enriquecraft.chat.service.AfkService;
 import com.panita.enriquecraft.chat.service.ChatHeads;
 import com.panita.enriquecraft.chat.service.ChatService;
 import com.panita.enriquecraft.core.art.InlineArts;
@@ -120,7 +121,8 @@ public final class DiscordModule implements EnriquecraftModule {
         PlayerVisibility visibility = FabricLoader.getInstance().isModLoaded(VanishVisibility.MOD_ID) ? new VanishVisibility() : PlayerVisibility.NOBODY_HIDDEN;
         services.register(PlayerVisibility.class, visibility);
         QueryAnswers answers = new QueryAnswers(connection, info,
-                new PlayerRoster(playerInfos, services.get(HeldPlayers.class), visibility, services.get(Messenger.class), services.get(ProfileService.class)),
+                new PlayerRoster(playerInfos, services.get(HeldPlayers.class), visibility, services.get(Messenger.class), services.get(ProfileService.class),
+                        services.get(AfkService.class)),
                 services.get(KnownPlayers.class), Instant::now);
         router.onChat(delivery::deliver);
         router.onQuery(answers::answer);
