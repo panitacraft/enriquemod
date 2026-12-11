@@ -31,6 +31,7 @@ public final class ChatConfig implements ModConfig {
     public final ConfigValue<Boolean> tabListEnabled;
     public final ConfigValue<Boolean> nameTagEnabled;
     public final ConfigValue<Boolean> afkEnabled;
+    public final ConfigValue<Boolean> afkAnnounce;
     public final ConfigValue<Integer> afkTimeoutSeconds;
     public final ConfigValue<String> afkColor;
     public final ConfigValue<Boolean> mentionsEnabled;
@@ -105,8 +106,10 @@ public final class ChatConfig implements ModConfig {
                         + "and emblems after it, as the nameTag format of the messages file says, with {name} where the name goes. A player the\n"
                         + "server already put in a team keeps that team and its name. Turn it off, or remove the nametag settings of a tab list mod, when that mod should decide.");
         afkEnabled = builder.bool("afk.enabled", true,
-                "Shows a player who has been inactive in the AFK color, in place of the color of their rank (or of their name, when they have\n"
-                        + "no rank). Nothing is announced. Activity is turning the view, speaking, and using or attacking something.");
+                "Shows a player who has been inactive, or who used /afk, in the AFK color, in place of the color of their rank (or of their\n"
+                        + "name, when they have no rank). Activity is turning the view, speaking, and using or attacking something.");
+        afkAnnounce = builder.bool("afk.announce", true,
+                "Tells everyone in chat when a player becomes AFK and when they come back, as the afk texts of the messages file say.");
         afkTimeoutSeconds = builder.intRange("afk.timeoutSeconds", 300, 10, 86_400,
                 "Seconds without activity after which a player shows as AFK.");
         afkColor = builder.string("afk.color", AfkColor.DEFAULT,

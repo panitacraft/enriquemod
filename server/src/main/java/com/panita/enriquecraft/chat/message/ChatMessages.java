@@ -175,6 +175,17 @@ public final class ChatMessages {
         }
     }
 
+    public static final class Afk {
+        public static final String DESCRIPTION = "Te marca como ausente (AFK) o te quita ese estado";
+        /** Sent to everyone when a player becomes AFK. {player} is the player as chat names them, with their emblems. */
+        public static final String ON = "&f{player} está AFK";
+        public static final String OFF = "&f{player} ya no está AFK";
+        public static final String UNAVAILABLE = "No puedes cambiar tu estado AFK.";
+
+        private Afk() {
+        }
+    }
+
     public static final class TotemAlert {
         /** Sent to everyone when a totem saves a player. {player}, {x}, {y}, {z} and {dimension} describe that player. */
         public static final String MESSAGE = "<aqua>{player}</aqua> <gray>ha activado un tótem en <aqua>X:</aqua> {x} <aqua>Y:</aqua> {y} <aqua>Z:</aqua> {z} (<aqua>{dimension}</aqua>)</gray>";

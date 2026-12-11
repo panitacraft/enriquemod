@@ -5,6 +5,7 @@ import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
 import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.data.KnownSkins;
+import com.panita.enriquecraft.chat.message.AfkView;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.ChatView;
 import com.panita.enriquecraft.chat.message.CoordinateShareView;
@@ -126,6 +127,7 @@ public final class ChatModule implements EnriquecraftModule {
                 services.get(MessageCatalog.class)));
         services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds, ignores));
         services.register(PingSounds.class, pingSounds);
+        services.register(AfkView.class, new AfkView(messenger, names));
         services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger), sounds));
         services.register(IgnoreService.class, ignores);
         services.register(IgnoreView.class, new IgnoreView(messenger));
