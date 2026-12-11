@@ -21,11 +21,21 @@ public final class MediaImageSettings {
     private static final Logger LOGGER = LoggerFactory.getLogger(MediaImageSettings.class);
     private static final String FILE = "enriquecraft-client.properties";
     private static final String KEY = "chatImages";
+    private static final String EMOJI_PICKER_KEY = "emojiPicker";
 
     private MediaImageSettings() {
     }
 
     public static boolean enabled() {
+        return flag(KEY);
+    }
+
+    /** Whether the button that lists the emojis of the Discord server is shown in the chat; {@code emojiPicker=false} turns it off. */
+    public static boolean emojiPicker() {
+        return flag(EMOJI_PICKER_KEY);
+    }
+
+    private static boolean flag(String key) {
         Path file = FabricLoader.getInstance().getConfigDir().resolve(FILE);
         if (!Files.isRegularFile(file)) {
             return true;
@@ -37,6 +47,6 @@ public final class MediaImageSettings {
             LOGGER.warn("Could not read {}: {}", FILE, e.getMessage());
             return true;
         }
-        return !"false".equalsIgnoreCase(properties.getProperty(KEY, "true").strip());
+        return !"false".equalsIgnoreCase(properties.getProperty(key, "true").strip());
     }
 }

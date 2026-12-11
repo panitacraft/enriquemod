@@ -1,11 +1,14 @@
 package com.panita.enriquecraft.client;
 
 import com.panita.enriquecraft.client.art.InlineArtTextures;
+import com.panita.enriquecraft.client.chat.EmojiPicker;
+import com.panita.enriquecraft.client.chat.GuildEmojis;
 import com.panita.enriquecraft.client.media.MediaImageSettings;
 import com.panita.enriquecraft.client.media.MediaImages;
 import com.panita.enriquecraft.client.media.MediaTooltip;
 import com.panita.enriquecraft.client.share.ScreenshotSharing;
 import com.panita.enriquecraft.client.ui.ServerUiNetworking;
+import com.panita.enriquecraft.discord.network.EmojiListS2C;
 import com.panita.enriquecraft.discord.network.MediaOpenS2C;
 import com.panita.enriquecraft.discord.network.MediaPreviewS2C;
 import com.panita.enriquecraft.core.network.ClientFeature;
@@ -29,7 +32,7 @@ public final class EnriquecraftClient implements ClientModInitializer {
 
     /** The enhancements this client implements; grows as each one is added. */
     private static final Set<ClientFeature> SUPPORTED = EnumSet.of(ClientFeature.CUSTOM_UI, ClientFeature.MEDIA_PREVIEW, ClientFeature.SCREENSHOT_SHARE,
-            ClientFeature.INLINE_ART);
+            ClientFeature.INLINE_ART, ClientFeature.EMOJI_PICKER);
 
     @Override
     public void onInitializeClient() {
@@ -42,9 +45,12 @@ public final class EnriquecraftClient implements ClientModInitializer {
         ClientTooltipComponentCallback.EVENT.register(MediaTooltip::componentFor);
         ClientPlayNetworking.registerGlobalReceiver(InlineArtS2C.TYPE, (payload, context) -> InlineArtTextures.expect(payload.id(), payload.url()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> InlineArtTextures.tick());
+        EmojiPicker.register();
+        ClientPlayNetworking.registerGlobalReceiver(EmojiListS2C.TYPE, (payload, context) -> context.client().execute(() -> GuildEmojis.set(payload)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             MediaImages.clear();
             InlineArtTextures.clear();
+            GuildEmojis.clear();
         }));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> announce());
     }
@@ -56,6 +62,9 @@ public final class EnriquecraftClient implements ClientModInitializer {
             // A player who turned images off is a vanilla client for them: the label opens the image on a map and nothing is fetched
             if (!MediaImageSettings.enabled()) {
                 features.remove(ClientFeature.MEDIA_PREVIEW);
+            }
+            if (!MediaImageSettings.emojiPicker()) {
+                features.remove(ClientFeature.EMOJI_PICKER);
             }
             ClientPlayNetworking.send(HelloC2S.announcing(features));
         }
