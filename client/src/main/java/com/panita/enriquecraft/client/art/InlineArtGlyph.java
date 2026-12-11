@@ -34,6 +34,12 @@ final class InlineArtGlyph implements GlyphSource, BakedGlyph {
     private float advance = PLACEHOLDER_ADVANCE;
     private float height = TEXT_HEIGHT;
     private @Nullable GlyphRenderTypes renderTypes;
+    private Runnable onDrawn = () -> { };
+
+    /** What to do each time the glyph is drawn, so an animated image can tell it is being looked at. */
+    void onDrawn(Runnable onDrawn) {
+        this.onDrawn = onDrawn;
+    }
 
     /** Makes the glyph draw the texture at the given size, in GUI pixels. */
     void show(Identifier texture, float width, float height) {
@@ -72,6 +78,7 @@ final class InlineArtGlyph implements GlyphSource, BakedGlyph {
         if (texture == null || renderTypes == null) {
             return null;
         }
+        onDrawn.run();
         return new Instance(texture, renderTypes, advance, height, x, y, color, shadowColor, shadowOffset, style);
     }
 
