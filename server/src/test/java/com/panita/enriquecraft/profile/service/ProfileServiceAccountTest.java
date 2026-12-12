@@ -66,6 +66,45 @@ class ProfileServiceAccountTest {
     }
 
     @Test
+    void anEmblemIsFoundWithTheFirstOfTheGivenPlayersWhoHoldsItAndAsTextWhenNoneDoes() {
+        ApiEmblem team = new ApiEmblem("enrique6_team_lions", "Los Leones", Optional.of("Cazan"), Optional.of("https://res.cloudinary.com/x/lions.png"),
+                EmblemCategory.LOCAL_EMBLEM, 1, Optional.of("enriquecraft6"));
+        cache.put(UUID.randomUUID(), new ModProfile(7, Optional.of("Alex"), "alex", Optional.empty(), List.of(team)));
+
+        EmblemView held = service.emblemHeldBy(List.of("Nadie", "alex"), "enrique6_team_lions", "Leones", Optional.empty());
+        EmblemView text = service.emblemHeldBy(List.of("Nadie"), "enrique6_team_lions", "Leones", Optional.of("Cazan"));
+
+        assertEquals(Optional.of("https://res.cloudinary.com/x/lions.png"), held.iconUrl());
+        assertEquals("Los Leones", held.title());
+        assertEquals(Optional.empty(), text.iconUrl());
+        assertEquals("Leones", text.title());
+    }
+
+    @Test
+    void thePrankLevelOfAnIdIsFoundAndAnUnknownOneIsTheFirst() {
+        assertEquals("enrique6_prank_2", service.prankLevel("enrique6_prank_2").id());
+        assertEquals("enrique6_prank_0", service.prankLevel("hero").id());
+    }
+
+    @Test
+    void thereAreNoTeamsUntilAModuleSaysHowToFindThem() {
+        assertEquals(Optional.empty(), service.teams().teamOf("Alex"));
+
+        service.useTeams(new TeamDirectory() {
+            @Override
+            public Optional<Badge> teamOf(String playerName) {
+                return Optional.of(new Badge("lions", "Leones", 0xFF8800, service.prankLevel("enrique6_prank_0")));
+            }
+
+            @Override
+            public void open(net.minecraft.server.level.ServerPlayer viewer, String teamId, com.panita.enriquecraft.core.ui.UiMenu back) {
+            }
+        });
+
+        assertEquals("lions", service.teams().teamOf("Alex").orElseThrow().id());
+    }
+
+    @Test
     void aLinkedPlayerTheApiHasToldNothingOfHasTheirPrankAndEmptyPlaces() {
         selections.set(EmblemSelections.EMPTY.withPrank(7, "enrique6_prank_1", NOW));
 

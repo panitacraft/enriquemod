@@ -14,6 +14,7 @@ import com.panita.enriquecraft.profile.service.ProfileDetailsService;
 import com.panita.enriquecraft.profile.service.ProfileRefresher;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.profile.service.ProfileSubjects;
+import com.panita.enriquecraft.profile.service.TeamDirectory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -92,6 +93,11 @@ public final class ProfileMenus {
 
     UiMenu emblemDetail(UiMenu profileMenu, EmblemView emblem) {
         return new EmblemDetailMenu(ui, tooltip, profileMenu, emblem);
+    }
+
+    /** The teams the profile screens show; none until the team module says how to find them. */
+    TeamDirectory teams() {
+        return profiles.teams();
     }
 
     UiService ui() {

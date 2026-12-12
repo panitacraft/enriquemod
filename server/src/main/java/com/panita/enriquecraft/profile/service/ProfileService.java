@@ -55,6 +55,7 @@ public final class ProfileService {
     private final IntSupplier prankCooldownSeconds;
     private final List<Consumer<ServerPlayer>> updates = new CopyOnWriteArrayList<>();
     private volatile BiPredicate<String, String> emblemRule = (id, name) -> true;
+    private volatile TeamDirectory teams = TeamDirectory.NONE;
 
     public ProfileService(ProfileCache cache, EmblemResolver resolver, LinkedPlayers linked, Supplier<EmblemSelections> read,
                           Consumer<EmblemSelections> write, Supplier<Instant> clock, IntSupplier prankCooldownSeconds) {
@@ -97,6 +98,15 @@ public final class ProfileService {
         this.emblemRule = rule;
     }
 
+    /** Says how to find the team of a player and how to show it, which the profile screens offer; there are none until a module does. */
+    public void useTeams(TeamDirectory teams) {
+        this.teams = teams;
+    }
+
+    public TeamDirectory teams() {
+        return teams;
+    }
+
     /**
      * An emblem as the player shows it whether or not they chose it, for a text that must carry it (the chat of a team). It is what the API
      * says of it when the player holds it, which has its image, and otherwise the title and description given, as text only.
@@ -104,6 +114,18 @@ public final class ProfileService {
     public EmblemView emblemFor(ServerPlayer player, String emblemId, String fallbackTitle, Optional<String> fallbackDescription) {
         return cache.get(player.getUUID())
                 .flatMap(profile -> profile.emblems().stream().filter(emblem -> emblem.id().equals(emblemId)).findFirst())
+                .map(resolver::view)
+                .orElseGet(() -> resolver.fallbackView(emblemId, fallbackTitle, fallbackDescription));
+    }
+
+    /**
+     * An emblem as the players with these Minecraft names hold it, who may not be online: what the API says of it for the first of them
+     * who has it, which has its image, and otherwise the title and description given, as text only. For a screen that shows something
+     * with an emblem of its own, such as a team, whoever looks at it.
+     */
+    public EmblemView emblemHeldBy(List<String> holders, String emblemId, String fallbackTitle, Optional<String> fallbackDescription) {
+        return holders.stream().map(this::profileOf).flatMap(Optional::stream)
+                .flatMap(profile -> profile.emblems().stream()).filter(emblem -> emblem.id().equals(emblemId)).findFirst()
                 .map(resolver::view)
                 .orElseGet(() -> resolver.fallbackView(emblemId, fallbackTitle, fallbackDescription));
     }

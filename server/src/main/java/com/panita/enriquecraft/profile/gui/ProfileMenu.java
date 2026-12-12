@@ -17,6 +17,7 @@ import com.panita.enriquecraft.profile.message.BirthdayView;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.profile.service.PlayerEmblems;
+import com.panita.enriquecraft.profile.service.TeamDirectory;
 import com.panita.enriquecraft.profile.service.ProfileSubject;
 import com.panita.enriquecraft.staff.message.CoordinateView;
 import net.minecraft.ChatFormatting;
@@ -287,6 +288,13 @@ final class ProfileMenu extends UiMenu {
         lines.add(new UiElement.Spacer());
         lines.addAll(field(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(this::none)));
         lines.add(new UiElement.Spacer());
+        // The team is only shown when the player is in one, and opens the team in full
+        menus.teams().teamOf(subject.name()).ifPresent(team -> {
+            menus.tooltip().announce(viewer(), List.of(team.emblem()));
+            lines.add(label(white(ProfileMessages.Menu.FIELD_TEAM)));
+            lines.add(teamButton(builder, team));
+            lines.add(new UiElement.Spacer());
+        });
         lines.add(label(white(ProfileMessages.Menu.FIELD_BASE)));
         lines.add(label(baseValue(subject.details())));
         if (editing) {
@@ -314,6 +322,16 @@ final class ProfileMenu extends UiMenu {
             }));
         }
         return lines;
+    }
+
+    /** The team as a button with its emblem, which opens the team. */
+    private UiElement teamButton(UiBuilder builder, TeamDirectory.Badge team) {
+        return builder.button(ButtonRole.NONE, menus.tooltip().icon(team.emblem()), Component.literal(team.name()).withColor(team.color()),
+                List.of(ClickHints.left(factory(), ProfileMessages.Menu.TEAM_DETAIL)), click -> {
+                    if (click.isLeft()) {
+                        menus.teams().open(click.player(), team.id(), this);
+                    }
+                });
     }
 
     /** Marking the base, and a small button that removes it. */

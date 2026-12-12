@@ -22,6 +22,7 @@ import com.panita.enriquecraft.profile.service.ProfileDetailsService;
 import com.panita.enriquecraft.profile.service.ProfileRefresher;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.profile.service.ProfileSubject;
+import com.panita.enriquecraft.profile.service.TeamDirectory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -49,6 +50,7 @@ final class ProfileDialogs {
     private static final int TOOLTIP_BIO = 60;
 
     private static final String CLOSE = "close";
+    private static final String TEAM = "team";
     private static final String EDIT = "edit";
     private static final String DONE = "done";
     private static final String BACK = "back";
@@ -114,10 +116,13 @@ final class ProfileDialogs {
         List<Component> game = new ArrayList<>(List.of(factory.text(ProfileMessages.Dialogs.HEADING_GAME),
                 line(ProfileMessages.Menu.FIELD_PLAY_TIME, subject.playSeconds().stream()
                         .mapToObj(seconds -> value(Durations.format(Duration.ofSeconds(seconds)))).findFirst().orElseGet(menu::none)),
-                line(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(menu::none)),
-                line(ProfileMessages.Menu.FIELD_BASE, menu.baseValue(subject.details(), VALUE_COLOR))));
+                line(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(menu::none))));
+        Optional<TeamDirectory.Badge> team = profiles.teams().teamOf(subject.name());
+        team.ifPresent(badge -> game.add(line(ProfileMessages.Menu.FIELD_TEAM, tooltip.title(badge.emblem()).copy().withColor(badge.color()))));
+        game.add(line(ProfileMessages.Menu.FIELD_BASE, menu.baseValue(subject.details(), VALUE_COLOR)));
         menu.locationValue(subject, VALUE_COLOR).ifPresent(location -> game.add(line(ProfileMessages.Menu.FIELD_LOCATION, location)));
         spec.body(join(game));
+        team.ifPresent(badge -> spec.button(new DialogButton(TEAM, factory.text(ProfileMessages.Dialogs.TEAM_VIEW))));
         DialogButton close = new DialogButton(CLOSE, factory.text(ProfileMessages.Edit.DIALOG_CLOSE));
         if (menu.isSelf()) {
             // Edit and close stay at the bottom, in view; Escape presses the second
@@ -129,6 +134,8 @@ final class ProfileDialogs {
             if (EDIT.equals(button)) {
                 menu.edit(true);
                 show(viewer, menu);
+            } else if (TEAM.equals(button)) {
+                team.ifPresent(badge -> profiles.teams().open(viewer, badge.id(), menu));
             }
         });
     }
