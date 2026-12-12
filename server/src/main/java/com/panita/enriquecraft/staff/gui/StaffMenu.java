@@ -82,7 +82,7 @@ final class StaffMenu extends UiMenu {
             cells.set(slots[next++], card(builder, new ItemStack(section.icon()), section.title(), section.lore(), back -> menus.menuOf(section, back)));
         }
         for (StaffTool tool : tools) {
-            cells.set(slots[next++], card(builder, tool.icon().copy(), tool.title(), tool.lore(), tool.menu()));
+            cells.set(slots[next++], card(builder, tool.icon().get(), tool.title(), tool.lore(), tool.menu()));
         }
         return new UiElement.Row(cells);
     }

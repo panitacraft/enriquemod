@@ -124,7 +124,7 @@ class StaffMenuTest {
     }
 
     private static StaffTool tool(Item icon, String title) {
-        return new StaffTool(List.of("staff", "team"), new ItemStack(icon), title, "Lo que hace", back -> back);
+        return new StaffTool(List.of("staff", "team"), () -> new ItemStack(icon), title, "Lo que hace", back -> back);
     }
 
     @Test

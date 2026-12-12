@@ -97,7 +97,7 @@ public final class TeamModule implements EnriquecraftModule {
         services.register(TeamEdits.class, edits);
 
         TeamStaffMenus staffMenus = new TeamStaffMenus(services.get(UiService.class), teams, edits, menus, emblems, profiles, emblemSync);
-        services.get(StaffMenus.class).tools().register(new StaffTool(List.of("staff", "team"), TeamMenus.standIn(),
+        services.get(StaffMenus.class).tools().register(new StaffTool(List.of("staff", "team"), TeamMenus::standIn,
                 TeamMessages.Staff.NAME, TeamMessages.Staff.LORE, staffMenus::list));
     }
 }
