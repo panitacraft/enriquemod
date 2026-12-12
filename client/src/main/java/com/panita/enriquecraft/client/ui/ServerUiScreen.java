@@ -265,7 +265,11 @@ final class ServerUiScreen extends Screen implements UiActions {
 
         int footerWidth = footerStart.getWidth() + footerMiddle.getWidth() + footerEnd.getWidth() + 2 * GROUP_GAP;
         int headerWidth = headerStart.getWidth() + (headerEnd.getWidth() == 0 ? 0 : GROUP_GAP + headerEnd.getWidth());
-        int contentWidth = Math.max(MIN_WIDTH, Math.max(body.getWidth(), Math.max(headerWidth, footerWidth)));
+        // The actions sit in the middle of the footer, so each side must leave them a gap even when it is wide
+        int middleWidth = footerMiddle.getWidth();
+        int centeredWidth = middleWidth == 0 ? 0
+                : middleWidth + 2 * (GROUP_GAP + Math.max(footerStart.getWidth(), footerEnd.getWidth()));
+        int contentWidth = Math.max(MIN_WIDTH, Math.max(body.getWidth(), Math.max(headerWidth, Math.max(footerWidth, centeredWidth))));
 
         header = new FrameLayout(contentWidth, HEADER_HEIGHT);
         header.addChild(headerStart, settings -> settings.alignHorizontallyLeft().alignVerticallyMiddle());
