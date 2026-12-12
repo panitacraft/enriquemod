@@ -7,9 +7,8 @@ import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
 import com.panita.enriquecraft.team.commands.team.TeamArgument;
-import com.panita.enriquecraft.team.data.Team;
 import com.panita.enriquecraft.team.message.TeamMessages;
-import com.panita.enriquecraft.team.message.TeamView;
+import com.panita.enriquecraft.team.service.TeamEdits;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -17,7 +16,6 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
@@ -33,12 +31,12 @@ public final class SetBaseSubcommand implements ModCommand {
 
     private final PlayerOnly playerOnly;
     private final TeamService teams;
-    private final TeamView view;
+    private final TeamEdits edits;
 
-    public SetBaseSubcommand(PlayerOnly playerOnly, TeamService teams, TeamView view) {
+    public SetBaseSubcommand(PlayerOnly playerOnly, TeamService teams, TeamEdits edits) {
         this.playerOnly = playerOnly;
         this.teams = teams;
-        this.view = view;
+        this.edits = edits;
     }
 
     @Override
@@ -52,22 +50,11 @@ public final class SetBaseSubcommand implements ModCommand {
 
     /** The base is where the staff member stands, which only counts in the Overworld. */
     private int here(CommandContext<CommandSourceStack> context, ServerPlayer player) {
-        if (!player.level().dimension().equals(Level.OVERWORLD)) {
-            view.wrongDimension(context.getSource());
-            return 0;
-        }
-        return apply(context, Optional.of(player.blockPosition()));
+        return edits.markBase(player, TeamArgument.read(context)) ? Command.SINGLE_SUCCESS : 0;
     }
 
     /** @param base the new base; empty takes it away */
     private int apply(CommandContext<CommandSourceStack> context, Optional<BlockPos> base) {
-        String id = TeamArgument.read(context);
-        if (teams.setBase(id, base) == TeamService.Outcome.NO_TEAM) {
-            view.noTeam(context.getSource(), id);
-            return 0;
-        }
-        Team team = teams.find(id).orElseThrow();
-        base.ifPresentOrElse(position -> view.baseSet(context.getSource(), team, position), () -> view.baseCleared(context.getSource(), team));
-        return Command.SINGLE_SUCCESS;
+        return edits.setBase(context.getSource(), TeamArgument.read(context), base) ? Command.SINGLE_SUCCESS : 0;
     }
 }

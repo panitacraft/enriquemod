@@ -80,6 +80,73 @@ public final class TeamMessages {
         }
     }
 
+    /** The staff menu section that makes and manages teams. */
+    public static final class Staff {
+        public static final String NAME = "<aqua>Equipos";
+        public static final String LORE = "<gray>Crea y administra los equipos";
+        public static final String LIST_TITLE = "Equipos";
+        public static final String ENTRY_ID = "<gray>Id: <white>{id}";
+        public static final String ENTRY_MEMBERS = "<gray>Miembros: <white>{count}";
+        public static final String ENTRY_PRANK = "<gray>Nivel de prank: {level}";
+        public static final String OPEN_HINT = "administrar el equipo";
+        public static final String CREATE = "<green>Crear equipo";
+        public static final String CREATE_LORE = "<gray>Crea un equipo nuevo con su id y su nombre";
+        public static final String CREATE_TITLE = "Crear equipo";
+        public static final String CREATE_ID_HINT = "Id: minúsculas, números y _";
+        public static final String CREATE_NAME_HINT = "Nombre del equipo";
+        public static final String CREATE_CONFIRM = "Crear";
+        public static final String DETAIL_TITLE = "Equipo";
+        public static final String DETAIL_NAME_HINT = "Nombre del equipo";
+        public static final String DETAIL_ID = "<gray>Id: {id}";
+        public static final String DETAIL_EMBLEM = "<gray>Emblema en la web: {emblem}";
+        public static final String DETAIL_COLOR = "<gray>Color: {color}";
+        public static final String DETAIL_PRANK = "<gray>Nivel de prank: {level}";
+        public static final String DETAIL_BASE = "<gray>Base (Overworld): {position}";
+        public static final String DETAIL_MEMBERS = "<gray>Miembros: <white>{count}";
+        public static final String DETAIL_DESCRIPTION = "<gray>Descripción:";
+        public static final String NONE = "<dark_gray>sin definir";
+        public static final String DESCRIPTION_BUTTON = "<yellow>Descripción";
+        public static final String DESCRIPTION_LORE = "<gray>Cambia lo que es el equipo";
+        public static final String DESCRIPTION_TITLE = "Descripción del equipo";
+        public static final String DESCRIPTION_HINT = "Descripción (vacía para quitarla)";
+        public static final String COLOR_BUTTON = "<yellow>Color";
+        public static final String COLOR_LORE = "<gray>Cambia el color del equipo en su chat";
+        public static final String COLOR_TITLE = "Color del equipo";
+        public static final String COLOR_HINT = "Color como #rrggbb";
+        public static final String PRANK_BUTTON = "<yellow>Nivel de prank";
+        public static final String PRANK_LORE = "<gray>Cambia el nivel de prank del equipo";
+        public static final String PRANK_TITLE = "Nivel de prank del equipo";
+        public static final String PRANK_CURRENT = "<green>Es el nivel actual";
+        public static final String PRANK_PICK = "elegir este nivel";
+        public static final String BASE_BUTTON = "<yellow>Base";
+        public static final String BASE_LORE = "<gray>Dónde está la base del equipo, en el Overworld";
+        public static final String BASE_MARK = "marcar tu posición como la base";
+        public static final String BASE_CLEAR = "quitar la base";
+        public static final String MEMBERS_BUTTON = "<yellow>Miembros";
+        public static final String MEMBERS_LORE = "<gray>Los jugadores del equipo";
+        public static final String MEMBERS_TITLE = "Miembros del equipo";
+        public static final String MEMBER_ONLINE = "<green>En línea";
+        public static final String MEMBER_OFFLINE = "<gray>Desconectado";
+        public static final String MEMBER_PROFILE = "ver su perfil";
+        public static final String MEMBER_REMOVE = "quitarlo del equipo";
+        public static final String ADD = "<green>Añadir jugador";
+        public static final String ADD_LORE = "<gray>Añade a un jugador por su nombre";
+        public static final String ADD_TITLE = "Añadir jugador";
+        public static final String ADD_HINT = "Nombre del jugador";
+        public static final String REMOVE_TITLE = "Quitar jugador";
+        public static final String REMOVE_HEADLINE = "¿Quitar a <bold>{player}</bold> del equipo <bold>{name}</bold>?";
+        public static final String REMOVE_WARNING = "<gray>Podrás añadirlo de nuevo.";
+        public static final String DELETE_BUTTON = "<red>Eliminar equipo";
+        public static final String DELETE_LORE = "<gray>Sus jugadores quedan sin equipo";
+        public static final String DELETE_TITLE = "Eliminar equipo";
+        public static final String DELETE_HEADLINE = "¿Eliminar el equipo <bold>{name}</bold>?";
+        public static final String DELETE_WARNING = "<red>No se puede deshacer.";
+        public static final String SAVE = "Guardar";
+
+        private Staff() {
+        }
+    }
+
     /** The screen that shows a team in full, to every player. */
     public static final class View {
         public static final String FIELD_PRANK = "<white>Nivel de Pranks:";

@@ -6,6 +6,7 @@ import com.panita.enriquecraft.chat.message.SenderNameView;
 import com.panita.enriquecraft.chat.service.ChatHeads;
 import com.panita.enriquecraft.chat.service.ChatService;
 import com.panita.enriquecraft.chat.service.IgnoreService;
+import com.panita.enriquecraft.chat.service.KnownPlayers;
 import com.panita.enriquecraft.chat.service.PingSounds;
 import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.core.art.InlineArts;
@@ -25,15 +26,22 @@ import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.team.config.TeamConfig;
 import com.panita.enriquecraft.team.data.Teams;
+import com.panita.enriquecraft.staff.gui.StaffMenus;
+import com.panita.enriquecraft.staff.gui.StaffTool;
 import com.panita.enriquecraft.team.gui.TeamMenus;
+import com.panita.enriquecraft.team.gui.TeamStaffMenus;
 import com.panita.enriquecraft.team.message.TeamChatView;
 import com.panita.enriquecraft.team.message.TeamMessages;
 import com.panita.enriquecraft.team.message.TeamView;
 import com.panita.enriquecraft.team.service.TeamChat;
+import com.panita.enriquecraft.team.service.TeamEdits;
 import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamProfiles;
 import com.panita.enriquecraft.team.service.TeamService;
 
+import net.minecraft.world.item.Items;
+
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -80,5 +88,11 @@ public final class TeamModule implements EnriquecraftModule {
         services.register(TeamChat.class, chat);
         services.register(TeamView.class, view);
         services.register(TeamMenus.class, menus);
+        TeamEdits edits = new TeamEdits(teams, emblems, profiles, services.get(KnownPlayers.class), view);
+        services.register(TeamEdits.class, edits);
+
+        TeamStaffMenus staffMenus = new TeamStaffMenus(services.get(UiService.class), teams, edits, menus, emblems, profiles);
+        services.get(StaffMenus.class).tools().register(new StaffTool(List.of("staff", "team"), Items.BANNER.white(),
+                TeamMessages.Staff.NAME, TeamMessages.Staff.LORE, staffMenus::list));
     }
 }

@@ -7,7 +7,7 @@ import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.team.commands.team.TeamArgument;
 import com.panita.enriquecraft.team.message.TeamMessages;
-import com.panita.enriquecraft.team.message.TeamView;
+import com.panita.enriquecraft.team.service.TeamEdits;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -22,26 +22,16 @@ public final class SetColorSubcommand implements ModCommand {
     private static final String COLOR_ARGUMENT = "color";
 
     private final TeamService teams;
-    private final TeamView view;
+    private final TeamEdits edits;
 
-    public SetColorSubcommand(TeamService teams, TeamView view) {
+    public SetColorSubcommand(TeamService teams, TeamEdits edits) {
         this.teams = teams;
-        this.view = view;
+        this.edits = edits;
     }
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(TeamArgument.id(teams).then(Commands.argument(COLOR_ARGUMENT, StringArgumentType.greedyString()).executes(context -> {
-            String id = TeamArgument.read(context);
-            switch (teams.colorize(id, StringArgumentType.getString(context, COLOR_ARGUMENT))) {
-                case DONE -> {
-                    view.colored(context.getSource(), teams.find(id).orElseThrow());
-                    return Command.SINGLE_SUCCESS;
-                }
-                case NO_TEAM -> view.noTeam(context.getSource(), id);
-                default -> view.invalid(context.getSource(), TeamView.Invalid.COLOR);
-            }
-            return 0;
-        })));
+        builder.then(TeamArgument.id(teams).then(Commands.argument(COLOR_ARGUMENT, StringArgumentType.greedyString()).executes(context ->
+                edits.colorize(context.getSource(), TeamArgument.read(context), StringArgumentType.getString(context, COLOR_ARGUMENT)) ? Command.SINGLE_SUCCESS : 0)));
     }
 }

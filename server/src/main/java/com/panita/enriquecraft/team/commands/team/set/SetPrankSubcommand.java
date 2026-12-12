@@ -10,7 +10,7 @@ import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.team.commands.team.TeamArgument;
 import com.panita.enriquecraft.team.message.TeamMessages;
-import com.panita.enriquecraft.team.message.TeamView;
+import com.panita.enriquecraft.team.service.TeamEdits;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -26,31 +26,20 @@ public final class SetPrankSubcommand implements ModCommand {
     private static final String LEVEL_ARGUMENT = "level";
 
     private final TeamService teams;
+    private final TeamEdits edits;
     private final ProfileService profiles;
-    private final TeamView view;
 
-    public SetPrankSubcommand(TeamService teams, ProfileService profiles, TeamView view) {
+    public SetPrankSubcommand(TeamService teams, TeamEdits edits, ProfileService profiles) {
         this.teams = teams;
+        this.edits = edits;
         this.profiles = profiles;
-        this.view = view;
     }
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.then(TeamArgument.id(teams).then(Commands.argument(LEVEL_ARGUMENT, StringArgumentType.word())
                 .suggests(CommandSuggestions.forSource(source -> profiles.prankLevels().stream().map(EmblemView::id).toList()))
-                .executes(context -> {
-                    String id = TeamArgument.read(context);
-                    String level = StringArgumentType.getString(context, LEVEL_ARGUMENT);
-                    switch (teams.setPrank(id, level)) {
-                        case DONE -> {
-                            view.prankSet(context.getSource(), teams.find(id).orElseThrow(), profiles.prankLevel(level).title());
-                            return Command.SINGLE_SUCCESS;
-                        }
-                        case NO_TEAM -> view.noTeam(context.getSource(), id);
-                        default -> view.badPrank(context.getSource(), level);
-                    }
-                    return 0;
-                })));
+                .executes(context -> edits.setPrank(context.getSource(), TeamArgument.read(context),
+                        StringArgumentType.getString(context, LEVEL_ARGUMENT)) ? Command.SINGLE_SUCCESS : 0)));
     }
 }

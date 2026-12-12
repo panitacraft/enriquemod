@@ -7,7 +7,7 @@ import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.team.commands.team.TeamArgument;
 import com.panita.enriquecraft.team.message.TeamMessages;
-import com.panita.enriquecraft.team.message.TeamView;
+import com.panita.enriquecraft.team.service.TeamEdits;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -22,26 +22,16 @@ public final class SetNameSubcommand implements ModCommand {
     private static final String NAME_ARGUMENT = "name";
 
     private final TeamService teams;
-    private final TeamView view;
+    private final TeamEdits edits;
 
-    public SetNameSubcommand(TeamService teams, TeamView view) {
+    public SetNameSubcommand(TeamService teams, TeamEdits edits) {
         this.teams = teams;
-        this.view = view;
+        this.edits = edits;
     }
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(TeamArgument.id(teams).then(Commands.argument(NAME_ARGUMENT, StringArgumentType.greedyString()).executes(context -> {
-            String id = TeamArgument.read(context);
-            switch (teams.rename(id, StringArgumentType.getString(context, NAME_ARGUMENT))) {
-                case DONE -> {
-                    view.renamed(context.getSource(), teams.find(id).orElseThrow());
-                    return Command.SINGLE_SUCCESS;
-                }
-                case NO_TEAM -> view.noTeam(context.getSource(), id);
-                default -> view.invalid(context.getSource(), TeamView.Invalid.NAME);
-            }
-            return 0;
-        })));
+        builder.then(TeamArgument.id(teams).then(Commands.argument(NAME_ARGUMENT, StringArgumentType.greedyString()).executes(context ->
+                edits.rename(context.getSource(), TeamArgument.read(context), StringArgumentType.getString(context, NAME_ARGUMENT)) ? Command.SINGLE_SUCCESS : 0)));
     }
 }
