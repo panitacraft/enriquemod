@@ -109,9 +109,12 @@ final class ProfileDialogs {
     private boolean look(ServerPlayer player, ProfileMenu menu, ProfileSubject subject) {
         DialogSpec.Builder spec = DialogSpec.builder(menu.title()).width(WIDTH).columns(2);
         spec.body(identity(menu, subject));
-        List<Component> about = new ArrayList<>(List.of(factory.text(ProfileMessages.Dialogs.HEADING_ABOUT),
-                block(ProfileMessages.Menu.FIELD_BIRTHDAY, subject.profile().flatMap(profile -> profile.birthday())
-                        .map(birthday -> factory.text(BirthdayView.date(birthday))).orElseGet(menu::none))));
+        Optional<TeamDirectory.Badge> team = profiles.teams().teamOf(subject.name());
+        List<Component> about = new ArrayList<>(List.of(factory.text(ProfileMessages.Dialogs.HEADING_ABOUT)));
+        // The team comes first, as in the screen of the companion
+        team.ifPresent(badge -> about.add(line(ProfileMessages.Menu.FIELD_TEAM, tooltip.title(badge.emblem()).copy().withColor(badge.color()))));
+        about.add(block(ProfileMessages.Menu.FIELD_BIRTHDAY, subject.profile().flatMap(profile -> profile.birthday())
+                        .map(birthday -> factory.text(BirthdayView.date(birthday))).orElseGet(menu::none)));
         if (!subject.details().bio().isEmpty()) {
             // A description has several lines, so it starts under its title
             about.add(block(ProfileMessages.Menu.FIELD_BIO, Component.literal(subject.details().bio())));
@@ -121,8 +124,6 @@ final class ProfileDialogs {
                 line(ProfileMessages.Menu.FIELD_PLAY_TIME, subject.playSeconds().stream()
                         .mapToObj(seconds -> value(Durations.format(Duration.ofSeconds(seconds)))).findFirst().orElseGet(menu::none)),
                 line(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(menu::none))));
-        Optional<TeamDirectory.Badge> team = profiles.teams().teamOf(subject.name());
-        team.ifPresent(badge -> game.add(line(ProfileMessages.Menu.FIELD_TEAM, tooltip.title(badge.emblem()).copy().withColor(badge.color()))));
         game.add(line(ProfileMessages.Menu.FIELD_BASE, menu.baseValue(subject.details(), VALUE_COLOR)));
         menu.locationValue(subject, VALUE_COLOR).ifPresent(location -> game.add(line(ProfileMessages.Menu.FIELD_LOCATION, location)));
         spec.body(join(game));

@@ -160,9 +160,9 @@ final class ProfileMenu extends UiMenu {
                 new UiElement.Row(List.of(new UiElement.Column(identity(builder, subject, emblems), UiElement.Align.START))))));
         body.add(new UiElement.Divider());
         body.add(new UiElement.Row(List.of(
-                new UiElement.Column(personalColumn(builder, subject), UiElement.Align.START),
+                new UiElement.Column(personalColumn(builder, subject, emblems), UiElement.Align.START),
                 new UiElement.Divider(),
-                new UiElement.Column(gameColumn(builder, subject, emblems), UiElement.Align.START))));
+                new UiElement.Column(gameColumn(builder, subject), UiElement.Align.START))));
         body.add(controls(builder, subject));
         return new UiElement.Column(body);
     }
@@ -259,9 +259,21 @@ final class ProfileMenu extends UiMenu {
         return factory().text(ProfileMessages.Menu.FIELD_NONE);
     }
 
-    /** What the player says about themselves: pronouns, birthday and description. */
-    private List<UiElement> personalColumn(UiBuilder builder, ProfileSubject subject) {
+    /** Who the player is here, and what they say about themselves: their team and prank level, then birthday and description. */
+    private List<UiElement> personalColumn(UiBuilder builder, ProfileSubject subject, PlayerEmblems emblems) {
         List<UiElement> lines = new ArrayList<>();
+        // The team is only shown when the player is in one; its name is text that opens the team in full
+        menus.teams().teamOf(subject.name()).ifPresent(team -> {
+            menus.tooltip().announce(viewer(), List.of(team.emblem()));
+            lines.add(label(white(ProfileMessages.Menu.FIELD_TEAM)));
+            lines.add(teamElement(builder, team));
+            lines.add(new UiElement.Spacer());
+        });
+        lines.add(label(white(ProfileMessages.Menu.FIELD_PRANK)));
+        Optional<Duration> wait = editing ? menus.edits().prankWait(viewer()) : Optional.empty();
+        lines.add(editing && wait.isEmpty() ? prankButton(builder, emblems.prank()) : label(menus.tooltip().title(emblems.prank())));
+        wait.ifPresent(remaining -> lines.add(label(factory().text(Message.plain(ProfileMessages.Edit.PRANK_WAIT).with("time", Durations.format(remaining))))));
+        lines.add(new UiElement.Spacer());
         lines.addAll(field(ProfileMessages.Menu.FIELD_BIRTHDAY, subject.profile().flatMap(profile -> profile.birthday())
                 .map(birthday -> factory().text(BirthdayView.date(birthday))).orElseGet(this::none)));
         lines.add(new UiElement.Spacer());
@@ -283,22 +295,14 @@ final class ProfileMenu extends UiMenu {
         return lines;
     }
 
-    /** What the player did in the game: play time, deaths, base and prank level; the staff also see the account. */
-    private List<UiElement> gameColumn(UiBuilder builder, ProfileSubject subject, PlayerEmblems emblems) {
+    /** What the player did in the game: play time, deaths, base and where they are now. */
+    private List<UiElement> gameColumn(UiBuilder builder, ProfileSubject subject) {
         List<UiElement> lines = new ArrayList<>();
         lines.addAll(field(ProfileMessages.Menu.FIELD_PLAY_TIME, subject.playSeconds().stream()
                 .mapToObj(seconds -> value(Durations.format(Duration.ofSeconds(seconds)))).findFirst().orElseGet(this::none)));
         lines.add(new UiElement.Spacer());
         lines.addAll(field(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(this::none)));
         lines.add(new UiElement.Spacer());
-        // The team is only shown when the player is in one, and opens the team in full
-        menus.teams().teamOf(subject.name()).ifPresent(team -> {
-            menus.tooltip().announce(viewer(), List.of(team.emblem()));
-            lines.add(label(white(ProfileMessages.Menu.FIELD_TEAM)));
-            // The team cannot be changed here, so the edit view shows it as text and not as something to press
-            lines.add(editing ? label(teamText(team)) : teamButton(builder, team));
-            lines.add(new UiElement.Spacer());
-        });
         lines.add(label(white(ProfileMessages.Menu.FIELD_BASE)));
         lines.add(baseElement(builder, subject.details()));
         if (editing) {
@@ -309,11 +313,6 @@ final class ProfileMenu extends UiMenu {
             lines.add(label(white(ProfileMessages.Menu.FIELD_LOCATION)));
             lines.add(label(location));
         });
-        lines.add(new UiElement.Spacer());
-        lines.add(label(white(ProfileMessages.Menu.FIELD_PRANK)));
-        Optional<Duration> wait = editing ? menus.edits().prankWait(viewer()) : Optional.empty();
-        lines.add(editing && wait.isEmpty() ? prankButton(builder, emblems.prank()) : label(menus.tooltip().title(emblems.prank())));
-        wait.ifPresent(remaining -> lines.add(label(factory().text(Message.plain(ProfileMessages.Edit.PRANK_WAIT).with("time", Durations.format(remaining))))));
         if (editing) {
             lines.add(new UiElement.Spacer());
             lines.add(builder.toggle(factory().text(ProfileMessages.Edit.LOCATOR), subject.details().shareLocation(), toggle -> {
@@ -334,9 +333,9 @@ final class ProfileMenu extends UiMenu {
                 .append(Component.literal(team.name()).withColor(team.color()));
     }
 
-    /** The team as a button with its emblem, which opens the team. */
-    private UiElement teamButton(UiBuilder builder, TeamDirectory.Badge team) {
-        return builder.button(ButtonRole.NONE, menus.tooltip().icon(team.emblem()), Component.literal(team.name()).withColor(team.color()),
+    /** The team as plain text, like the base, that opens the team when it is clicked. */
+    private UiElement teamElement(UiBuilder builder, TeamDirectory.Badge team) {
+        return builder.button(ButtonRole.TEXT, ItemStack.EMPTY, teamText(team),
                 List.of(ClickHints.left(factory(), ProfileMessages.Menu.TEAM_DETAIL)), click -> {
                     if (click.isLeft()) {
                         menus.teams().open(click.player(), team.id(), this);
