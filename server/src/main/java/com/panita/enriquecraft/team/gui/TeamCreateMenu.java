@@ -100,7 +100,7 @@ final class TeamCreateMenu extends UiMenu {
                     }
                 });
         UiElement none = new UiElement.Spacer();
-        UiElement detail = new UiElement.Detail(new ItemStack(Items.BANNER.white()), Component.empty(),
+        UiElement detail = new UiElement.Detail(new ItemStack(TeamMenus.standIn()), Component.empty(),
                 List.of(factory().text(TeamMessages.Staff.CREATE_LORE)));
         return new UiElement.Column(List.of(detail, new UiElement.Row(List.of(back, idInput, nameInput, none, make, none, none, none, none))));
     }

@@ -10,6 +10,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -55,8 +56,13 @@ public final class EmblemTooltip {
 
     /** The name tag that stands for the emblem in a menu: its image, for a client that draws art. */
     public ItemStack icon(EmblemView emblem) {
-        ItemStack tag = new ItemStack(Items.NAME_TAG);
-        return emblem.iconUrl().map(url -> arts.item(tag, url)).orElse(tag);
+        return icon(emblem, Items.NAME_TAG);
+    }
+
+    /** The item that stands for the emblem in a menu, which is its image for a client that draws art and the given item for the rest. */
+    public ItemStack icon(EmblemView emblem, Item stand) {
+        ItemStack item = new ItemStack(stand);
+        return emblem.iconUrl().map(url -> arts.item(item, url)).orElse(item);
     }
 
     /** Tells a player who draws art what the images of these emblems are, before a screen or a line that shows their titles. */

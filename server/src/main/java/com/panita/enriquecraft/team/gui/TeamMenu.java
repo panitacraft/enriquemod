@@ -73,7 +73,7 @@ final class TeamMenu extends UiMenu {
 
     @Override
     protected ItemStack icon() {
-        return team().map(team -> menus.tooltip().icon(menus.emblemOf(team))).orElse(new ItemStack(Items.NAME_TAG));
+        return team().map(team -> menus.iconOf(menus.emblemOf(team))).orElse(new ItemStack(TeamMenus.standIn()));
     }
 
     @Override
@@ -102,7 +102,7 @@ final class TeamMenu extends UiMenu {
         body.add(new UiElement.Spacer());
         // Two columns: the emblem and the description
         List<UiElement> top = new ArrayList<>();
-        top.add(new UiElement.Row(List.of(new UiElement.Detail(menus.tooltip().icon(emblem), Component.empty(), List.of()))));
+        top.add(new UiElement.Row(List.of(new UiElement.Detail(menus.iconOf(emblem), Component.empty(), List.of()))));
         if (!team.description().isBlank()) {
             top.add(new UiElement.Spacer());
             top.add(new UiElement.Row(List.of(new UiElement.Column(List.of(new UiElement.Note(menus.tooltip().note(team.description()))), UiElement.Align.START))));

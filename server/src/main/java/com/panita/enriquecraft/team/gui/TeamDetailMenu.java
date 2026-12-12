@@ -50,7 +50,7 @@ final class TeamDetailMenu extends UiMenu {
 
     @Override
     protected ItemStack icon() {
-        return menus.teams().find(teamId).map(team -> menus.tooltip().icon(menus.emblemOf(team))).orElseGet(() -> new ItemStack(Items.BANNER.white()));
+        return menus.teams().find(teamId).map(team -> menus.iconOf(menus.emblemOf(team))).orElseGet(() -> new ItemStack(TeamMenus.standIn()));
     }
 
     @Override
@@ -88,7 +88,7 @@ final class TeamDetailMenu extends UiMenu {
                     menus.edits().rename(submit.player().createCommandSourceStack(), teamId, submit.text());
                     refresh();
                 });
-        UiElement.Detail detail = new UiElement.Detail(menus.tooltip().icon(emblem),
+        UiElement.Detail detail = new UiElement.Detail(menus.iconOf(emblem),
                 Component.literal(team.displayName()).withColor(TeamStaffMenus.rgb(team)), lines(team));
 
         UiElement none = new UiElement.Spacer();
@@ -179,7 +179,7 @@ final class TeamDetailMenu extends UiMenu {
         return builder.button(ButtonRole.DANGER, new ItemStack(Items.LAVA_BUCKET), factory().text(TeamMessages.Staff.DELETE_BUTTON),
                 List.of(factory().text(TeamMessages.Staff.DELETE_LORE)), click -> {
                     if (click.isLeft()) {
-                        new ConfirmMenu(ui(), this, factory().text(TeamMessages.Staff.DELETE_TITLE), menus.tooltip().icon(menus.emblemOf(team)),
+                        new ConfirmMenu(ui(), this, factory().text(TeamMessages.Staff.DELETE_TITLE), menus.iconOf(menus.emblemOf(team)),
                                 factory().text(Message.plain(TeamMessages.Staff.DELETE_HEADLINE).with("name", team.displayName())),
                                 List.of(factory().text(TeamMessages.Staff.DELETE_WARNING)), player -> {
                                     menus.edits().delete(player.createCommandSourceStack(), teamId);

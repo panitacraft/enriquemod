@@ -18,7 +18,9 @@ import com.panita.enriquecraft.team.message.TeamView;
 import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import java.util.Comparator;
@@ -68,6 +70,16 @@ public final class TeamMenus {
         }
         new TeamMenu(this, back, teamId).open(viewer);
         return true;
+    }
+
+    /** What stands for a team in a menu until its emblem has an image: a banner, not the name tag of the other emblems. */
+    public static Item standIn() {
+        return Items.BANNER.lightGray();
+    }
+
+    /** The icon of an emblem of a team: its image for a client that draws art, else the banner. */
+    ItemStack iconOf(EmblemView emblem) {
+        return tooltip.icon(emblem, standIn());
     }
 
     UiService ui() {

@@ -11,6 +11,8 @@ import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamProfiles;
 import com.panita.enriquecraft.team.service.TeamService;
 
+import net.minecraft.world.item.ItemStack;
+
 import java.util.List;
 
 /**
@@ -64,6 +66,10 @@ public final class TeamStaffMenus {
     /** The id the emblem of the team has on the website. */
     String emblemId(Team team) {
         return emblems.idOf(team);
+    }
+
+    ItemStack iconOf(EmblemView emblem) {
+        return menus.iconOf(emblem);
     }
 
     EmblemView emblemOf(Team team) {

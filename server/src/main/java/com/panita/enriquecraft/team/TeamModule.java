@@ -39,8 +39,6 @@ import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamProfiles;
 import com.panita.enriquecraft.team.service.TeamService;
 
-import net.minecraft.world.item.Items;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -92,7 +90,7 @@ public final class TeamModule implements EnriquecraftModule {
         services.register(TeamEdits.class, edits);
 
         TeamStaffMenus staffMenus = new TeamStaffMenus(services.get(UiService.class), teams, edits, menus, emblems, profiles);
-        services.get(StaffMenus.class).tools().register(new StaffTool(List.of("staff", "team"), Items.BANNER.white(),
+        services.get(StaffMenus.class).tools().register(new StaffTool(List.of("staff", "team"), TeamMenus.standIn(),
                 TeamMessages.Staff.NAME, TeamMessages.Staff.LORE, staffMenus::list));
     }
 }

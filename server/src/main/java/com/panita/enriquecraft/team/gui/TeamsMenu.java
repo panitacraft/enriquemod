@@ -33,7 +33,7 @@ final class TeamsMenu extends UiPagedMenu<Team> {
 
     @Override
     protected ItemStack icon() {
-        return new ItemStack(Items.BANNER.white());
+        return new ItemStack(TeamMenus.standIn());
     }
 
     @Override
@@ -62,7 +62,7 @@ final class TeamsMenu extends UiPagedMenu<Team> {
                 factory().text(Message.plain(TeamMessages.Staff.ENTRY_PRANK).with("level", menus.tooltip().title(menus.prankOf(team)))),
                 Component.empty(),
                 ClickHints.left(factory(), TeamMessages.Staff.OPEN_HINT));
-        return builder.button(menus.tooltip().icon(emblem), Component.literal(team.displayName()).withColor(TeamStaffMenus.rgb(team)), lines, click -> {
+        return builder.button(menus.iconOf(emblem), Component.literal(team.displayName()).withColor(TeamStaffMenus.rgb(team)), lines, click -> {
             if (click.isLeft()) {
                 new TeamDetailMenu(menus, this, team.id()).open(click.player());
             }
