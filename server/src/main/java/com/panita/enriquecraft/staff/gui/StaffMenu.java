@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * The way in to every staff tool: one large icon per tool the player may use. Pressing one opens its menu,
@@ -29,11 +30,18 @@ final class StaffMenu extends UiMenu {
     private final StaffMenus menus;
     /** Fixed when the menu is created: a chest cannot change while it is open. */
     private final List<StaffSection> sections;
+    /** The tools other modules added, which the player may use; they follow the staff's own. */
+    private final List<StaffTool> tools;
 
     StaffMenu(UiService ui, StaffMenus menus, Set<StaffSection> allowed) {
+        this(ui, menus, allowed, List.of());
+    }
+
+    StaffMenu(UiService ui, StaffMenus menus, Set<StaffSection> allowed, List<StaffTool> tools) {
         super(ui, null);
         this.menus = menus;
         this.sections = List.of(StaffSection.values()).stream().filter(allowed::contains).toList();
+        this.tools = List.copyOf(tools);
     }
 
     @Override
@@ -63,13 +71,18 @@ final class StaffMenu extends UiMenu {
 
     /** The tools spread across one row, centered, with the same gap between each. */
     private UiElement tools(UiBuilder builder) {
-        if (sections.isEmpty()) {
+        int count = sections.size() + tools.size();
+        if (count == 0) {
             return new UiElement.Row(List.of(new UiElement.Label(factory().text(StaffMessages.Staff.NO_ACCESS))));
         }
         List<UiElement> cells = new ArrayList<>(Collections.nCopies(ROW_WIDTH, new UiElement.Spacer()));
-        int[] slots = slotsFor(sections.size());
-        for (int index = 0; index < sections.size(); index++) {
-            cells.set(slots[index], card(builder, sections.get(index)));
+        int[] slots = slotsFor(count);
+        int next = 0;
+        for (StaffSection section : sections) {
+            cells.set(slots[next++], card(builder, new ItemStack(section.icon()), section.title(), section.lore(), back -> menus.menuOf(section, back)));
+        }
+        for (StaffTool tool : tools) {
+            cells.set(slots[next++], card(builder, new ItemStack(tool.icon()), tool.title(), tool.lore(), tool.menu()));
         }
         return new UiElement.Row(cells);
     }
@@ -78,16 +91,18 @@ final class StaffMenu extends UiMenu {
         return switch (count) {
             case 1 -> new int[]{4};
             case 2 -> new int[]{2, 6};
-            default -> new int[]{1, 4, 7};
+            case 3 -> new int[]{1, 4, 7};
+            case 4 -> new int[]{1, 3, 5, 7};
+            default -> new int[]{0, 2, 4, 6, 8};
         };
     }
 
-    private UiElement card(UiBuilder builder, StaffSection section) {
-        List<Component> tooltip = List.of(factory().text(section.lore()), Component.empty(),
-                ClickHints.left(factory(), StaffMessages.Staff.OPEN));
-        return builder.detail(new ItemStack(section.icon()), factory().text(section.title()), List.of(), tooltip, click -> {
+    /** One tool: its icon large, its name under it, and the menu it opens, which can go back here. */
+    private UiElement card(UiBuilder builder, ItemStack icon, String title, String lore, Function<UiMenu, UiMenu> menu) {
+        List<Component> tooltip = List.of(factory().text(lore), Component.empty(), ClickHints.left(factory(), StaffMessages.Staff.OPEN));
+        return builder.detail(icon, factory().text(title), List.of(), tooltip, click -> {
             if (click.isLeft()) {
-                menus.menuOf(section, this).open(click.player());
+                menu.apply(this).open(click.player());
             }
         });
     }

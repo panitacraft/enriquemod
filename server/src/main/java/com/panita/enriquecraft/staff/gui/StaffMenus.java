@@ -13,6 +13,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -28,6 +29,7 @@ public final class StaffMenus {
     private final CustomItemView customItemView;
     private final DeathInventoryService deaths;
     private final DeathInventoryView deathView;
+    private final StaffTools tools = new StaffTools();
 
     public StaffMenus(UiService ui, CoordinateService coordinates, CoordinateView coordinateView,
                       CustomItemService customItems, CustomItemView customItemView, DeathInventoryService deaths,
@@ -43,7 +45,16 @@ public final class StaffMenus {
 
     /** Opens the staff menu with the tools the player may use. */
     public void open(ServerPlayer player) {
-        new StaffMenu(ui, this, allowedFor(player)).open(player);
+        new StaffMenu(ui, this, allowedFor(player), toolsFor(player)).open(player);
+    }
+
+    /** Where other modules add their tools to the staff menu. */
+    public StaffTools tools() {
+        return tools;
+    }
+
+    private List<StaffTool> toolsFor(ServerPlayer player) {
+        return tools.all().stream().filter(tool -> mayUse(player, tool.command())).toList();
     }
 
     /** The menu of a section, with the staff menu to go back to. */
@@ -56,15 +67,18 @@ public final class StaffMenus {
     }
 
     private static Set<StaffSection> allowedFor(ServerPlayer player) {
-        CommandSourceStack source = player.createCommandSourceStack();
-        var dispatcher = player.level().getServer().getCommands().getDispatcher();
         Set<StaffSection> allowed = EnumSet.noneOf(StaffSection.class);
         for (StaffSection section : StaffSection.values()) {
-            CommandNode<CommandSourceStack> node = dispatcher.findNode(section.command());
-            if (node != null && node.canUse(source)) {
+            if (mayUse(player, section.command())) {
                 allowed.add(section);
             }
         }
         return allowed;
+    }
+
+    /** Whether the player may run the command, which is what grants access to a tool. */
+    private static boolean mayUse(ServerPlayer player, List<String> command) {
+        CommandNode<CommandSourceStack> node = player.level().getServer().getCommands().getDispatcher().findNode(command);
+        return node != null && node.canUse(player.createCommandSourceStack());
     }
 }
