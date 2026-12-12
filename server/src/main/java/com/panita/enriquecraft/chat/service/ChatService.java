@@ -145,8 +145,11 @@ public final class ChatService {
                 .toList();
     }
 
-    /** What the player typed as the line shows it; those who may use emojis also get the emojis from outside, such as those of Discord. */
-    private Component parsed(ServerPlayer sender, String raw) {
+    /**
+     * What the player typed as a line shows it, as far as their permissions allow; those who may use emojis also get the emojis from
+     * outside, such as those of Discord. Channels that other modules add read what players type through here too.
+     */
+    public Component parse(ServerPlayer sender, String raw) {
         Set<ChatCapability> capabilities = ChatPermissions.capabilitiesOf(sender);
         Component text = parser.parse(raw, capabilities);
         return capabilities.contains(ChatCapability.EMOJI) ? TextReplacements.replace(text, externalEmojis.pictures()) : text;
@@ -165,7 +168,7 @@ public final class ChatService {
         if (!channel.id().equals(ChannelDefinition.STAFF) && mutes.blocks(sender)) {
             return false;
         }
-        Component text = parsed(sender, raw);
+        Component text = parse(sender, raw);
         if (text.getString().isBlank()) {
             return false;
         }

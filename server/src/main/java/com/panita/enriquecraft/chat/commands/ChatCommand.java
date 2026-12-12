@@ -7,6 +7,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.panita.enriquecraft.chat.channel.ChannelDefinition;
 import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
+import com.panita.enriquecraft.chat.channel.RoutedChannel;
+import com.panita.enriquecraft.chat.channel.RoutedChannels;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.ChatView;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
@@ -18,9 +20,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
+import java.util.stream.Stream;
 
 /**
- * {@code /chat [channel]}: says which channel the player writes in, or changes it.
+ * {@code /chat [channel]}: says which channel the player writes in, or changes it. Picking a channel that another module added, such
+ * as the team chat, switches to it, and picking it again goes back to the default channel.
  */
 @CommandSpec(name = "chat", description = ChatMessages.Channel.CHAT_DESCRIPTION)
 public final class ChatCommand implements ModCommand {
@@ -29,12 +33,14 @@ public final class ChatCommand implements ModCommand {
 
     private final PlayerOnly playerOnly;
     private final ChannelRegistry channels;
+    private final RoutedChannels routedChannels;
     private final ChannelSelection selection;
     private final ChatView view;
 
-    public ChatCommand(PlayerOnly playerOnly, ChannelRegistry channels, ChannelSelection selection, ChatView view) {
+    public ChatCommand(PlayerOnly playerOnly, ChannelRegistry channels, RoutedChannels routedChannels, ChannelSelection selection, ChatView view) {
         this.playerOnly = playerOnly;
         this.channels = channels;
+        this.routedChannels = routedChannels;
         this.selection = selection;
         this.view = view;
     }
@@ -48,12 +54,16 @@ public final class ChatCommand implements ModCommand {
     }
 
     private int show(CommandContext<CommandSourceStack> context, ServerPlayer player) {
-        view.current(player, selection.current(player));
+        view.current(player, selection.currentId(player));
         return Command.SINGLE_SUCCESS;
     }
 
     private int change(CommandContext<CommandSourceStack> context, ServerPlayer player) {
         String name = StringArgumentType.getString(context, CHANNEL_ARGUMENT);
+        RoutedChannel routed = routedChannels.find(name).orElse(null);
+        if (routed != null) {
+            return changeToRouted(player, routed);
+        }
         ChannelDefinition channel = channels.find(name).orElse(null);
         if (channel == null) {
             view.unknownChannel(context.getSource(), name);
@@ -64,16 +74,35 @@ public final class ChatCommand implements ModCommand {
             return 0;
         }
         selection.select(player, channel);
-        view.switched(player, channel);
+        view.switched(player, channel.id());
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** A routed channel is switched on and off: picking the one the player is in goes back to the default channel. */
+    private int changeToRouted(ServerPlayer player, RoutedChannel routed) {
+        if (!routed.canUse(player)) {
+            view.channelDenied(player, routed.id());
+            return 0;
+        }
+        if (selection.routed(player).filter(current -> current == routed).isPresent()) {
+            selection.reset(player);
+            view.switched(player, channels.defaultChannel().id());
+        } else {
+            selection.select(player, routed);
+            view.switched(player, routed.id());
+        }
         return Command.SINGLE_SUCCESS;
     }
 
     /** The names of the channels the one who is typing may use. */
     private Collection<String> namesFor(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
-        return channels.all().stream()
+        Stream<String> configured = channels.all().stream()
                 .filter(channel -> player == null || channel.canUse(player))
-                .flatMap(channel -> channel.names().stream())
-                .toList();
+                .flatMap(channel -> channel.names().stream());
+        Stream<String> routed = routedChannels.all().stream()
+                .filter(channel -> player == null || channel.canUse(player))
+                .map(RoutedChannel::id);
+        return Stream.concat(configured, routed).toList();
     }
 }

@@ -3,6 +3,7 @@ package com.panita.enriquecraft.chat;
 import com.panita.enriquecraft.auth.service.HeldPlayers;
 import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
+import com.panita.enriquecraft.chat.channel.RoutedChannels;
 import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.data.KnownSkins;
 import com.panita.enriquecraft.chat.message.AfkView;
@@ -90,7 +91,9 @@ public final class ChatModule implements EnriquecraftModule {
         ChatTextParser parser = new ChatTextParser(emojis, links);
         ChannelRegistry channels = new ChannelRegistry(config.channels::get);
 
-        ChannelSelection selection = new ChannelSelection(channels);
+        RoutedChannels routedChannels = new RoutedChannels();
+        services.register(RoutedChannels.class, routedChannels);
+        ChannelSelection selection = new ChannelSelection(channels, routedChannels);
         NicknameService nicknames = new NicknameService(services.get(WorldData.class), parser, config, Instant::now);
         Messenger messenger = services.get(Messenger.class);
         AfkService afk = new AfkService(System::currentTimeMillis, config.afkEnabled::get, config.afkTimeoutSeconds::get, config.afkColor::get);
@@ -121,6 +124,7 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(ChannelSelection.class, selection);
         services.register(SkinMemory.class, skins);
         services.register(ChatHeads.class, heads);
+        services.register(SenderNameView.class, names);
         services.register(ChatView.class, view);
         services.register(ChatService.class, chat);
         services.register(ReplyTracker.class, replies);

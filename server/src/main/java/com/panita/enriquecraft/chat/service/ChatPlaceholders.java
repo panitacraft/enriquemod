@@ -72,7 +72,7 @@ public final class ChatPlaceholders {
                 ? PlaceholderResult.value(TabText.plain(name(context.serverPlayer())))
                 : PlaceholderResult.invalid("No player"));
         Placeholders.registerServer(id("channel"), (context, argument) -> context.hasServerPlayer()
-                ? PlaceholderResult.value(selection.current(context.serverPlayer()).id())
+                ? PlaceholderResult.value(selection.currentId(context.serverPlayer()))
                 : PlaceholderResult.invalid("No player"));
     }
 

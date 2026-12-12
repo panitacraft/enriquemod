@@ -72,12 +72,12 @@ public final class ChatView {
                 .forEach(reader -> messenger.deliver(List.of(reader), lines.of(reader)));
     }
 
-    public void switched(ServerPlayer player, ChannelDefinition channel) {
-        messenger.send(player, Message.success(ChatMessages.Channel.SWITCHED).prefixed().with("channel", channel.id()));
+    public void switched(ServerPlayer player, String channel) {
+        messenger.send(player, Message.success(ChatMessages.Channel.SWITCHED).prefixed().with("channel", channel));
     }
 
-    public void current(ServerPlayer player, ChannelDefinition channel) {
-        messenger.send(player, Message.info(ChatMessages.Channel.CURRENT).prefixed().with("channel", channel.id()));
+    public void current(ServerPlayer player, String channel) {
+        messenger.send(player, Message.info(ChatMessages.Channel.CURRENT).prefixed().with("channel", channel));
     }
 
     public void unknownChannel(CommandSourceStack source, String name) {
@@ -85,7 +85,11 @@ public final class ChatView {
     }
 
     public void channelDenied(ServerPlayer player, ChannelDefinition channel) {
-        messenger.send(player, Message.error(ChatMessages.Channel.DENIED).prefixed().with("channel", channel.id()));
+        channelDenied(player, channel.id());
+    }
+
+    public void channelDenied(ServerPlayer player, String channel) {
+        messenger.send(player, Message.error(ChatMessages.Channel.DENIED).prefixed().with("channel", channel));
     }
 
     public void playersOnly(CommandSourceStack source) {
