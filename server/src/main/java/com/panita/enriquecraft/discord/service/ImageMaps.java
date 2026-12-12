@@ -81,19 +81,24 @@ public final class ImageMaps {
     }
 
     private static final int MIN_FRAME_MS = 50;
-    /** A GIF that asks for no delay, or one too short to see, is played at the pace browsers use. */
+    /** A frame that asks for no delay, or one too short to see, is played at the pace browsers use. */
     private static final int DEFAULT_FRAME_MS = 100;
 
     private static MapAnimation animation(byte[] bytes, boolean dither, boolean animate) {
         try {
-            if (animate && isGif(bytes)) {
+            if (animate && AnimatedImages.isAnimated(bytes)) {
                 List<byte[]> frames = new ArrayList<>();
                 List<Integer> delays = new ArrayList<>();
-                // The picture changes from frame to frame, so blending the error would make it shimmer: no dithering here
-                GifDecoder.frames(bytes, GifDecoder.MAX_FRAMES, (canvas, delay) -> {
-                    frames.add(MapPixels.fit(canvas, false));
-                    delays.add(delay <= 10 ? DEFAULT_FRAME_MS : Math.max(delay, MIN_FRAME_MS));
-                });
+                try {
+                    // The picture changes from frame to frame, so blending the error would make it shimmer: no dithering here
+                    AnimatedImages.frames(bytes, GifDecoder.MAX_FRAMES, (canvas, delay) -> {
+                        frames.add(MapPixels.fit(canvas, false));
+                        delays.add(delay <= 10 ? DEFAULT_FRAME_MS : Math.max(delay, MIN_FRAME_MS));
+                    });
+                } catch (ImageDecoder.DecodeException unreadable) {
+                    // An animation that cannot be read as one is still a picture: its first frame is shown
+                    frames.clear();
+                }
                 if (frames.size() > 1) {
                     return new MapAnimation(frames, delays);
                 }
@@ -102,9 +107,5 @@ public final class ImageMaps {
         } catch (ImageDecoder.DecodeException e) {
             throw new CompletionException(e);
         }
-    }
-
-    private static boolean isGif(byte[] bytes) {
-        return bytes.length > 6 && bytes[0] == 'G' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == '8';
     }
 }

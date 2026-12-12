@@ -119,7 +119,7 @@ public final class GifDecoder {
         return given;
     }
 
-    private static BufferedImage copy(BufferedImage image) {
+    static BufferedImage copy(BufferedImage image) {
         BufferedImage copy = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = copy.createGraphics();
         try {
@@ -131,7 +131,7 @@ public final class GifDecoder {
         return copy;
     }
 
-    private static void clear(BufferedImage canvas, int[] rect) {
+    static void clear(BufferedImage canvas, int[] rect) {
         Graphics2D graphics = canvas.createGraphics();
         try {
             graphics.setComposite(AlphaComposite.Clear);
