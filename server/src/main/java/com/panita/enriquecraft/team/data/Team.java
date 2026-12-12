@@ -13,17 +13,16 @@ import java.util.UUID;
 /**
  * A team of players, made by staff.
  *
- * @param id            the name that picks the team in commands, which is also the end of the id of its emblem on the website
- * @param displayName   what players read
- * @param description   what the team is, in plain text; empty for none
- * @param color         the color of the team in chat, as {@code #rrggbb}
- * @param prank         the id of the prank level the team shows in its chat
- * @param overworldBase where the base of the team is in the Overworld
- * @param netherBase    where it is in the Nether
- * @param members       the players of the team
+ * @param id          the name that picks the team in commands, which is also the end of the id of its emblem on the website
+ * @param displayName what players read
+ * @param description what the team is, in plain text; empty for none
+ * @param color       the color of the team in chat, as {@code #rrggbb}
+ * @param prank       the id of the prank level the team shows in its chat
+ * @param base        where the base of the team is, in the Overworld
+ * @param members     the players of the team
  */
-public record Team(String id, String displayName, String description, String color, String prank, Optional<BlockPos> overworldBase,
-                   Optional<BlockPos> netherBase, List<TeamMember> members) {
+public record Team(String id, String displayName, String description, String color, String prank, Optional<BlockPos> base,
+                   List<TeamMember> members) {
 
     public static final Codec<Team> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("id").forGetter(Team::id),
@@ -31,8 +30,7 @@ public record Team(String id, String displayName, String description, String col
             Codec.STRING.optionalFieldOf("description", "").forGetter(Team::description),
             Codec.STRING.fieldOf("color").forGetter(Team::color),
             Codec.STRING.fieldOf("prank").forGetter(Team::prank),
-            BlockPos.CODEC.optionalFieldOf("overworldBase").forGetter(Team::overworldBase),
-            BlockPos.CODEC.optionalFieldOf("netherBase").forGetter(Team::netherBase),
+            BlockPos.CODEC.optionalFieldOf("base").forGetter(Team::base),
             TeamMember.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Team::members)
     ).apply(instance, Team::new));
 
@@ -51,37 +49,33 @@ public record Team(String id, String displayName, String description, String col
     }
 
     public Team withDisplayName(String displayName) {
-        return new Team(id, displayName, description, color, prank, overworldBase, netherBase, members);
+        return new Team(id, displayName, description, color, prank, base, members);
     }
 
     public Team withDescription(String description) {
-        return new Team(id, displayName, description, color, prank, overworldBase, netherBase, members);
+        return new Team(id, displayName, description, color, prank, base, members);
     }
 
     public Team withColor(String color) {
-        return new Team(id, displayName, description, color, prank, overworldBase, netherBase, members);
+        return new Team(id, displayName, description, color, prank, base, members);
     }
 
     public Team withPrank(String prank) {
-        return new Team(id, displayName, description, color, prank, overworldBase, netherBase, members);
+        return new Team(id, displayName, description, color, prank, base, members);
     }
 
-    public Team withOverworldBase(Optional<BlockPos> base) {
-        return new Team(id, displayName, description, color, prank, base, netherBase, members);
-    }
-
-    public Team withNetherBase(Optional<BlockPos> base) {
-        return new Team(id, displayName, description, color, prank, overworldBase, base, members);
+    public Team withBase(Optional<BlockPos> base) {
+        return new Team(id, displayName, description, color, prank, base, members);
     }
 
     public Team withMember(TeamMember member) {
         List<TeamMember> updated = new ArrayList<>(members);
         updated.add(member);
-        return new Team(id, displayName, description, color, prank, overworldBase, netherBase, updated);
+        return new Team(id, displayName, description, color, prank, base, updated);
     }
 
     public Team withoutMember(UUID player) {
-        return new Team(id, displayName, description, color, prank, overworldBase, netherBase,
+        return new Team(id, displayName, description, color, prank, base,
                 members.stream().filter(member -> !member.id().equals(player)).toList());
     }
 }

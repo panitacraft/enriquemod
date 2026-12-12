@@ -6,7 +6,6 @@ import com.panita.enriquecraft.team.data.TeamMember;
 import com.panita.enriquecraft.team.data.Teams;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,16 +32,6 @@ public final class TeamService {
         /** The player is in another team, which they must leave first. */
         IN_OTHER_TEAM,
         NOT_MEMBER
-    }
-
-    /** The two dimensions a team has a base in. */
-    public enum BaseDimension {
-        OVERWORLD,
-        NETHER;
-
-        public boolean matches(Level level) {
-            return level.dimension().equals(this == OVERWORLD ? Level.OVERWORLD : Level.NETHER);
-        }
     }
 
     private final Supplier<Teams> read;
@@ -89,7 +78,7 @@ public final class TeamService {
         if (find(id).isPresent()) {
             return Outcome.EXISTS;
         }
-        write.accept(read.get().with(new Team(id, name.get(), "", "#ffffff", defaultPrank.get(), Optional.empty(), Optional.empty(), List.of())));
+        write.accept(read.get().with(new Team(id, name.get(), "", "#ffffff", defaultPrank.get(), Optional.empty(), List.of())));
         return Outcome.DONE;
     }
 
@@ -120,9 +109,9 @@ public final class TeamService {
         return isPrank.test(level) ? change(id, team -> team.withPrank(level)) : checked(id, Outcome.INVALID);
     }
 
-    /** @param base where the base is; empty takes it away */
-    public Outcome setBase(String id, BaseDimension dimension, Optional<BlockPos> base) {
-        return change(id, team -> dimension == BaseDimension.OVERWORLD ? team.withOverworldBase(base) : team.withNetherBase(base));
+    /** @param base where the base is, in the Overworld; empty takes it away */
+    public Outcome setBase(String id, Optional<BlockPos> base) {
+        return change(id, team -> team.withBase(base));
     }
 
     public Outcome add(String id, UUID player, String name) {

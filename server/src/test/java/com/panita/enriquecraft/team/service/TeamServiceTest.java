@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TeamServiceTest {
 
@@ -108,20 +107,17 @@ class TeamServiceTest {
         assertEquals(TeamService.Outcome.NO_TEAM, service.colorize("ghosts", "naranja"));
         assertEquals(TeamService.Outcome.NO_TEAM, service.rename("ghosts", "  "));
         assertEquals(TeamService.Outcome.NO_TEAM, service.add("ghosts", ALEX, "Alex"));
-        assertEquals(TeamService.Outcome.NO_TEAM, service.setBase("ghosts", TeamService.BaseDimension.NETHER, Optional.empty()));
+        assertEquals(TeamService.Outcome.NO_TEAM, service.setBase("ghosts", Optional.empty()));
     }
 
     @Test
-    void theBasesOfTheTwoDimensionsAreKeptApartAndCanBeTakenAway() {
+    void theBaseIsSetAndCanBeTakenAway() {
         service.create("lions", "Leones");
 
-        service.setBase("lions", TeamService.BaseDimension.OVERWORLD, Optional.of(new BlockPos(10, 64, -20)));
-        service.setBase("lions", TeamService.BaseDimension.NETHER, Optional.of(new BlockPos(1, 70, -2)));
-        assertEquals(Optional.of(new BlockPos(10, 64, -20)), service.find("lions").orElseThrow().overworldBase());
-        assertEquals(Optional.of(new BlockPos(1, 70, -2)), service.find("lions").orElseThrow().netherBase());
+        service.setBase("lions", Optional.of(new BlockPos(10, 64, -20)));
+        assertEquals(Optional.of(new BlockPos(10, 64, -20)), service.find("lions").orElseThrow().base());
 
-        service.setBase("lions", TeamService.BaseDimension.NETHER, Optional.empty());
-        assertEquals(Optional.empty(), service.find("lions").orElseThrow().netherBase());
-        assertTrue(service.find("lions").orElseThrow().overworldBase().isPresent());
+        service.setBase("lions", Optional.empty());
+        assertEquals(Optional.empty(), service.find("lions").orElseThrow().base());
     }
 }

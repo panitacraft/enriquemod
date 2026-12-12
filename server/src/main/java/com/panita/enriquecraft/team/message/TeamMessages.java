@@ -21,7 +21,7 @@ public final class TeamMessages {
         public static final String SET_TEXT_DESCRIPTION = "Cambia la descripción de un equipo";
         public static final String SET_COLOR_DESCRIPTION = "Cambia el color de un equipo";
         public static final String SET_PRANK_DESCRIPTION = "Cambia el nivel de prank de un equipo";
-        public static final String SET_BASE_DESCRIPTION = "Define o quita la base de un equipo en el Overworld o en el Nether";
+        public static final String SET_BASE_DESCRIPTION = "Define o quita la base de un equipo, en el Overworld";
         public static final String CHAT_DESCRIPTION = "Envía un mensaje al chat de tu equipo sin cambiar de canal";
 
         private Command() {
@@ -39,11 +39,10 @@ public final class TeamMessages {
         /** {color} is the color written in its own color. */
         public static final String COLOR_SET = "El color del equipo <bold>{name}</bold> ahora es {color}.";
         public static final String PRANK_SET = "El equipo <bold>{name}</bold> ahora muestra el nivel de prank <bold>{level}</bold>.";
-        /** {dimension} is Overworld or Nether and {position} the coordinates. */
-        public static final String BASE_SET = "La base del equipo <bold>{name}</bold> en el {dimension} ahora está en {position}.";
-        public static final String BASE_CLEARED = "Se ha quitado la base del equipo <bold>{name}</bold> en el {dimension}.";
-        public static final String BASE_WRONG_DIMENSION = "Para usar tu posición debes estar en el {dimension}; indica las coordenadas si estás en otra dimensión.";
-        public static final String BAD_DIMENSION = "La dimensión debe ser <bold>overworld</bold> o <bold>nether</bold>.";
+        /** {position} is the coordinates of the base, which is in the Overworld. */
+        public static final String BASE_SET = "La base del equipo <bold>{name}</bold> ahora está en {position} (Overworld).";
+        public static final String BASE_CLEARED = "Se ha quitado la base del equipo <bold>{name}</bold>.";
+        public static final String BASE_WRONG_DIMENSION = "Para usar tu posición debes estar en el Overworld; indica las coordenadas si estás en otra dimensión.";
         public static final String NO_TEAM ="No existe el equipo <bold>{id}</bold>.";
         public static final String EXISTS = "Ya existe un equipo con el id <bold>{id}</bold>.";
         public static final String BAD_ID = "El id debe tener de 2 a 24 caracteres: letras minúsculas, números y guiones bajos.";
@@ -65,8 +64,8 @@ public final class TeamMessages {
         public static final String TEXT = "<gray>Descripción:</gray> {text}";
         public static final String COLOR = "<gray>Color:</gray> {color}";
         public static final String PRANK = "<gray>Nivel de prank:</gray> {level}";
-        /** {dimension} is Overworld or Nether and {position} the coordinates, or the text for no base. */
-        public static final String BASE = "<gray>Base en el {dimension}:</gray> {position}";
+        /** {position} is the coordinates of the base in the Overworld, or the text for no base. */
+        public static final String BASE = "<gray>Base (Overworld):</gray> {position}";
         public static final String EMBLEM = "<gray>Emblema en la web:</gray> {emblem}";
         public static final String MEMBERS = "<gray>Miembros ({count}):</gray> {members}";
         public static final String NONE = "<dark_gray>ninguno</dark_gray>";

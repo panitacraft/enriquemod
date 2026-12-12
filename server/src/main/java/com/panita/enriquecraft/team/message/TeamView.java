@@ -2,7 +2,6 @@ package com.panita.enriquecraft.team.message;
 
 import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.message.Messenger;
-import com.panita.enriquecraft.staff.data.Dimensions;
 import com.panita.enriquecraft.team.data.Team;
 import com.panita.enriquecraft.team.data.TeamMember;
 import com.panita.enriquecraft.team.service.TeamService;
@@ -10,7 +9,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -67,21 +65,16 @@ public final class TeamView {
         send(source, Message.success(TeamMessages.Result.PRANK_SET).with("name", name(team)).with("level", Component.literal(levelTitle)));
     }
 
-    public void baseSet(CommandSourceStack source, Team team, TeamService.BaseDimension dimension, BlockPos position) {
-        send(source, Message.success(TeamMessages.Result.BASE_SET).with("name", name(team))
-                .with("dimension", dimensionName(dimension)).with("position", position(position)));
+    public void baseSet(CommandSourceStack source, Team team, BlockPos position) {
+        send(source, Message.success(TeamMessages.Result.BASE_SET).with("name", name(team)).with("position", position(position)));
     }
 
-    public void baseCleared(CommandSourceStack source, Team team, TeamService.BaseDimension dimension) {
-        send(source, Message.success(TeamMessages.Result.BASE_CLEARED).with("name", name(team)).with("dimension", dimensionName(dimension)));
+    public void baseCleared(CommandSourceStack source, Team team) {
+        send(source, Message.success(TeamMessages.Result.BASE_CLEARED).with("name", name(team)));
     }
 
-    public void wrongDimension(CommandSourceStack source, TeamService.BaseDimension dimension) {
-        send(source, Message.error(TeamMessages.Result.BASE_WRONG_DIMENSION).with("dimension", dimensionName(dimension)));
-    }
-
-    public void badDimension(CommandSourceStack source) {
-        send(source, Message.error(TeamMessages.Result.BAD_DIMENSION));
+    public void wrongDimension(CommandSourceStack source) {
+        send(source, Message.error(TeamMessages.Result.BASE_WRONG_DIMENSION));
     }
 
     public void noTeam(CommandSourceStack source, String id) {
@@ -128,10 +121,7 @@ public final class TeamView {
         send(source, Message.plain(TeamMessages.Info.TEXT).with("text", team.description().isEmpty() ? none() : Component.literal(team.description())));
         send(source, Message.plain(TeamMessages.Info.COLOR).with("color", color(team)));
         send(source, Message.plain(TeamMessages.Info.PRANK).with("level", Component.literal(prankTitle)));
-        send(source, Message.plain(TeamMessages.Info.BASE).with("dimension", dimensionName(TeamService.BaseDimension.OVERWORLD))
-                .with("position", team.overworldBase().map(TeamView::position).orElseGet(this::none)));
-        send(source, Message.plain(TeamMessages.Info.BASE).with("dimension", dimensionName(TeamService.BaseDimension.NETHER))
-                .with("position", team.netherBase().map(TeamView::position).orElseGet(this::none)));
+        send(source, Message.plain(TeamMessages.Info.BASE).with("position", team.base().map(TeamView::position).orElseGet(this::none)));
         send(source, Message.plain(TeamMessages.Info.EMBLEM).with("emblem", Component.literal(emblemId)));
         send(source, Message.plain(TeamMessages.Info.MEMBERS).with("count", team.members().size())
                 .with("members", team.members().isEmpty() ? none() : Component.literal(
@@ -173,9 +163,5 @@ public final class TeamView {
 
     private static Component position(BlockPos position) {
         return Component.literal(position.getX() + " " + position.getY() + " " + position.getZ());
-    }
-
-    private static Component dimensionName(TeamService.BaseDimension dimension) {
-        return Dimensions.coloredName(dimension == TeamService.BaseDimension.OVERWORLD ? Level.OVERWORLD : Level.NETHER);
     }
 }
