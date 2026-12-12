@@ -1,7 +1,7 @@
 package com.panita.enriquecraft.staff.gui;
 
 import com.panita.enriquecraft.core.ui.UiMenu;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.function.Function;
@@ -11,11 +11,12 @@ import java.util.function.Function;
  * tools of the staff module it is offered only to players who may run that command.
  *
  * @param command the command path that grants access, as the command tree names it
+ * @param icon    the item that stands for the tool; the menu draws a copy
  * @param title   the name of the tool, a template of the module's messages
  * @param lore    one line about what it is for
  * @param menu    makes the menu of the tool, given the staff menu it goes back to
  */
-public record StaffTool(List<String> command, Item icon, String title, String lore, Function<UiMenu, UiMenu> menu) {
+public record StaffTool(List<String> command, ItemStack icon, String title, String lore, Function<UiMenu, UiMenu> menu) {
 
     public StaffTool {
         command = List.copyOf(command);

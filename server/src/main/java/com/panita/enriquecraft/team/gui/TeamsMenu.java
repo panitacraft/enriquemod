@@ -35,7 +35,7 @@ final class TeamsMenu extends UiPagedMenu<Team> {
 
     @Override
     protected ItemStack icon() {
-        return new ItemStack(TeamMenus.standIn());
+        return TeamMenus.standIn();
     }
 
     @Override

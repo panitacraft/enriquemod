@@ -73,7 +73,7 @@ final class TeamMenu extends UiMenu {
 
     @Override
     protected ItemStack icon() {
-        return team().map(team -> menus.iconOf(menus.emblemOf(team))).orElse(new ItemStack(TeamMenus.standIn()));
+        return team().map(team -> menus.iconOf(menus.emblemOf(team))).orElse(TeamMenus.standIn());
     }
 
     @Override

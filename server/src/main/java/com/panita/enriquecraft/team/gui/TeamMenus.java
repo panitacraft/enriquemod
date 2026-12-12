@@ -2,6 +2,7 @@ package com.panita.enriquecraft.team.gui;
 
 import com.mojang.authlib.GameProfile;
 import com.panita.enriquecraft.chat.service.SkinMemory;
+import com.panita.enriquecraft.core.art.BundledIcons;
 import com.panita.enriquecraft.core.dialog.DialogService;
 import com.panita.enriquecraft.core.ui.PlayerHeads;
 import com.panita.enriquecraft.core.ui.UiMenu;
@@ -19,7 +20,6 @@ import com.panita.enriquecraft.team.service.TeamEmblemSync;
 import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -78,9 +78,12 @@ public final class TeamMenus {
         return true;
     }
 
-    /** What stands for a team in a menu until its emblem has an image: a banner, not the name tag of the other emblems. */
-    public static Item standIn() {
-        return Items.BANNER.lightGray();
+    /**
+     * What stands for a team in a menu until its emblem has an image: the bundled picture of a team for a client companion and a banner for
+     * every other client, not the name tag of the other emblems. A new item on each call.
+     */
+    public static ItemStack standIn() {
+        return BundledIcons.mark(new ItemStack(Items.BANNER.lightGray()), BundledIcons.TEAM);
     }
 
     /** The icon of an emblem of a team: its image for a client that draws art, else the banner. */
