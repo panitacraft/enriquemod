@@ -2,38 +2,57 @@ package com.panita.enriquecraft.client.chat;
 
 import com.panita.enriquecraft.client.art.InlineArtTextures;
 import com.panita.enriquecraft.client.media.MediaImageSettings;
-import com.panita.enriquecraft.core.network.NetworkProtocol;
-import com.panita.enriquecraft.core.art.ArtLinks;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ARGB;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * A button in the chat that opens a panel with the custom emojis of the Discord server, each with its picture; picking one writes
- * {@code :name:} in the message, which the server draws as the picture for everyone who may use emojis and the bot turns into the
- * emoji of Discord. It is only drawn on top of the chat screen and takes the clicks on its own area, so the screen itself is not
- * changed. The player can turn it off in {@code config/enriquecraft-client.properties} with {@code emojiPicker=false}.
+ * A button above the chat input that opens a panel with the custom emojis of the Discord server, each with its picture; picking one
+ * writes {@code :name:} in the message, which the server draws as the picture for everyone who may use emojis and the bot turns into
+ * the emoji of Discord. The button looks like the game's own and shows a random emoji each time the chat opens. It is only drawn on
+ * top of the chat screen and takes the clicks on its own area, so the screen itself is not changed. The player can turn it off in
+ * {@code config/enriquecraft-client.properties} with {@code emojiPicker=false}.
+ * <p>
+ * Every emoji is drawn as one square picture of exactly {@link #ICON} pixels inside a cell of {@link #CELL}, never as a character of
+ * the text: text draws a shadow and keeps the margins of the image, which made each picture reach beyond its cell, so the cell, the
+ * highlight and the click are one and the same area.
  */
 public final class EmojiPicker {
 
-    private static final int BUTTON = 12;
-    private static final int CELL = 22;
+    /** The button is as large as one of the game's, which is also what the No Chat Reports button is. */
+    private static final int BUTTON = 20;
+    /** The picture of the button, centered in it. */
+    private static final int BUTTON_ICON = 14;
+    private static final int RIGHT_MARGIN = 2;
+    /** Where the buttons above the chat input sit, measured from the bottom of the screen. */
+    private static final int BUTTON_BOTTOM = 42;
+    private static final int GAP = 2;
+    private static final String NO_CHAT_REPORTS = "nochatreports";
+
+    private static final int CELL = 20;
+    private static final int ICON = 16;
     private static final int COLUMNS = 7;
     private static final int ROWS = 5;
     private static final int PADDING = 4;
     private static final int PANEL_WIDTH = COLUMNS * CELL + 2 * PADDING;
     private static final int PANEL_HEIGHT = ROWS * CELL + 2 * PADDING;
-    /** The emoji is drawn a little larger than the art the text uses, which is at most 12 pixels tall. */
-    private static final float ICON_SCALE = 1.5F;
-    private static final String GLYPH = "\uE000";
+
+    private static final Identifier BUTTON_SPRITE = Identifier.withDefaultNamespace("widget/button");
+    private static final Identifier BUTTON_SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
 
     private EmojiPicker() {
     }
@@ -50,8 +69,12 @@ public final class EmojiPicker {
     private static final class Panel {
 
         private final ChatScreen screen;
+        /** The button of another mod that sits at the right of the screen, which this one goes beside. */
+        private final boolean beside = FabricLoader.getInstance().isModLoaded(NO_CHAT_REPORTS);
         private boolean open;
         private int firstRow;
+        /** The emoji the button shows, picked the first time the list is there; -1 until then. */
+        private int shown = -1;
 
         Panel(ChatScreen screen) {
             this.screen = screen;
@@ -63,19 +86,19 @@ public final class EmojiPicker {
         // ---- places
 
         private int buttonX() {
-            return screen.width - BUTTON - 4;
+            return screen.width - RIGHT_MARGIN - BUTTON - (beside ? BUTTON + GAP : 0);
         }
 
         private int buttonY() {
-            return screen.height - BUTTON - 2;
+            return screen.height - BUTTON_BOTTOM;
         }
 
         private int panelX() {
-            return screen.width - PANEL_WIDTH - 2;
+            return screen.width - PANEL_WIDTH - RIGHT_MARGIN;
         }
 
         private int panelY() {
-            return buttonY() - PANEL_HEIGHT - 2;
+            return buttonY() - PANEL_HEIGHT - GAP;
         }
 
         private static boolean inside(double x, double y, int left, int top, int width, int height) {
@@ -99,9 +122,14 @@ public final class EmojiPicker {
             if (!overPanel(x, y)) {
                 return -1;
             }
-            int column = (int) (x - panelX() - PADDING) / CELL;
-            int row = (int) (y - panelY() - PADDING) / CELL;
-            if (x < panelX() + PADDING || y < panelY() + PADDING || column >= COLUMNS || row >= ROWS) {
+            double relativeX = x - panelX() - PADDING;
+            double relativeY = y - panelY() - PADDING;
+            if (relativeX < 0 || relativeY < 0) {
+                return -1;
+            }
+            int column = (int) relativeX / CELL;
+            int row = (int) relativeY / CELL;
+            if (column >= COLUMNS || row >= ROWS) {
                 return -1;
             }
             int index = (firstRow + row) * COLUMNS + column;
@@ -119,6 +147,7 @@ public final class EmojiPicker {
                 if (open) {
                     GuildEmojis.all().forEach(emoji -> InlineArtTextures.expect(emoji.artId(), emoji.artUrl()));
                 }
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 return false;
             }
             if (!open) {
@@ -154,14 +183,30 @@ public final class EmojiPicker {
                 return;
             }
             Font font = Minecraft.getInstance().font;
-            graphics.fill(buttonX(), buttonY(), buttonX() + BUTTON, buttonY() + BUTTON, overButton(mouseX, mouseY) ? 0xFF555555 : 0xC0000000);
-            graphics.outline(buttonX(), buttonY(), BUTTON, BUTTON, 0xFF777777);
-            graphics.text(font, glyph(emojis.get(0)), buttonX() + 1, buttonY() + 2, 0xFFFFFFFF);
-            if (overButton(mouseX, mouseY) && !open) {
+            boolean hovered = overButton(mouseX, mouseY);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hovered || open ? BUTTON_SPRITE_HIGHLIGHTED : BUTTON_SPRITE,
+                    buttonX(), buttonY(), BUTTON, BUTTON);
+            drawButtonIcon(graphics, font, emojis);
+            if (hovered && !open) {
                 tooltip(graphics, font, Component.translatable("enriquecraft.emoji.button"), mouseX, mouseY);
             }
             if (open) {
                 drawPanel(graphics, font, emojis, mouseX, mouseY);
+            }
+        }
+
+        /** The random emoji, or a smiley while its picture is still loading or when it could not be. */
+        private void drawButtonIcon(GuiGraphicsExtractor graphics, Font font, List<GuildEmojis.Emoji> emojis) {
+            if (shown < 0 || shown >= emojis.size()) {
+                shown = ThreadLocalRandom.current().nextInt(emojis.size());
+                // The picture is fetched once here, so the button has it by the time the player looks
+                GuildEmojis.Emoji chosen = emojis.get(shown);
+                InlineArtTextures.expect(chosen.artId(), chosen.artUrl());
+            }
+            int x = buttonX() + (BUTTON - BUTTON_ICON) / 2;
+            int y = buttonY() + (BUTTON - BUTTON_ICON) / 2;
+            if (!drawEmoji(graphics, emojis.get(shown), x, y, BUTTON_ICON)) {
+                graphics.centeredText(font, "☺", buttonX() + BUTTON / 2, buttonY() + (BUTTON - font.lineHeight) / 2 + 1, 0xFFFFFFFF);
             }
         }
 
@@ -181,16 +226,30 @@ public final class EmojiPicker {
                     if (index == hovered) {
                         graphics.fill(x, y, x + CELL, y + CELL, 0x60FFFFFF);
                     }
-                    graphics.pose().pushMatrix();
-                    graphics.pose().translate(x + 2, y + 2);
-                    graphics.pose().scale(ICON_SCALE, ICON_SCALE);
-                    graphics.text(font, glyph(emojis.get(index)), 0, 0, 0xFFFFFFFF);
-                    graphics.pose().popMatrix();
+                    drawEmoji(graphics, emojis.get(index), x + (CELL - ICON) / 2, y + (CELL - ICON) / 2, ICON);
                 }
             }
             if (hovered >= 0) {
                 tooltip(graphics, font, Component.literal(":" + emojis.get(hovered).name() + ":"), mouseX, mouseY);
             }
+        }
+
+        /**
+         * Draws the picture of an emoji as a square of {@code size} GUI pixels whose top left corner is at the given place. Its texture
+         * has one pixel for each pixel of the screen, so nothing is resampled.
+         *
+         * @return false when the picture is not ready, in which case nothing was drawn
+         */
+        private static boolean drawEmoji(GuiGraphicsExtractor graphics, GuildEmojis.Emoji emoji, int x, int y, int size) {
+            int side = size * Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+            Optional<InlineArtTextures.Icon> icon = InlineArtTextures.icon(emoji.artId(), side);
+            if (icon.isEmpty()) {
+                return false;
+            }
+            int texture = icon.get().side();
+            graphics.blit(RenderPipelines.GUI_TEXTURED, icon.get().texture(), x, y, 0.0F, 0.0F, size, size, texture, texture, texture, texture,
+                    ARGB.white(1.0F));
+            return true;
         }
 
         /**
@@ -204,12 +263,6 @@ public final class EmojiPicker {
             graphics.fill(x - 3, y - 3, x + width + 3, y + font.lineHeight + 3, 0xF0100010);
             graphics.outline(x - 3, y - 3, width + 6, font.lineHeight + 6, 0xFF5000A0);
             graphics.text(font, text, x, y, 0xFFFFFFFF);
-        }
-
-        /** The one glyph of the font of the picture; it draws nothing until the picture is loaded. */
-        private static Component glyph(GuildEmojis.Emoji emoji) {
-            Identifier font = Identifier.fromNamespaceAndPath(NetworkProtocol.NAMESPACE, ArtLinks.FONT_PATH + emoji.artId());
-            return Component.literal(GLYPH).withStyle(style -> style.withFont(new FontDescription.Resource(font)).withColor(0xFFFFFF));
         }
     }
 }
