@@ -129,15 +129,10 @@ final class ProfileDialogs {
         spec.body(join(game));
         team.ifPresent(badge -> spec.button(new DialogButton(TEAM, factory.text(ProfileMessages.Dialogs.TEAM_VIEW))));
         // A click on text cannot be answered here, so showing the base in the other dimension is a button
-        subject.details().base().filter(BaseDisplay::canSwap)
-                .ifPresent(base -> spec.button(baseSwap.dialogButton(BASE_SWAP, base, menu.baseSwapped())));
-        DialogButton close = new DialogButton(CLOSE, factory.text(ProfileMessages.Edit.DIALOG_CLOSE));
-        if (menu.isSelf()) {
-            // Edit and close stay at the bottom, in view; Escape presses the second
-            spec.pinned(new DialogButton(EDIT, factory.text(ProfileMessages.Edit.DIALOG_EDIT)), close);
-        } else {
-            spec.cancel(close);
-        }
+        Optional<ProfileDetails.Base> swappable = subject.details().base().filter(BaseDisplay::canSwap);
+        swappable.ifPresent(base -> spec.button(baseSwap.dialogButton(BASE_SWAP, base, menu.baseSwapped())));
+        endButtons(spec, menu.isSelf(), team.isPresent() || swappable.isPresent(), new DialogButton(EDIT, factory.text(ProfileMessages.Edit.DIALOG_EDIT)),
+                new DialogButton(CLOSE, factory.text(ProfileMessages.Edit.DIALOG_CLOSE)));
         return dialogs.show(player, spec.build(), (viewer, button, values) -> {
             if (EDIT.equals(button)) {
                 menu.edit(true);
@@ -149,6 +144,22 @@ final class ProfileDialogs {
                 team.ifPresent(badge -> profiles.teams().open(viewer, badge.id(), menu));
             }
         });
+    }
+
+    /**
+     * The last buttons of the dialog that looks at a profile. The player's own profile keeps edit and close pinned at the bottom, in view,
+     * which the game only allows for a dialog with no other buttons; with others (the team, the base) edit is one of them and close is
+     * the one Escape presses. Anyone else's profile has only close.
+     */
+    static void endButtons(DialogSpec.Builder spec, boolean self, boolean hasOtherButtons, DialogButton edit, DialogButton close) {
+        if (self && !hasOtherButtons) {
+            spec.pinned(edit, close);
+        } else {
+            if (self) {
+                spec.button(edit);
+            }
+            spec.cancel(close);
+        }
     }
 
     /** Who the player is: their head, rank, name and the emblems they show, then their pronouns and their prank level. */
