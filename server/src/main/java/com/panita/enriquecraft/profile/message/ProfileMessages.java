@@ -33,8 +33,10 @@ public final class ProfileMessages {
         public static final String FIELD_PLAY_TIME = "<white>Tiempo de juego:";
         public static final String FIELD_DEATHS = "<white>Muertes:";
         public static final String FIELD_BASE = "<white>Ubicación de la base:";
+        public static final String FIELD_LOCATION = "<white>Ubicación actual:";
         public static final String FIELD_PRANK = "<white>Nivel de Pranks:";
         public static final String BASE_VALUE = "<gray>{position} <gray>({dimension})";
+        public static final String LOCATION_VALUE = "<gray>{position} <gray>({dimension})";
         public static final String NOT_FOUND = "No hay ningún jugador llamado <white>{name}</white> en este servidor.";
         public static final String EMBLEM_DETAIL = "ver el emblema";
         public static final String EDIT = "<yellow>Editar perfil";
@@ -50,7 +52,7 @@ public final class ProfileMessages {
         public static final String BASE_MARK = "<green>Marcar ubicación";
         public static final String BASE_MARK_LORE = "<gray>Guarda el bloque donde estás y su dimensión.";
         public static final String BASE_CLEAR = "<red>Quitar ubicación";
-        public static final String LOCATOR = "Compartir mi ubicación";
+        public static final String LOCATOR = "Compartir mi ubicación (barra de localización y perfil)";
         public static final String PING_SOUNDS = "Sonido al mencionarme o escribirme";
         public static final String BIO = "Descripción";
         public static final String SAVE = "Guardar cambios";
@@ -68,8 +70,8 @@ public final class ProfileMessages {
         public static final String BASE_CLEARED = "Base eliminada.";
         public static final String BIO_SAVED = "Descripción guardada.";
         public static final String BIO_TOO_LONG = "Tu descripción tiene más de <white>{max}</white> caracteres. Acórtala e inténtalo de nuevo.";
-        public static final String LOCATOR_ON = "Ahora los demás te ven en su barra de localización.";
-        public static final String LOCATOR_OFF = "Ahora los demás no te ven en su barra de localización.";
+        public static final String LOCATOR_ON = "Ahora los demás te ven en su barra de localización y tu perfil muestra dónde estás.";
+        public static final String LOCATOR_OFF = "Ahora los demás no te ven en su barra de localización y tu perfil no muestra dónde estás.";
         public static final String PING_SOUNDS_ON = "Ahora oirás un sonido cuando te mencionen o te escriban en privado.";
         public static final String PING_SOUNDS_OFF = "Ya no oirás un sonido cuando te mencionen o te escriban en privado.";
         public static final String NOT_LINKED = "Tu cuenta no está vinculada a Panitacraft, así que no se pueden guardar estos datos.";
@@ -91,8 +93,8 @@ public final class ProfileMessages {
         public static final String HUB_EMBLEMS = "Emblemas";
         public static final String HUB_PRANK = "Nivel de Pranks";
         public static final String HUB_SOUNDS = "Avisos";
-        public static final String LOCATOR_SHARED = "<green>Te ven en la barra de localización";
-        public static final String LOCATOR_HIDDEN = "<red>No te ven en la barra de localización";
+        public static final String LOCATOR_SHARED = "<green>Te ven en la barra de localización y en tu perfil";
+        public static final String LOCATOR_HIDDEN = "<red>No te ven en la barra de localización ni en tu perfil";
         public static final String PING_SOUNDS_HEARD = "<green>Oyes un sonido cuando te mencionan o te escriben";
         public static final String PING_SOUNDS_SILENT = "<red>No oyes un sonido cuando te mencionan o te escriben";
         public static final String SOUNDS_NOTE = "<gray>Los mensajes te llegan igual; esto solo decide si suenan.";
@@ -176,6 +178,9 @@ public final class ProfileMessages {
         public static final String FAILED = "No se pudo consultar Panitacraft. Inténtalo de nuevo en un rato.";
         public static final String BUSY = "Ya se está actualizando tu perfil.";
         public static final String COOLDOWN = "Espera <white>{seconds}</white> segundo(s) para volver a actualizar tus emblemas.";
+        public static final String OTHER_UPDATED = "Los emblemas de <white>{name}</white> se actualizaron.";
+        public static final String OTHER_NOT_LINKED = "<white>{name}</white> no tiene una cuenta vinculada a Panitacraft.";
+        public static final String OTHER_BUSY = "Ya se está actualizando el perfil de <white>{name}</white>.";
         public static final String ALL_DONE = "Emblemas actualizados: <white>{updated}</white> jugador(es), <white>{notLinked}</white> sin cuenta vinculada y <white>{failed}</white> con error.";
         public static final String ALL_BUSY = "Ya hay una actualización de todos los jugadores en curso.";
 

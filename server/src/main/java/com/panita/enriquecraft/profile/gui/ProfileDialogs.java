@@ -116,6 +116,7 @@ final class ProfileDialogs {
                         .mapToObj(seconds -> value(Durations.format(Duration.ofSeconds(seconds)))).findFirst().orElseGet(menu::none)),
                 line(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(menu::none)),
                 line(ProfileMessages.Menu.FIELD_BASE, menu.baseValue(subject.details(), VALUE_COLOR))));
+        menu.locationValue(subject, VALUE_COLOR).ifPresent(location -> game.add(line(ProfileMessages.Menu.FIELD_LOCATION, location)));
         spec.body(join(game));
         DialogButton close = new DialogButton(CLOSE, factory.text(ProfileMessages.Edit.DIALOG_CLOSE));
         if (menu.isSelf()) {

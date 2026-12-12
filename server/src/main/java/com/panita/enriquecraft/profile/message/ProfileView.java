@@ -126,6 +126,23 @@ public final class ProfileView {
         return messenger.format(announcement(player, level)).getString();
     }
 
+    /** How the refresh of one player by staff went. */
+    public void otherRefreshed(CommandSourceStack source, String name, ProfileLoader.Outcome outcome) {
+        messenger.send(source, switch (outcome) {
+            case ProfileLoader.Outcome.Updated updated -> Message.success(ProfileMessages.Refresh.OTHER_UPDATED).prefixed().with("name", name);
+            // A forced read never ends as current; it is listed because the outcome type is shared with reads that may.
+            case ProfileLoader.Outcome.Current current -> Message.success(ProfileMessages.Refresh.OTHER_UPDATED).prefixed().with("name", name);
+            case ProfileLoader.Outcome.NotLinked notLinked -> Message.warning(ProfileMessages.Refresh.OTHER_NOT_LINKED).prefixed().with("name", name);
+            case ProfileLoader.Outcome.Failed failed -> Message.error(ProfileMessages.Refresh.FAILED).prefixed();
+            case ProfileLoader.Outcome.Busy busy -> Message.info(ProfileMessages.Refresh.OTHER_BUSY).prefixed().with("name", name);
+        });
+    }
+
+    /** The name given is nobody on the server. */
+    public void unknownPlayer(CommandSourceStack source, String name) {
+        messenger.send(source, Message.error(ProfileMessages.Menu.NOT_FOUND).prefixed().with("name", name));
+    }
+
     /** How the refresh of everyone went; empty when one was already running. */
     public void allRefreshed(CommandSourceStack source, Optional<ProfileRefresher.Report> outcome) {
         outcome.ifPresentOrElse(

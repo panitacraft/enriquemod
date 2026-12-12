@@ -292,6 +292,11 @@ final class ProfileMenu extends UiMenu {
         if (editing) {
             lines.add(baseControls(builder));
         }
+        locationValue(subject, VALUE_COLOR).ifPresent(location -> {
+            lines.add(new UiElement.Spacer());
+            lines.add(label(white(ProfileMessages.Menu.FIELD_LOCATION)));
+            lines.add(label(location));
+        });
         lines.add(new UiElement.Spacer());
         lines.add(label(white(ProfileMessages.Menu.FIELD_PRANK)));
         Optional<Duration> wait = editing ? menus.edits().prankWait(viewer()) : Optional.empty();
@@ -343,6 +348,13 @@ final class ProfileMenu extends UiMenu {
                         menus.pranksMenu(this).open(click.player());
                     }
                 });
+    }
+
+    /** Where the player is now as "x y z (dimension)", only when they are online and share it. */
+    Optional<Component> locationValue(ProfileSubject subject, int color) {
+        return subject.location().map(at -> factory().text(Message.plain(ProfileMessages.Menu.LOCATION_VALUE)
+                .with("position", Component.literal(at.x() + " " + at.y() + " " + at.z()).withColor(color))
+                .with("dimension", CoordinateView.dimension(at.dimension()))));
     }
 
     /** The base as the block it is on, which a click copies, and its dimension; or that there is none. */

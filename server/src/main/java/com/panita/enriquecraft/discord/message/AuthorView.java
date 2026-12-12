@@ -3,6 +3,7 @@ package com.panita.enriquecraft.discord.message;
 import com.panita.enriquecraft.Enriquecraft;
 import com.panita.enriquecraft.auth.data.AuthMode;
 import com.panita.enriquecraft.chat.message.RankTooltip;
+import com.panita.enriquecraft.chat.message.SenderNameView;
 import com.panita.enriquecraft.chat.service.ChatHeads;
 import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.message.MessageFormatter;
@@ -87,7 +88,7 @@ public final class AuthorView {
     static Component compose(Optional<Component> head, Component prank, Component rank, String ign, Component emblems, Optional<Component> reply) {
         MutableComponent line = Component.empty();
         head.ifPresent(line::append);
-        line.append(prank).append(rank).append(Component.literal(" ")).append(Component.literal(ign).withStyle(ChatFormatting.WHITE)).append(emblems);
+        line.append(prank).append(rank).append(Component.literal(" ")).append(Component.literal(ign).withStyle(ChatFormatting.WHITE).withStyle(SenderNameView.linkStyle(ign))).append(emblems);
         reply.ifPresent(answered -> line.append(Component.literal(" ")).append(answered));
         return line;
     }

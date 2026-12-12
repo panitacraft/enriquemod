@@ -2,6 +2,7 @@ package com.panita.enriquecraft.chat.message;
 
 import com.panita.enriquecraft.chat.data.IgnoreEntry;
 import com.panita.enriquecraft.chat.data.IgnoreScope;
+import com.panita.enriquecraft.chat.data.IgnoreSource;
 import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.message.Messenger;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,9 +20,17 @@ public final class IgnoreView {
     }
 
     /** @param updated whether the player was already ignored and what is ignored of them changed */
-    public void added(CommandSourceStack source, String player, IgnoreScope scope, boolean updated) {
+    public void added(CommandSourceStack source, IgnoreEntry entry, boolean updated) {
         messenger.send(source, Message.success(updated ? ChatMessages.Ignore.UPDATED : ChatMessages.Ignore.ADDED).prefixed()
-                .with("player", player).with("scope", scopeText(scope)));
+                .with("player", entry.name()).with("source", sourceText(entry.source())).with("scope", scopeText(entry.scope())));
+    }
+
+    public void unknown(CommandSourceStack source, String player) {
+        messenger.send(source, Message.error(ChatMessages.Ignore.UNKNOWN).prefixed().with("player", player));
+    }
+
+    public void noDiscord(CommandSourceStack source, String player) {
+        messenger.send(source, Message.error(ChatMessages.Ignore.NO_DISCORD).prefixed().with("player", player));
     }
 
     public void removed(CommandSourceStack source, String player) {
@@ -52,8 +61,17 @@ public final class IgnoreView {
         messenger.send(source, Message.info(ChatMessages.Ignore.LIST_HEADER).prefixed().with("count", entries.size()));
         for (IgnoreEntry entry : entries) {
             messenger.send(source, Message.plain(ChatMessages.Ignore.LIST_ENTRY)
-                    .with("player", entry.name()).with("scope", scopeText(entry.scope())));
+                    .with("player", entry.name()).with("source", sourceText(entry.source())).with("scope", scopeText(entry.scope())));
         }
+    }
+
+    private Component sourceText(IgnoreSource source) {
+        String template = switch (source) {
+            case GLOBAL -> ChatMessages.Ignore.SOURCE_GLOBAL;
+            case DISCORD -> ChatMessages.Ignore.SOURCE_DISCORD;
+            case MINECRAFT -> ChatMessages.Ignore.SOURCE_MINECRAFT;
+        };
+        return messenger.format(Message.plain(template));
     }
 
     /** Formatted as a template so the messages file can change the wording. */

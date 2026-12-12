@@ -38,24 +38,24 @@ class HeadTooltipTest {
 
     @Test
     void aPremiumAccountSaysSo() {
-        assertEquals("Cuenta premium\nClic para ver el perfil", hover(tooltip.styleOf("Alex", Optional.of(AuthMode.PREMIUM))));
+        assertEquals("Cuenta premium\nClic para ver el perfil en la web", hover(tooltip.styleOf("Alex", Optional.of(AuthMode.PREMIUM))));
     }
 
     @Test
     void anAccountThatIsNotPremiumSaysThatToo() {
-        assertEquals("Cuenta no premium\nClic para ver el perfil", hover(tooltip.styleOf("Alex", Optional.of(AuthMode.CRACKED))));
+        assertEquals("Cuenta no premium\nClic para ver el perfil en la web", hover(tooltip.styleOf("Alex", Optional.of(AuthMode.CRACKED))));
     }
 
     @Test
     void anAccountOfUnknownKindSaysNothingOfItButStillOffersTheProfile() {
-        assertEquals("Clic para ver el perfil", hover(tooltip.styleOf("Alex", Optional.empty())));
+        assertEquals("Clic para ver el perfil en la web", hover(tooltip.styleOf("Alex", Optional.empty())));
     }
 
     @Test
-    void theHeadOpensTheProfileOfThePlayerAndRunsNothingElse() {
-        ClickEvent.RunCommand click = assertInstanceOf(ClickEvent.RunCommand.class,
+    void theHeadOpensTheWebProfileOfThePlayerAndRunsNothing() {
+        ClickEvent.OpenUrl click = assertInstanceOf(ClickEvent.OpenUrl.class,
                 tooltip.styleOf("Alex", Optional.of(AuthMode.PREMIUM)).getClickEvent());
 
-        assertEquals("/profile view Alex", click.command());
+        assertEquals("https://www.panitacraft.com/profile/Alex", click.uri().toString());
     }
 }

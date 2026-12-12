@@ -22,9 +22,10 @@ public final class Answers {
      * How a player is drawn besides their line.
      *
      * @param bot      whether the player is a bot (Carpet's), which the bot marks as such since it has no rank
+     * @param afk      whether the player is AFK, which their line already shows in the AFK color; sent only when true
      * @param emblems  the player's emblems, as {@link EmblemJson}
      */
-    public record Look(boolean bot, JsonObject emblems) {
+    public record Look(boolean bot, boolean afk, JsonObject emblems) {
     }
 
     /**
@@ -53,6 +54,9 @@ public final class Answers {
         player.skin().ifPresent(skin -> entry.addProperty("skin", skin));
         entry.add("display", display);
         entry.addProperty("bot", look.bot());
+        if (look.afk()) {
+            entry.addProperty("afk", true);
+        }
         entry.add("emblems", look.emblems());
         return entry;
     }

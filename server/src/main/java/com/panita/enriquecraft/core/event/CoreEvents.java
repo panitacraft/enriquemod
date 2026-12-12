@@ -31,6 +31,23 @@ public final class CoreEvents {
                 }
             });
 
+    /**
+     * A player's client announced what it can do (the companion's hello), which happens a little after they join. Called on the server
+     * thread; what the client announced is in {@code ClientCapabilities}.
+     */
+    public static final Event<ClientAnnounced> CLIENT_ANNOUNCED = EventFactory.createArrayBacked(ClientAnnounced.class,
+            listeners -> player -> {
+                for (ClientAnnounced listener : listeners) {
+                    listener.onClientAnnounced(player);
+                }
+            });
+
+    @FunctionalInterface
+    public interface ClientAnnounced {
+
+        void onClientAnnounced(ServerPlayer player);
+    }
+
     @FunctionalInterface
     public interface Broadcast {
 

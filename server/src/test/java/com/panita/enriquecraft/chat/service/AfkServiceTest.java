@@ -98,6 +98,82 @@ class AfkServiceTest {
     }
 
     @Test
+    void theCommandMakesAPlayerAfkAtOnce() {
+        afk.touch(player);
+
+        afk.toggle(player, 10f, 5f);
+
+        assertTrue(afk.isIdle(player));
+    }
+
+    @Test
+    void theCommandAgainBringsThePlayerBackAndRestartsTheTimer() {
+        afk.touch(player);
+        afk.toggle(player, 10f, 5f);
+
+        afk.toggle(player, 10f, 5f);
+
+        assertFalse(afk.isIdle(player));
+        pass(59);
+        assertFalse(afk.isIdle(player));
+        pass(1);
+        assertTrue(afk.isIdle(player));
+    }
+
+    @Test
+    void theCommandAlsoBringsBackAPlayerWhoTimedOut() {
+        afk.touch(player);
+        pass(120);
+
+        afk.toggle(player, 0f, 0f);
+
+        assertFalse(afk.isIdle(player));
+    }
+
+    @Test
+    void activityEndsWhatTheCommandStarted() {
+        afk.touch(player);
+        afk.toggle(player, 10f, 5f);
+
+        afk.touch(player);
+
+        assertFalse(afk.isIdle(player));
+    }
+
+    @Test
+    void turningTheViewEndsWhatTheCommandStartedButTheTurnBeforeItDoesNot() {
+        afk.observe(player, 10f, 5f);
+        afk.toggle(player, 50f, 5f);
+
+        afk.observe(player, 50f, 5f);
+        assertTrue(afk.isIdle(player));
+
+        afk.observe(player, 80f, 5f);
+        assertFalse(afk.isIdle(player));
+    }
+
+    @Test
+    void theCommandDoesNothingWhileItIsOff() {
+        afk.touch(player);
+        enabled.set(false);
+
+        afk.toggle(player, 0f, 0f);
+
+        assertFalse(afk.isIdle(player));
+    }
+
+    @Test
+    void aPlayerWhoLeftIsNoLongerAwayByTheCommand() {
+        afk.touch(player);
+        afk.toggle(player, 0f, 0f);
+
+        afk.forget(player);
+        afk.touch(player);
+
+        assertFalse(afk.isIdle(player));
+    }
+
+    @Test
     void aPlayerWhoLeftIsForgotten() {
         afk.touch(player);
         pass(600);

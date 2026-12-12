@@ -130,9 +130,9 @@ class FrameCodecTest {
 
     @Test
     void everyKindOfEventHasTheNameTheProtocolUses() {
-        assertEquals(List.of("join", "first_join", "leave", "death", "advancement", "afk", "back", "coordinates", "totem", "broadcast", "started", "stopping"),
+        assertEquals(List.of("join", "first_join", "leave", "death", "advancement", "afk", "back", "coordinates", "totem", "waypoint", "broadcast", "started", "stopping"),
                 java.util.Arrays.stream(EventKind.values()).map(EventKind::id).toList());
-        assertEquals(List.of(true, true, true, true, true, true, true, true, true, false, false, false),
+        assertEquals(List.of(true, true, true, true, true, true, true, true, true, true, false, false, false),
                 java.util.Arrays.stream(EventKind.values()).map(EventKind::aboutPlayer).toList());
     }
 
@@ -168,7 +168,32 @@ class FrameCodecTest {
         InFrame.Chat chat = (InFrame.Chat) frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Tez\"},"
                 + "\"text\":\"hola :pepe: :x:\",\"emojis\":[{\"name\":\"pepe\",\"id\":\"112233445566778899\"},{\"name\":\"x\",\"id\":\"112233445566778899\"},"
                 + "{\"name\":\"bad name\",\"id\":\"112233445566778899\"},{\"name\":\"ok\",\"id\":\"12\"},{\"name\":\"num\",\"id\":112233445566778899},\"pepe\"]}");
-        assertEquals(List.of(new InFrame.Emoji("pepe", "112233445566778899")), chat.emojis());
+        assertEquals(List.of(new InFrame.Emoji("pepe", "112233445566778899", false)), chat.emojis());
+    }
+
+    @Test
+    void anEmojiMayBeMarkedAsAnimatedAndOnlyByATrueBoolean() {
+        InFrame.Chat chat = (InFrame.Chat) frame("{\"type\":\"chat\",\"channel\":\"global\",\"author\":{\"discordId\":\"123456789012345678\",\"ign\":\"Tez\"},"
+                + "\"text\":\"a :a: :b: :c:\",\"emojis\":[{\"name\":\"aa\",\"id\":\"112233445566778899\",\"animated\":true},"
+                + "{\"name\":\"bb\",\"id\":\"112233445566778899\",\"animated\":\"true\"},{\"name\":\"cc\",\"id\":\"112233445566778899\"}]}");
+        assertEquals(List.of(true, false, false), chat.emojis().stream().map(InFrame.Emoji::animated).toList());
+    }
+
+    @Test
+    void anEmojiListIsReadEntryByEntryAndNeverFailsTheFrame() {
+        InFrame.EmojiList list = (InFrame.EmojiList) frame("{\"type\":\"emojis\",\"emojis\":[{\"name\":\"pepe\",\"id\":\"112233445566778899\",\"animated\":true},"
+                + "{\"name\":\"bad name\",\"id\":\"112233445566778899\"},{\"name\":\"ok\",\"id\":\"1\"},7]}");
+        assertEquals(List.of(new InFrame.Emoji("pepe", "112233445566778899", true)), list.emojis());
+        assertEquals(List.of(), ((InFrame.EmojiList) frame("{\"type\":\"emojis\"}")).emojis());
+    }
+
+    @Test
+    void anEmojiListMayBeLongerThanTheEmojisOfOneMessage() {
+        StringBuilder json = new StringBuilder("{\"type\":\"emojis\",\"emojis\":[");
+        for (int i = 0; i < Protocol.MAX_GUILD_EMOJIS + 20; i++) {
+            json.append(i > 0 ? "," : "").append("{\"name\":\"e").append(100 + i).append("\",\"id\":\"112233445566778899\"}");
+        }
+        assertEquals(Protocol.MAX_GUILD_EMOJIS, ((InFrame.EmojiList) frame(json.append("]}").toString())).emojis().size());
     }
 
     @Test

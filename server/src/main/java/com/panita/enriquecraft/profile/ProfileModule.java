@@ -91,6 +91,7 @@ public final class ProfileModule implements EnriquecraftModule {
         services.register(ProfileView.class, view);
         services.register(ProfileRefresher.class, refresher);
         ProfileSubjects subjects = new ProfileSubjects(profiles, detailsService, services.get(HeldPlayers.class), services.get(SkinMemory.class));
+        services.register(ProfileSubjects.class, subjects);
         services.register(ProfileMenus.class, new ProfileMenus(services.get(UiService.class), profiles, refresher, view, tooltip, config,
                 services.get(Messenger.class), openMenus, subjects, detailsService, locatorBar, services.get(DialogService.class)));
     }

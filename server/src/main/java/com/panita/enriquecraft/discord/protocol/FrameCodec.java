@@ -129,6 +129,7 @@ public final class FrameCodec {
                 case "welcome" -> welcome(json);
                 case "chat" -> chat(json);
                 case "query" -> query(json);
+                case "emojis" -> new Decoded.Frame(new InFrame.EmojiList(emojis(json.get("emojis"), Protocol.MAX_GUILD_EMOJIS)));
                 case "error" -> new Decoded.Frame(new InFrame.Error(string(json, "code", 32), string(json, "message", MAX_MESSAGE)));
                 default -> new Decoded.Ignored();
             };
@@ -186,12 +187,16 @@ public final class FrameCodec {
      * out, since it only changes how the text is drawn.
      */
     private static List<InFrame.Emoji> emojis(JsonElement element) {
+        return emojis(element, Protocol.MAX_EMOJIS);
+    }
+
+    private static List<InFrame.Emoji> emojis(JsonElement element, int limit) {
         List<InFrame.Emoji> emojis = new ArrayList<>();
         if (element == null || !element.isJsonArray()) {
             return emojis;
         }
         for (JsonElement entry : element.getAsJsonArray()) {
-            if (emojis.size() >= Protocol.MAX_EMOJIS) {
+            if (emojis.size() >= limit) {
                 break;
             }
             try {
@@ -199,13 +204,18 @@ public final class FrameCodec {
                 String name = strictString(json.get("name"));
                 String id = strictString(json.get("id"));
                 if (EMOJI_NAME.matcher(name).matches() && DISCORD_ID.matcher(id).matches()) {
-                    emojis.add(new InFrame.Emoji(name, id));
+                    emojis.add(new InFrame.Emoji(name, id, isTrue(json.get("animated"))));
                 }
             } catch (RuntimeException e) {
                 // Not the documented shape: left out
             }
         }
         return emojis;
+    }
+
+    /** Whether the element is the boolean true; anything else, including a missing field, is false. */
+    private static boolean isTrue(JsonElement element) {
+        return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean() && element.getAsBoolean();
     }
 
     /** Whose message a reply answers; anything that is not the documented shape is left out, since it only adds context. */

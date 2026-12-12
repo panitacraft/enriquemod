@@ -50,6 +50,7 @@ class StaffConfigTest {
         StaffConfig config = manager.bind("staff", StaffConfig.class);
 
         assertTrue(config.wandPlaySound.get());
+        assertEquals(40, config.wandLoreWidth.get());
         assertEquals("minecraft:block.beacon.deactivate", config.wandSoundMute.get());
         assertEquals("minecraft:block.beacon.activate", config.wandSoundUnmute.get());
         assertEquals("minecraft:entity.enderman.teleport", config.wandSoundTeleport.get());

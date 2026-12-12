@@ -3,6 +3,7 @@ package com.panita.enriquecraft.discord.service;
 import com.panita.enriquecraft.chat.channel.ChannelDefinition;
 import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.service.ChatService;
+import com.panita.enriquecraft.chat.service.ExternalSpeaker;
 import com.panita.enriquecraft.core.art.InlineArts;
 import com.panita.enriquecraft.discord.config.DiscordConfig;
 import com.panita.enriquecraft.discord.message.AuthorView;
@@ -58,7 +59,7 @@ public final class DiscordDelivery {
         // Whose message it answers goes between the name and the text, so the reply reads in one line
         Component sender = authors.sender(server, frame.ign(), config.showReplies.get() ? frame.reply() : Optional.empty());
         Map<String, Component> emojis = config.showEmojis.get() ? emojis(frame.emojis()) : Map.of();
-        List<ServerPlayer> readers = chat.deliverExternal(server, channel.get(), sender, text, images, emojis);
+        List<ServerPlayer> readers = chat.deliverExternal(server, channel.get(), new ExternalSpeaker(frame.discordId(), frame.ign()), sender, text, images, emojis);
         // The client companion draws the image itself, but only one from a host it trusts on its own
         previews.send(readers, allowed.stream().filter(MediaLinks::isTrusted).toList());
     }
@@ -71,13 +72,13 @@ public final class DiscordDelivery {
         Map<String, Component> pictures = new HashMap<>();
         for (InFrame.Emoji emoji : emojis) {
             String written = ":" + emoji.name() + ":";
-            pictures.putIfAbsent(written, arts.wrapEmoji(Component.literal(written), emojiUrl(emoji.id())));
+            pictures.putIfAbsent(written, arts.wrapEmoji(Component.literal(written), emojiUrl(emoji.id(), emoji.animated())));
         }
         return pictures;
     }
 
-    /** The picture of a custom emoji on Discord's own host, as a PNG (the first frame of an animated one), large enough to scale down. */
-    static String emojiUrl(String id) {
-        return "https://cdn.discordapp.com/emojis/" + id + ".png?size=64";
+    /** The picture of a custom emoji on Discord's own host, a GIF when it is animated, large enough to scale down. */
+    static String emojiUrl(String id, boolean animated) {
+        return "https://cdn.discordapp.com/emojis/" + id + (animated ? ".gif" : ".png") + "?size=64";
     }
 }

@@ -4,6 +4,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Breaks styled text into lines of a width, at spaces, keeping the style of every part: the counterpart of {@link TextWrap} for text
  * that already carries colors, such as what LuckPerms gives for a meta value. A line break in the text is kept.
@@ -11,6 +14,22 @@ import net.minecraft.network.chat.Style;
 public final class StyledWrap {
 
     private StyledWrap() {
+    }
+
+    /** The wrapped text as one component per line, for places such as the lore of an item that cannot hold a line break. */
+    public static List<Component> lines(Component text, int width) {
+        List<Component> lines = new ArrayList<>();
+        MutableComponent line = Component.empty();
+        for (Component part : wrap(text, width).toFlatList()) {
+            if (part.getString().equals("\n")) {
+                lines.add(line);
+                line = Component.empty();
+            } else {
+                line.append(part);
+            }
+        }
+        lines.add(line);
+        return lines;
     }
 
     /** The text with a line break wherever a line would pass {@code width} characters; a word longer than that stays on one line. */

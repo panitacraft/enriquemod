@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.panita.enriquecraft.auth.service.HeldPlayers;
 import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.discord.service.PlayTimes;
+import com.panita.enriquecraft.profile.data.ProfileDetails;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
@@ -36,15 +37,29 @@ public final class ProfileSubjects {
     /** A player who is online, from what the server holds of them now. */
     public ProfileSubject of(ServerPlayer player) {
         long seconds = PlayTimes.secondsOfTicks(player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)));
+        ProfileDetails shown = details.detailsOf(player);
+        // Where a player is goes only to those they chose to share it with, so an offline player, who has no position, shows none
+        Optional<ProfileDetails.Base> location = shown.shareLocation()
+                ? Optional.of(ProfileDetails.Base.at(player.level().dimension(), player.blockPosition())) : Optional.empty();
         return new ProfileSubject(player.getGameProfile().name(), player.getUUID(), true, Optional.of(player.getGameProfile()),
-                profiles.profileOf(player.getUUID()), profiles.emblemsOf(player), details.detailsOf(player), OptionalLong.of(seconds),
-                OptionalLong.of(Math.max(0, player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)))));
+                profiles.profileOf(player.getUUID()), profiles.emblemsOf(player), shown, OptionalLong.of(seconds),
+                OptionalLong.of(Math.max(0, player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)))), location);
+    }
+
+    /** Who the player with that name is, online or on the whitelist, without reading anything else about them. */
+    public Optional<NameAndId> find(MinecraftServer server, String name) {
+        return onlinePlayer(server, name).map(player -> new NameAndId(player.getGameProfile()))
+                .or(() -> whitelisted(server, name));
+    }
+
+    private Optional<ServerPlayer> onlinePlayer(MinecraftServer server, String name) {
+        return server.getPlayerList().getPlayers().stream()
+                .filter(player -> !held.isHeld(player) && player.getGameProfile().name().equalsIgnoreCase(name)).findFirst();
     }
 
     /** The player with that name, whatever its capitalization; empty when nobody on the server has it. */
     public Optional<ProfileSubject> named(MinecraftServer server, String name) {
-        Optional<ServerPlayer> online = server.getPlayerList().getPlayers().stream()
-                .filter(player -> !held.isHeld(player) && player.getGameProfile().name().equalsIgnoreCase(name)).findFirst();
+        Optional<ServerPlayer> online = onlinePlayer(server, name);
         if (online.isPresent()) {
             return online.map(this::of);
         }
@@ -53,7 +68,7 @@ public final class ProfileSubjects {
             OptionalLong seconds = PlayTimes.secondsOf(server.getWorldPath(LevelResource.PLAYER_STATS_DIR), user.id());
             OptionalLong deaths = PlayTimes.deathsOf(server.getWorldPath(LevelResource.PLAYER_STATS_DIR), user.id());
             return new ProfileSubject(user.name(), user.id(), false, skin, profiles.profileOf(user.name()), profiles.emblemsOf(user.name()),
-                    details.detailsOf(user.name()), seconds, deaths);
+                    details.detailsOf(user.name()), seconds, deaths, Optional.empty());
         });
     }
 

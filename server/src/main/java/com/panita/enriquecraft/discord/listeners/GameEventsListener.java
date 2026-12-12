@@ -3,6 +3,7 @@ package com.panita.enriquecraft.discord.listeners;
 import com.panita.enriquecraft.auth.event.AuthEvents;
 import com.panita.enriquecraft.chat.event.ChatEvents;
 import com.panita.enriquecraft.chat.event.SystemEvent;
+import com.panita.enriquecraft.chat.text.XaeroWaypoint;
 import com.panita.enriquecraft.core.event.CoreEvents;
 import com.panita.enriquecraft.core.framework.listener.ModListener;
 import com.panita.enriquecraft.discord.DiscordPermissions;
@@ -39,8 +40,15 @@ public final class GameEventsListener implements ModListener {
 
     @Override
     public void register() {
-        ChatEvents.MESSAGE.register(message -> reporter.chat(message.channel().id(), infos.of(message.sender()), message.text(),
-                message.emote(), DiscordPermissions.canMention(message.sender())));
+        ChatEvents.MESSAGE.register(message -> {
+            // A waypoint of a map mod is a line of codes in chat; the bot gets it as an event, or as the line when it cannot
+            boolean reported = !message.emote() && XaeroWaypoint.parse(message.text())
+                    .map(waypoint -> reporter.waypoint(infos.of(message.sender()), waypoint.describe())).orElse(false);
+            if (!reported) {
+                reporter.chat(message.channel().id(), infos.of(message.sender()), message.text(), message.emote(),
+                        DiscordPermissions.canMention(message.sender()));
+            }
+        });
         ChatEvents.SYSTEM.register(this::system);
         ChatEvents.AFK.register((player, afk) -> {
             if (config.reportAfk.get()) {

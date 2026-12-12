@@ -18,7 +18,7 @@ public final class ChatMessages {
         public static final String STAFF = "<dark_red>[Staff]</dark_red> %enriquecraft:rank%{sender}<dark_gray> » <aqua>{message}";
         public static final String EXTERNAL = "{sender}<dark_gray> » <white>{message}";
         public static final String EXTERNAL_STAFF = "<dark_red>[Staff]</dark_red> {sender}<dark_gray> » <aqua>{message}";
-        public static final String NAME_HOVER = "<yellow>Jugador {nickname}</yellow>\n\n<#6BF3FA>· <#B574FC>Vida: <red>%player:health%\n<#6BF3FA>· <#B574FC>Experiencia: <green>{level} niveles\n<#6BF3FA>· <#B574FC>Latencia: <yellow>%player:ping%\n\n<i><gray>Visitar perfil en la web";
+        public static final String NAME_HOVER = "<yellow>Jugador {nickname}</yellow>\n\n<#6BF3FA>· <#B574FC>Vida: <red>%player:health%\n<#6BF3FA>· <#B574FC>Experiencia: <green>{level} niveles\n<#6BF3FA>· <#B574FC>Latencia: <yellow>%player:ping%\n\n<i><gray>Clic para ver el perfil\n<i><gray>Shift + clic para escribirle";
         public static final String EMOTE = "<light_purple>* {sender} {message}";
         public static final String PRIVATE_INCOMING = "<dark_gray>[<gold>{sender}</gold> <gray>→</gray> <gold>tú</gold>]</dark_gray> <white>{message}";
         public static final String PRIVATE_OUTGOING = "<dark_gray>[<gold>tú</gold> <gray>→</gray> <gold>{target}</gold>]</dark_gray> <white>{message}";
@@ -34,7 +34,7 @@ public final class ChatMessages {
     public static final class Head {
         public static final String PREMIUM = "<green>Cuenta premium";
         public static final String NO_PREMIUM = "<gray>Cuenta no premium";
-        public static final String PROFILE = "<gray>Clic para ver el perfil";
+        public static final String PROFILE = "<gray>Clic para ver el perfil en la web";
 
         private Head() {
         }
@@ -121,21 +121,26 @@ public final class ChatMessages {
     }
 
     public static final class Ignore {
-        public static final String DESCRIPTION = "Ignora los mensajes de otros jugadores; sin argumentos muestra a quién ignoras";
-        public static final String ADD_DESCRIPTION = "Ignora a un jugador: su chat, sus mensajes privados o ambos";
+        public static final String DESCRIPTION = "Ignora a otros jugadores en el juego, en Discord o en ambos; sin argumentos muestra a quién ignoras";
+        public static final String ADD_DESCRIPTION = "Ignora a un jugador (también si no está conectado): su chat, sus mensajes privados o ambos";
         public static final String REMOVE_DESCRIPTION = "Deja de ignorar a un jugador";
         public static final String LIST_DESCRIPTION = "Muestra a quién ignoras";
 
-        public static final String ADDED = "Ahora ignoras a <bold>{player}</bold>: {scope}.";
-        public static final String UPDATED = "Ahora ignoras a <bold>{player}</bold> así: {scope}.";
+        public static final String ADDED = "Ahora ignoras a <bold>{player}</bold> en {source}: {scope}.";
+        public static final String UPDATED = "Ahora ignoras a <bold>{player}</bold> así, en {source}: {scope}.";
+        public static final String UNKNOWN = "No conozco a ningún jugador llamado <bold>{player}</bold>.";
+        public static final String NO_DISCORD = "<bold>{player}</bold> no tiene una cuenta de Discord vinculada.";
         public static final String REMOVED = "Ya no ignoras a <bold>{player}</bold>.";
         public static final String NOT_IGNORED = "No estás ignorando a <bold>{player}</bold>.";
         public static final String SELF = "No puedes ignorarte a ti mismo.";
         public static final String EXEMPT = "No puedes ignorar a <bold>{player}</bold>.";
         public static final String LIMIT = "No puedes ignorar a más de <bold>{max}</bold> jugadores. Deja de ignorar a alguno con /ignore remove.";
         public static final String LIST_HEADER = "Ignoras a <bold>{count}</bold> jugador(es):";
-        public static final String LIST_ENTRY = "<gray>- <white>{player}</white> <dark_gray>({scope})";
+        public static final String LIST_ENTRY = "<gray>- <white>{player}</white> <dark_gray>({source}: {scope})";
         public static final String LIST_EMPTY = "No ignoras a ningún jugador.";
+        public static final String SOURCE_GLOBAL = "el juego y Discord";
+        public static final String SOURCE_DISCORD = "Discord";
+        public static final String SOURCE_MINECRAFT = "el juego";
         public static final String SCOPE_ALL = "su chat y sus mensajes privados";
         public static final String SCOPE_CHAT = "solo su chat";
         public static final String SCOPE_PRIVATE = "solo sus mensajes privados";
@@ -175,9 +180,20 @@ public final class ChatMessages {
         }
     }
 
+    public static final class Afk {
+        public static final String DESCRIPTION = "Te marca como ausente (AFK) o te quita ese estado";
+        /** Sent to everyone when a player becomes AFK. {player} is the player as chat names them, with their emblems. */
+        public static final String ON = "&f{player} está AFK";
+        public static final String OFF = "&f{player} ya no está AFK";
+        public static final String UNAVAILABLE = "No puedes cambiar tu estado AFK.";
+
+        private Afk() {
+        }
+    }
+
     public static final class TotemAlert {
         /** Sent to everyone when a totem saves a player. {player}, {x}, {y}, {z} and {dimension} describe that player. */
-        public static final String MESSAGE = "<aqua>{player}</aqua> <gray>ha activado un tótem en <aqua>X:</aqua> {x} <aqua>Y:</aqua> {y} <aqua>Z:</aqua> {z} (<aqua>{dimension}</aqua>)</gray>";
+        public static final String MESSAGE = "<gray>{player} ha activado un tótem en <aqua>X:</aqua> {x} <aqua>Y:</aqua> {y} <aqua>Z:</aqua> {z} (<aqua>{dimension}</aqua>)</gray>";
 
         private TotemAlert() {
         }

@@ -3,6 +3,7 @@ package com.panita.enriquecraft.client.art;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.panita.enriquecraft.core.network.NetworkProtocol;
 import com.panita.enriquecraft.core.art.ArtLinks;
+import com.panita.enriquecraft.discord.service.GifDecoder;
 import com.panita.enriquecraft.discord.service.ImageDecoder;
 import com.panita.enriquecraft.discord.service.ImageFetcher;
 import net.minecraft.client.Minecraft;
@@ -17,7 +18,9 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.net.URI;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -52,6 +55,15 @@ public final class InlineArtTextures {
     private static final int MAX_ATTEMPTS = 3;
     private static final int RETRY_SECONDS = 4;
     private static final int MAX_BYTES = 2 * 1024 * 1024;
+    /** An animated image keeps at most this many frames; the animation then loops over the ones kept. */
+    private static final int MAX_ANIMATION_FRAMES = 40;
+    /** Only this many images play at once; the rest show their first frame, so a long chat of emojis stays cheap. */
+    private static final int MAX_ANIMATED = 16;
+    /** An animation only moves while something drew its glyph this recently, so an image nobody looks at costs nothing. */
+    private static final long DRAWN_WINDOW_MS = 500;
+    /** A GIF frame that asks for almost no time is shown for a tenth of a second, as browsers do. */
+    private static final int MIN_DELAY_MS = 20;
+    private static final int DEFAULT_DELAY_MS = 100;
     /** The longest side of the picture an item is drawn as: emblems are shown at 32 pixels at most, at any GUI scale. */
     static final int ICON_SIDE = 128;
 
@@ -71,12 +83,24 @@ public final class InlineArtTextures {
         boolean rebuilding;
         /** How tall the address asked for the art to be drawn, in GUI pixels, if it did. */
         OptionalInt size = OptionalInt.empty();
+        /** The frames of an animated image as pixels, and how long each stays; empty for a still one. */
+        List<Pixels> frames = List.of();
+        List<Integer> delaysMs = List.of();
+        DynamicTexture dynamic;
+        int frame;
+        long dueAt;
+        long drawnAt;
+
+        Entry() {
+            glyph.onDrawn(() -> drawnAt = System.currentTimeMillis());
+        }
     }
 
     private record Pixels(int width, int height, int[] argb) {
     }
 
-    private record Prepared(Pixels glyph, Pixels icon, BufferedImage trimmed, int scale) {
+    /** @param trimmed null for an animated image, whose frames cannot be cut to a box of their own and made again at another GUI scale */
+    private record Prepared(Pixels glyph, Pixels icon, BufferedImage trimmed, int scale, List<Pixels> frames, List<Integer> delaysMs) {
     }
 
     private static final Map<String, Entry> ENTRIES = new HashMap<>();
@@ -171,6 +195,38 @@ public final class InlineArtTextures {
                 }));
     }
 
+    /** Plays the animated images that are being drawn: the next frame goes into the texture when it is due. Called every client tick. */
+    public static void tick() {
+        long now = System.currentTimeMillis();
+        for (Entry entry : ENTRIES.values()) {
+            if (entry.frames.size() < 2 || entry.dynamic == null || now - entry.drawnAt > DRAWN_WINDOW_MS) {
+                continue;
+            }
+            if (entry.dueAt == 0) {
+                entry.dueAt = now + delayOf(entry, 0);
+            } else if (now >= entry.dueAt) {
+                // A pause (nothing drew the image) is not caught up on: one step, then the delay counts from now
+                entry.frame = (entry.frame + 1) % entry.frames.size();
+                entry.dueAt = now + delayOf(entry, entry.frame);
+                copy(entry.frames.get(entry.frame), entry.dynamic.getPixels());
+                entry.dynamic.upload();
+            }
+        }
+    }
+
+    private static int delayOf(Entry entry, int frame) {
+        int delay = entry.delaysMs.get(frame);
+        return delay < MIN_DELAY_MS ? DEFAULT_DELAY_MS : delay;
+    }
+
+    private static void copy(Pixels pixels, NativeImage image) {
+        for (int y = 0; y < pixels.height(); y++) {
+            for (int x = 0; x < pixels.width(); x++) {
+                image.setPixel(x, y, pixels.argb()[y * pixels.width() + x]);
+            }
+        }
+    }
+
     /** Forgets everything, as the textures belong to the game session that is ending. */
     public static void clear() {
         Minecraft client = Minecraft.getInstance();
@@ -197,14 +253,46 @@ public final class InlineArtTextures {
      * an item, which keeps them. Both keep the proportions.
      */
     private static Prepared prepare(byte[] bytes, int scale, OptionalInt size) {
+        Optional<Prepared> animated = animated(bytes, scale, size);
+        if (animated.isPresent()) {
+            return animated.get();
+        }
         try {
             BufferedImage source = ImageDecoder.decode(bytes);
             BufferedImage original = nativePixels(source);
             BufferedImage trimmed = trim(original);
-            return new Prepared(glyphPixels(trimmed, scale, size), iconPixels(source, original), trimmed, scale);
+            return new Prepared(glyphPixels(trimmed, scale, size), iconPixels(source, original), trimmed, scale, List.of(), List.of());
         } catch (ImageDecoder.DecodeException e) {
             throw new IllegalStateException(e.failure().name(), e);
         }
+    }
+
+    /**
+     * On the worker: the frames of a GIF with more than one, each scaled for the glyph as a whole canvas so they stay aligned. Empty for
+     * anything else, which is then read as a still image (the first frame of a GIF that cannot be read as an animation).
+     */
+    private static Optional<Prepared> animated(byte[] bytes, int scale, OptionalInt size) {
+        if (bytes.length < 3 || bytes[0] != 'G' || bytes[1] != 'I' || bytes[2] != 'F') {
+            return Optional.empty();
+        }
+        List<Pixels> frames = new ArrayList<>();
+        List<Integer> delays = new ArrayList<>();
+        BufferedImage[] first = new BufferedImage[1];
+        try {
+            GifDecoder.frames(bytes, MAX_ANIMATION_FRAMES, (canvas, delay) -> {
+                if (first[0] == null) {
+                    first[0] = nativePixels(canvas);
+                }
+                frames.add(glyphPixels(canvas, scale, size));
+                delays.add(delay);
+            });
+        } catch (ImageDecoder.DecodeException e) {
+            return Optional.empty();
+        }
+        if (frames.size() < 2) {
+            return Optional.empty();
+        }
+        return Optional.of(new Prepared(frames.get(0), iconPixels(first[0], first[0]), null, scale, List.copyOf(frames), List.copyOf(delays)));
     }
 
     /**
@@ -363,14 +451,16 @@ public final class InlineArtTextures {
     }
 
     private static Identifier register(Minecraft client, String path, Pixels pixels) {
+        return register(client, path, pixels, new DynamicTexture[1]);
+    }
+
+    /** @param made receives the texture that was registered, to write the next frame of an animation into */
+    private static Identifier register(Minecraft client, String path, Pixels pixels, DynamicTexture[] made) {
         NativeImage image = new NativeImage(pixels.width(), pixels.height(), true);
-        for (int y = 0; y < pixels.height(); y++) {
-            for (int x = 0; x < pixels.width(); x++) {
-                image.setPixel(x, y, pixels.argb()[y * pixels.width() + x]);
-            }
-        }
+        copy(pixels, image);
         Identifier texture = Identifier.fromNamespaceAndPath(NetworkProtocol.NAMESPACE, path);
-        client.getTextureManager().register(texture, new DynamicTexture(() -> "enriquecraft inline art", image));
+        made[0] = new DynamicTexture(() -> "enriquecraft inline art", image);
+        client.getTextureManager().register(texture, made[0]);
         return texture;
     }
 
@@ -381,6 +471,14 @@ public final class InlineArtTextures {
         entry.iconSource = new BufferedImage(icon.width(), icon.height(), BufferedImage.TYPE_INT_ARGB);
         entry.iconSource.setRGB(0, 0, icon.width(), icon.height(), icon.argb(), 0, icon.width());
         showGlyph(client, id, entry, prepared.glyph(), prepared.scale());
+        // Past the limit the image stays on its first frame
+        long playing = ENTRIES.values().stream().filter(other -> other.frames.size() > 1).count();
+        if (prepared.frames().size() > 1 && playing < MAX_ANIMATED) {
+            entry.frames = prepared.frames();
+            entry.delaysMs = prepared.delaysMs();
+            entry.frame = 0;
+            entry.dueAt = 0;
+        }
     }
 
     private static void showGlyph(Minecraft client, String id, Entry entry, Pixels pixels, int scale) {
@@ -388,7 +486,9 @@ public final class InlineArtTextures {
             client.getTextureManager().release(entry.texture);
         }
         entry.scale = scale;
-        entry.texture = register(client, "inline_art/" + id + "_x" + scale, pixels);
+        DynamicTexture[] made = new DynamicTexture[1];
+        entry.texture = register(client, "inline_art/" + id + "_x" + scale, pixels, made);
+        entry.dynamic = made[0];
         entry.glyph.show(entry.texture, pixels.width() / (float) scale, pixels.height() / (float) scale);
         generation++;
         // The lines that hold the glyph were laid out before it had its width

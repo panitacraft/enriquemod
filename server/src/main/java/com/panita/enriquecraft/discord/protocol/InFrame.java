@@ -23,6 +23,17 @@ public sealed interface InFrame {
     }
 
     /**
+     * The custom emojis of the Discord server, which the bot sends to a mod that announced {@link Protocol#FEATURE_EMOJI_LIST}, after
+     * the welcome and whenever they change. Each replaces the whole list.
+     */
+    record EmojiList(List<Emoji> emojis) implements InFrame {
+
+        public EmojiList {
+            emojis = List.copyOf(emojis);
+        }
+    }
+
+    /**
      * A message of a linked Discord member for a chat channel.
      *
      * @param discordId     the Discord account of the author
@@ -52,9 +63,10 @@ public sealed interface InFrame {
 
     /**
      * A custom emoji of a Discord message: the name it is written with in the text, between colons, and the id of its picture on
-     * Discord. Cosmetic, so an entry that is not valid is left out and the text keeps its {@code :name:}.
+     * Discord, and whether the emoji is animated, which only changes the file its picture is read from. Cosmetic, so an entry that is not
+     * valid is left out and the text keeps its {@code :name:}.
      */
-    record Emoji(String name, String id) {
+    record Emoji(String name, String id, boolean animated) {
     }
 
     /** A question about the server, to be answered with a reply of the same id. {@code player} is the name asked about, for {@code playerinfo}. */

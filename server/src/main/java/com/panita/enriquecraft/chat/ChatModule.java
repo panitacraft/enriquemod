@@ -5,6 +5,7 @@ import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
 import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.data.KnownSkins;
+import com.panita.enriquecraft.chat.message.AfkView;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.ChatView;
 import com.panita.enriquecraft.chat.message.CoordinateShareView;
@@ -28,6 +29,7 @@ import com.panita.enriquecraft.chat.service.NameChanges;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.chat.service.NameTags;
 import com.panita.enriquecraft.chat.service.TabNames;
+import com.panita.enriquecraft.link.service.LinkedPlayers;
 import com.panita.enriquecraft.chat.service.TotemAlerts;
 import com.panita.enriquecraft.chat.service.Mentions;
 import com.panita.enriquecraft.chat.service.MotdService;
@@ -40,6 +42,10 @@ import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.chat.service.SudoService;
 import com.panita.enriquecraft.chat.service.SystemMessageClassifier;
 import com.panita.enriquecraft.chat.service.SystemMessages;
+import com.panita.enriquecraft.chat.service.DiscordDirectory;
+import com.panita.enriquecraft.chat.service.ExternalEmojis;
+import com.panita.enriquecraft.chat.service.IgnoreActions;
+import com.panita.enriquecraft.chat.service.IgnoreResolver;
 import com.panita.enriquecraft.chat.service.IgnoreService;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
 import com.panita.enriquecraft.chat.text.ChatTextParser;
@@ -97,7 +103,12 @@ public final class ChatModule implements EnriquecraftModule {
         ConfiguredSounds sounds = new ConfiguredSounds();
         PingSounds pingSounds = new PingSounds();
         IgnoreService ignores = new IgnoreService(services.get(WorldData.class));
-        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds, pingSounds), ignores);
+        ExternalEmojis externalEmojis = new ExternalEmojis();
+        services.register(ExternalEmojis.class, externalEmojis);
+        // The link module loads after chat, so the Discord side of a name is asked for only when a player ignores someone
+        DiscordDirectory discordMembers = name -> services.get(LinkedPlayers.class).byName(name)
+                .map(linked -> new DiscordDirectory.Member(linked.ign(), linked.discordId()));
+        ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds, pingSounds), ignores, externalEmojis);
         ReplyTracker replies = new ReplyTracker();
         PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,
                 new PrivateMessagePings(config, sounds, pingSounds), ignores);
@@ -126,8 +137,10 @@ public final class ChatModule implements EnriquecraftModule {
                 services.get(MessageCatalog.class)));
         services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds, ignores));
         services.register(PingSounds.class, pingSounds);
-        services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger), sounds));
+        services.register(AfkView.class, new AfkView(messenger, names));
+        services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger, heads, names), sounds));
         services.register(IgnoreService.class, ignores);
+        services.register(IgnoreActions.class, new IgnoreActions(new IgnoreResolver(services.get(KnownPlayers.class), nicknames, discordMembers), ignores, config));
         services.register(IgnoreView.class, new IgnoreView(messenger));
         MotdService motd = new MotdService(formatter, config);
         services.register(MotdService.class, motd);

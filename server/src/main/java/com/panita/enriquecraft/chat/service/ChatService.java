@@ -6,6 +6,7 @@ import com.panita.enriquecraft.chat.channel.ChannelDefinition;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
 import com.panita.enriquecraft.chat.event.ChatEvents;
 import com.panita.enriquecraft.chat.message.ChatView;
+import com.panita.enriquecraft.chat.text.ChatCapability;
 import com.panita.enriquecraft.chat.text.ChatTextParser;
 import com.panita.enriquecraft.chat.text.TextReplacements;
 import com.panita.enriquecraft.moderation.service.MuteService;
@@ -39,9 +40,10 @@ public final class ChatService {
     private final MuteService mutes;
     private final Mentions mentions;
     private final IgnoreService ignores;
+    private final ExternalEmojis externalEmojis;
 
     public ChatService(ChatTextParser parser, ChatView view, HeldPlayers held, ChannelSelection selection, MuteService mutes,
-                       Mentions mentions, IgnoreService ignores) {
+                       Mentions mentions, IgnoreService ignores, ExternalEmojis externalEmojis) {
         this.parser = parser;
         this.view = view;
         this.held = held;
@@ -49,6 +51,7 @@ public final class ChatService {
         this.mutes = mutes;
         this.mentions = mentions;
         this.ignores = ignores;
+        this.externalEmojis = externalEmojis;
     }
 
     /**
@@ -76,18 +79,22 @@ public final class ChatService {
      * A line from outside the game, such as the message of a Discord member. It is plain text, it goes to whoever may read the
      * channel, and it does not fire {@link ChatEvents#MESSAGE}, so it can never be sent back out.
      *
+     * @param speaker  who wrote it, to leave out the readers who ignore them
      * @param sender   how the line names who wrote it, already finished
      * @param attached finished parts shown after the text, such as links to images; the line may have only these
      * @param pictures finished parts that stand for exact pieces of the text, such as custom emojis written {@code :name:}
      * @return the players who read the line; empty when nothing was said
      */
-    public List<ServerPlayer> deliverExternal(MinecraftServer server, ChannelDefinition channel, Component sender, String plain,
-                                              List<Component> attached, Map<String, Component> pictures) {
+    public List<ServerPlayer> deliverExternal(MinecraftServer server, ChannelDefinition channel, ExternalSpeaker speaker, Component sender,
+                                              String plain, List<Component> attached, Map<String, Component> pictures) {
         Optional<Component> text = plainWithAttached(plain, attached).map(line -> TextReplacements.replace(line, pictures));
         if (text.isEmpty()) {
             return List.of();
         }
-        List<ServerPlayer> readers = readersOf(server, channel, null);
+        ServerPlayer asPlayer = server.getPlayerList().getPlayerByName(speaker.name());
+        List<ServerPlayer> readers = readersOf(server, channel, null).stream()
+                .filter(reader -> !ignores.hidesExternal(reader, speaker.discordId(), asPlayer))
+                .toList();
         view.deliver(server, readers, mentions.announce(server, text.get(), null, readers).lines(line -> view.externalLine(channel, sender, line)));
         return readers;
     }
@@ -138,6 +145,13 @@ public final class ChatService {
                 .toList();
     }
 
+    /** What the player typed as the line shows it; those who may use emojis also get the emojis from outside, such as those of Discord. */
+    private Component parsed(ServerPlayer sender, String raw) {
+        Set<ChatCapability> capabilities = ChatPermissions.capabilitiesOf(sender);
+        Component text = parser.parse(raw, capabilities);
+        return capabilities.contains(ChatCapability.EMOJI) ? TextReplacements.replace(text, externalEmojis.pictures()) : text;
+    }
+
     private boolean deliver(ServerPlayer sender, ChannelDefinition channel, String raw,
                             BiFunction<Component, ServerPlayer, Component> lineOf, boolean emote) {
         if (held.isHeld(sender)) {
@@ -151,7 +165,7 @@ public final class ChatService {
         if (!channel.id().equals(ChannelDefinition.STAFF) && mutes.blocks(sender)) {
             return false;
         }
-        Component text = parser.parse(raw, ChatPermissions.capabilitiesOf(sender));
+        Component text = parsed(sender, raw);
         if (text.getString().isBlank()) {
             return false;
         }

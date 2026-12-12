@@ -19,6 +19,20 @@ class StyledWrapTest {
     }
 
     @Test
+    void linesComeOutAsOneComponentEach() {
+        Component text = Component.empty().append(Component.literal("aaa bbb ").withStyle(ChatFormatting.RED))
+                .append(Component.literal("ccc ddd").withStyle(ChatFormatting.BLUE));
+
+        var lines = StyledWrap.lines(text, 7);
+
+        assertEquals(2, lines.size());
+        assertEquals("aaa bbb", lines.get(0).getString());
+        assertEquals("ccc ddd", lines.get(1).getString());
+        assertTrue(lines.get(1).toFlatList().stream().filter(part -> part.getString().equals("ccc"))
+                .allMatch(part -> part.getStyle().getColor().getValue() == colorOf(ChatFormatting.BLUE)));
+    }
+
+    @Test
     void textThatFitsIsLeftAlone() {
         assertEquals("aaa bbb", StyledWrap.wrap(Component.literal("aaa bbb"), 20).getString());
     }

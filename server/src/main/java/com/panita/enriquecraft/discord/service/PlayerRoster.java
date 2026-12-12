@@ -2,6 +2,7 @@ package com.panita.enriquecraft.discord.service;
 
 import com.google.gson.JsonArray;
 import com.panita.enriquecraft.auth.service.HeldPlayers;
+import com.panita.enriquecraft.chat.service.AfkService;
 import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.service.BotPlayers;
 import com.panita.enriquecraft.core.message.Messenger;
@@ -36,13 +37,16 @@ public final class PlayerRoster {
     private final PlayerVisibility visibility;
     private final Messenger messenger;
     private final ProfileService profiles;
+    private final AfkService afk;
 
-    public PlayerRoster(PlayerInfos infos, HeldPlayers held, PlayerVisibility visibility, Messenger messenger, ProfileService profiles) {
+    public PlayerRoster(PlayerInfos infos, HeldPlayers held, PlayerVisibility visibility, Messenger messenger, ProfileService profiles,
+                        AfkService afk) {
         this.infos = infos;
         this.held = held;
         this.visibility = visibility;
         this.messenger = messenger;
         this.profiles = profiles;
+        this.afk = afk;
     }
 
     /** The players who are in the game as far as anyone can tell: not on the PIN screen and not hidden by a vanish mod. */
@@ -66,7 +70,7 @@ public final class PlayerRoster {
         return whitelisted(server, name).map(user -> {
             PlayerInfo info = infos.offline(user.id(), user.name());
             return new Answers.Info(info, false, OptionalInt.empty(), plain(user.name()),
-                    new Answers.Look(false, EmblemJson.of(profiles.emblemsOf(user.name()))),
+                    new Answers.Look(false, false, EmblemJson.of(profiles.emblemsOf(user.name()))),
                     PlayTimes.secondsOf(server.getWorldPath(LevelResource.PLAYER_STATS_DIR), user.id()));
         });
     }
@@ -83,11 +87,13 @@ public final class PlayerRoster {
     }
 
     private Answers.Look look(ServerPlayer player) {
-        return new Answers.Look(BotPlayers.is(player), EmblemJson.of(profiles.emblemsOf(player)));
+        return new Answers.Look(BotPlayers.is(player), afk.isAfk(player), EmblemJson.of(profiles.emblemsOf(player)));
     }
 
+    /** The line of a player; one who is AFK has all of it in the AFK color, as the rank they show in chat is. */
     private JsonArray line(ServerPlayer player) {
-        return DisplayRuns.of(messenger.format(Message.plain(DiscordMessages.Players.ENTRY), player));
+        Component line = messenger.format(Message.plain(DiscordMessages.Players.ENTRY), player);
+        return DisplayRuns.of(afk.isAfk(player) ? afk.shade(line) : line);
     }
 
     private static JsonArray plain(String name) {

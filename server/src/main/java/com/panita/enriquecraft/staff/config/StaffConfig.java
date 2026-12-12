@@ -18,6 +18,7 @@ public final class StaffConfig implements ModConfig {
     public final ConfigValue<Integer> maxDeathRecordsPerPlayer;
 
     public final ConfigValue<Integer> wandCooldownSeconds;
+    public final ConfigValue<Integer> wandLoreWidth;
     public final ConfigValue<Boolean> wandPlaySound;
     public final ConfigValue<String> wandSoundMute;
     public final ConfigValue<String> wandSoundUnmute;
@@ -37,6 +38,8 @@ public final class StaffConfig implements ModConfig {
                 "How many death inventories are kept for each player. When there are more, the oldest are deleted.");
         wandCooldownSeconds = builder.intRange("wands.cooldownSeconds", 1, 0, 60,
                 "How long a staff member waits between two uses of a wand. 0 turns the wait off.");
+        wandLoreWidth = builder.intRange("wands.loreWidth", 40, 16, 120,
+                "The characters of a line of the description in the tooltip of a wand; a longer description goes on more lines.");
         wandPlaySound = builder.bool("wands.playSound", true,
                 "Plays a sound where a player was hit when a wand does its job, so the players nearby notice it. Each thing a wand does has\n"
                         + "its own sound, set under wands.sound.");

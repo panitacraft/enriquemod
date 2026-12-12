@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WandItemsTest {
 
+    private static final int LORE_WIDTH = 30;
+
     @TempDir
     Path directory;
 
@@ -28,7 +30,7 @@ class WandItemsTest {
 
     @BeforeEach
     void createWands() {
-        wands = new WandItems(MinecraftTestSupport.menuFactory(directory));
+        wands = new WandItems(MinecraftTestSupport.menuFactory(directory), () -> LORE_WIDTH);
     }
 
     @Test
@@ -57,10 +59,22 @@ class WandItemsTest {
 
         assertEquals("Varita de voz", stack.get(DataComponents.CUSTOM_NAME).getString());
         List<Component> lore = stack.get(DataComponents.LORE).lines();
-        assertEquals(2, lore.size());
-        assertTrue(lore.get(0).getString().contains("silenciarlo"));
-        assertTrue(lore.get(0).getString().contains("devolverle la voz"), "it says it toggles");
-        assertTrue(lore.get(1).getString().contains("staff"));
+        String description = lore.subList(0, lore.size() - 1).stream().map(Component::getString).collect(java.util.stream.Collectors.joining(" "));
+        assertTrue(description.contains("silenciarlo"));
+        assertTrue(description.contains("devolverle la voz"), "it says it toggles");
+        assertTrue(lore.get(lore.size() - 1).getString().contains("staff"));
+    }
+
+    @Test
+    void theDescriptionIsBrokenIntoShortLinesThatKeepTheirColor() {
+        List<Component> lore = wands.create(StaffWand.PVP).get(DataComponents.LORE).lines();
+
+        assertTrue(lore.size() > 2, "a long description takes several lines");
+        for (Component line : lore) {
+            assertTrue(line.getString().length() <= LORE_WIDTH, line.getString());
+        }
+        assertTrue(lore.subList(0, lore.size() - 1).stream().allMatch(line -> line.toFlatList().stream()
+                .filter(part -> !part.getString().isEmpty()).allMatch(part -> part.getStyle().getColor() != null)));
     }
 
     @Test

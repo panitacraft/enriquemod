@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * The crafting table behind the PIN keypad of players without the client companion. It is display only:
@@ -25,11 +26,17 @@ final class PinKeypadMenu extends AbstractContainerMenu {
     private final SimpleContainer container = new SimpleContainer(PinKeypadLayout.SIZE);
     private final PinKeys keys;
     private final Runnable onRemoved;
+    private final Consumer<Player> resync;
 
     PinKeypadMenu(int containerId, PinKeys keys, Runnable onRemoved) {
+        this(containerId, keys, onRemoved, PinKeypadMenu::resyncInventory);
+    }
+
+    PinKeypadMenu(int containerId, PinKeys keys, Runnable onRemoved, Consumer<Player> resync) {
         super(MenuType.CRAFTING, containerId);
         this.keys = keys;
         this.onRemoved = onRemoved;
+        this.resync = resync;
         for (int slot = 0; slot < PinKeypadLayout.SIZE; slot++) {
             addSlot(new Slot(container, slot, 0, 0) {
                 @Override
@@ -97,6 +104,17 @@ final class PinKeypadMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
+        resync.accept(player);
         onRemoved.run();
+    }
+
+    /**
+     * The client maps 36 of the 46 slots it was sent onto its own inventory, so closing the keypad leaves it showing the keys instead
+     * of the items. The server never touched the real inventory; only what the client draws has to be sent again.
+     */
+    private static void resyncInventory(Player player) {
+        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection.isAcceptingMessages()) {
+            serverPlayer.inventoryMenu.sendAllDataToRemote();
+        }
     }
 }

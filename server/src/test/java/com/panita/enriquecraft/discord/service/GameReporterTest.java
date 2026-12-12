@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameReporterTest {
@@ -293,6 +294,27 @@ class GameReporterTest {
 
         reporter.coordinates(JAVI, "X: 10 Y: 64 Z: -20 (Overworld)");
 
+        assertTrue(sent.isEmpty());
+    }
+
+    @Test
+    void reportsAWaypointOnlyToABotThatOffersItAndSaysWhetherItDid() {
+        reporter.ready(JAVI);
+        sent.clear();
+
+        assertFalse(reporter.waypoint(JAVI, "Base - X: 1 Z: 2 (Nether)"));
+        assertTrue(sent.isEmpty());
+
+        offered = Set.of("waypoint");
+        assertTrue(reporter.waypoint(JAVI, "Base - X: 1 Z: 2 (Nether)"));
+        assertEquals(List.of(event(EventKind.WAYPOINT, Optional.of(JAVI), Optional.of("Base - X: 1 Z: 2 (Nether)"), Optional.empty())), sent);
+    }
+
+    @Test
+    void aWaypointOfAPlayerWhoWasNeverReadyIsNotReported() {
+        offered = Set.of("waypoint");
+
+        assertFalse(reporter.waypoint(JAVI, "Base - X: 1 Z: 2"));
         assertTrue(sent.isEmpty());
     }
 
