@@ -34,6 +34,10 @@ public final class ProfileMessages {
         public static final String FIELD_DEATHS = "<white>Muertes:";
         public static final String FIELD_TEAM = "<white>Equipo:";
         public static final String TEAM_DETAIL = "ver el equipo";
+        public static final String BASE_TO_NETHER = "ver la base en el Nether";
+        public static final String BASE_TO_OVERWORLD = "ver la base en el Overworld";
+        public static final String BASE_COPY = "copiar las coordenadas";
+        public static final String BASE_COPIED = "Coordenadas copiadas.";
         public static final String FIELD_BASE = "<white>Ubicación de la base:";
         public static final String FIELD_LOCATION = "<white>Ubicación actual:";
         public static final String FIELD_PRANK = "<white>Nivel de Pranks:";
@@ -90,6 +94,8 @@ public final class ProfileMessages {
         public static final String HEADING_ABOUT = "<gold><bold>Sobre mí";
         public static final String HEADING_GAME = "<gold><bold>En el juego";
         public static final String TEAM_VIEW = "Ver equipo";
+        public static final String BASE_TO_NETHER = "Base en el Nether";
+        public static final String BASE_TO_OVERWORLD = "Base en el Overworld";
         public static final String HUB_HINT = "<gray>Elige qué quieres cambiar. Pasa el cursor por un botón para ver lo que tiene ahora.";
         public static final String HUB_TEXTS = "Pronombres y descripción";
         public static final String HUB_BASE = "Ubicación";

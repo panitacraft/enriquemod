@@ -37,10 +37,12 @@ public final class ProfileMenus {
     private final ProfileSubjects subjects;
     private final ProfileEdits edits;
     private final ProfileDialogs dialogs;
+    private final BaseSwapView baseSwap;
 
     public ProfileMenus(UiService ui, ProfileService profiles, ProfileRefresher refresher, ProfileView view, EmblemTooltip tooltip,
                         ProfileConfig config, Messenger messenger, OpenMenus openMenus, ProfileSubjects subjects,
-                        ProfileDetailsService details, LocatorBarService locatorBar, DialogService dialogService) {
+                        ProfileDetailsService details, LocatorBarService locatorBar, DialogService dialogService, BaseSwapView baseSwap) {
+        this.baseSwap = baseSwap;
         this.ui = ui;
         this.profiles = profiles;
         this.refresher = refresher;
@@ -51,7 +53,7 @@ public final class ProfileMenus {
         this.openMenus = openMenus;
         this.subjects = subjects;
         this.edits = new ProfileEdits(profiles, details, locatorBar, view);
-        this.dialogs = new ProfileDialogs(dialogService, tooltip, edits, details, profiles, config, ui.factory());
+        this.dialogs = new ProfileDialogs(dialogService, tooltip, edits, details, profiles, config, ui.factory(), baseSwap);
     }
 
     /**
@@ -102,6 +104,10 @@ public final class ProfileMenus {
 
     UiService ui() {
         return ui;
+    }
+
+    BaseSwapView baseSwap() {
+        return baseSwap;
     }
 
     ProfileSubjects subjects() {

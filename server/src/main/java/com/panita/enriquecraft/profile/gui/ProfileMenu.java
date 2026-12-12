@@ -13,6 +13,7 @@ import com.panita.enriquecraft.core.ui.PlayerModels;
 import com.panita.enriquecraft.core.ui.UiBuilder;
 import com.panita.enriquecraft.core.ui.UiMenu;
 import com.panita.enriquecraft.profile.data.ProfileDetails;
+import com.panita.enriquecraft.profile.message.BaseDisplay;
 import com.panita.enriquecraft.profile.message.BirthdayView;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.service.EmblemView;
@@ -55,6 +56,8 @@ final class ProfileMenu extends UiMenu {
     private final ProfileMenus menus;
     private final Optional<String> target;
     private boolean editing;
+    // Whether the base is shown as its equivalent in the other dimension; flipped by a click on it
+    private boolean baseSwapped;
     // The description field of the edit view, kept while the screen is described so the save button can confirm the form
     private UiElement.TextArea bioArea;
 
@@ -296,7 +299,7 @@ final class ProfileMenu extends UiMenu {
             lines.add(new UiElement.Spacer());
         });
         lines.add(label(white(ProfileMessages.Menu.FIELD_BASE)));
-        lines.add(label(baseValue(subject.details())));
+        lines.add(baseElement(builder, subject.details()));
         if (editing) {
             lines.add(baseControls(builder));
         }
@@ -375,17 +378,35 @@ final class ProfileMenu extends UiMenu {
                 .with("dimension", CoordinateView.dimension(at.dimension()))));
     }
 
-    /** The base as the block it is on, which a click copies, and its dimension; or that there is none. */
+    /** The base as the block it is on, or as its equivalent in the other dimension after a click; or that there is none. */
     Component baseValue(ProfileDetails details) {
         return baseValue(details, VALUE_COLOR);
     }
 
     /** The same, with the position in the color of the other values of the screen it is shown in; it keeps its click that copies it. */
     Component baseValue(ProfileDetails details, int color) {
-        return details.base().map(base -> factory().text(Message.plain(ProfileMessages.Menu.BASE_VALUE)
-                        .with("position", CoordinateView.position(base.x(), base.y(), base.z()).copy().withColor(color))
-                        .with("dimension", CoordinateView.dimension(base.dimension()))))
-                .orElseGet(this::none);
+        return details.base().map(base -> menus.baseSwap().value(base, baseSwapped, color)).orElseGet(this::none);
+    }
+
+    /** The base, which swaps between the Overworld and the Nether when clicked; plain text when there is none or it has no equivalent. */
+    private UiElement baseElement(UiBuilder builder, ProfileDetails details) {
+        if (details.base().isPresent() && BaseDisplay.canSwap(details.base().get())) {
+            return menus.baseSwap().button(builder, details.base().get(), baseSwapped, VALUE_COLOR, () -> {
+                baseSwapped = !baseSwapped;
+                refresh();
+            });
+        }
+        return label(baseValue(details));
+    }
+
+    /** Whether the base is shown in the other dimension. */
+    boolean baseSwapped() {
+        return baseSwapped;
+    }
+
+    /** Shows the base in the other dimension, or back; for the dialog, whose button cannot redraw by itself. */
+    void swapBase() {
+        baseSwapped = !baseSwapped;
     }
 
     private static List<Component> bioLines(String bio, int width) {

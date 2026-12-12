@@ -11,6 +11,7 @@ import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.ui.PlayerHeads;
 import com.panita.enriquecraft.profile.config.ProfileConfig;
 import com.panita.enriquecraft.profile.data.ProfileDetails;
+import com.panita.enriquecraft.profile.message.BaseDisplay;
 import com.panita.enriquecraft.profile.message.BirthdayView;
 import com.panita.enriquecraft.profile.message.EmblemTooltip;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
@@ -51,6 +52,7 @@ final class ProfileDialogs {
 
     private static final String CLOSE = "close";
     private static final String TEAM = "team";
+    private static final String BASE_SWAP = "base_swap";
     private static final String EDIT = "edit";
     private static final String DONE = "done";
     private static final String BACK = "back";
@@ -77,9 +79,11 @@ final class ProfileDialogs {
     private final ProfileService profiles;
     private final ProfileConfig config;
     private final MenuFactory factory;
+    private final BaseSwapView baseSwap;
 
     ProfileDialogs(DialogService dialogs, EmblemTooltip tooltip, ProfileEdits edits, ProfileDetailsService details,
-                   ProfileService profiles, ProfileConfig config, MenuFactory factory) {
+                   ProfileService profiles, ProfileConfig config, MenuFactory factory, BaseSwapView baseSwap) {
+        this.baseSwap = baseSwap;
         this.dialogs = dialogs;
         this.tooltip = tooltip;
         this.edits = edits;
@@ -123,6 +127,9 @@ final class ProfileDialogs {
         menu.locationValue(subject, VALUE_COLOR).ifPresent(location -> game.add(line(ProfileMessages.Menu.FIELD_LOCATION, location)));
         spec.body(join(game));
         team.ifPresent(badge -> spec.button(new DialogButton(TEAM, factory.text(ProfileMessages.Dialogs.TEAM_VIEW))));
+        // A click on text cannot be answered here, so showing the base in the other dimension is a button
+        subject.details().base().filter(BaseDisplay::canSwap)
+                .ifPresent(base -> spec.button(baseSwap.dialogButton(BASE_SWAP, base, menu.baseSwapped())));
         DialogButton close = new DialogButton(CLOSE, factory.text(ProfileMessages.Edit.DIALOG_CLOSE));
         if (menu.isSelf()) {
             // Edit and close stay at the bottom, in view; Escape presses the second
@@ -133,6 +140,9 @@ final class ProfileDialogs {
         return dialogs.show(player, spec.build(), (viewer, button, values) -> {
             if (EDIT.equals(button)) {
                 menu.edit(true);
+                show(viewer, menu);
+            } else if (BASE_SWAP.equals(button)) {
+                menu.swapBase();
                 show(viewer, menu);
             } else if (TEAM.equals(button)) {
                 team.ifPresent(badge -> profiles.teams().open(viewer, badge.id(), menu));
