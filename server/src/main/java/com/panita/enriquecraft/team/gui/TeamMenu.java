@@ -103,19 +103,19 @@ final class TeamMenu extends UiMenu {
                 new UiElement.Row(List.of(new UiElement.Detail(menus.tooltip().icon(emblem), Component.empty(), List.of()))),
                 new UiElement.Spacer(),
                 new UiElement.Row(List.of(new UiElement.Column(identity(builder, team, prank), UiElement.Align.START))))));
-        // The description is under the header, across the whole screen, so the header stays short and the players keep room
-        if (!team.description().isBlank()) {
-            body.add(new UiElement.Note(menus.tooltip().note(team.description())));
-        }
         body.add(new UiElement.Divider());
         body.addAll(members(builder, team));
         body.add(controls(builder));
         return new UiElement.Column(body);
     }
 
-    /** The prank level and the base; the name is the title of the screen. */
+    /** The description, then the prank level and the base, lined up as text; the name is the title of the screen. */
     private List<UiElement> identity(UiBuilder builder, Team team, EmblemView prank) {
         List<UiElement> lines = new ArrayList<>();
+        if (!team.description().isBlank()) {
+            lines.add(new UiElement.Note(menus.tooltip().note(team.description())));
+            lines.add(new UiElement.Spacer());
+        }
         lines.add(label(white(TeamMessages.View.FIELD_PRANK)));
         lines.add(label(menus.tooltip().title(prank)));
         // The base swaps between the Overworld and the Nether when clicked, as a player's does in their profile

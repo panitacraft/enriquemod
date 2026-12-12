@@ -22,7 +22,7 @@ import java.util.List;
 
 /**
  * A base on a screen, which swaps between the Overworld and its equivalent in the Nether when it is clicked, and back. A screen of the
- * client companion draws it as a button (left click swaps, right click copies what is shown); a dialog, which a click on text cannot
+ * client companion draws it as plain text that can be pressed (left click swaps, right click copies what is shown); a dialog, which a click on text cannot
  * answer, has a button beside it. Whether the Nether is shown is the state of the screen that holds the base. Shared by the profile of a
  * player and the screen of a team.
  */
@@ -52,7 +52,7 @@ public final class BaseSwapView {
      */
     public UiElement.Button button(UiBuilder builder, ProfileDetails.Base base, boolean swapped, int color, Runnable swap) {
         String target = BaseDisplay.next(base, swapped).equals(Level.NETHER) ? ProfileMessages.Menu.BASE_TO_NETHER : ProfileMessages.Menu.BASE_TO_OVERWORLD;
-        return builder.button(ButtonRole.NONE, ItemStack.EMPTY, value(base, swapped, color),
+        return builder.button(ButtonRole.TEXT, ItemStack.EMPTY, value(base, swapped, color),
                 List.of(ClickHints.left(factory, target), ClickHints.right(factory, ProfileMessages.Menu.BASE_COPY)), click -> {
                     if (click.isLeft()) {
                         swap.run();
