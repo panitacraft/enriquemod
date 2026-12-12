@@ -7,23 +7,30 @@ import com.panita.enriquecraft.chat.service.ChatHeads;
 import com.panita.enriquecraft.chat.service.ChatService;
 import com.panita.enriquecraft.chat.service.IgnoreService;
 import com.panita.enriquecraft.chat.service.PingSounds;
+import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.core.art.InlineArts;
+import com.panita.enriquecraft.core.dialog.DialogService;
 import com.panita.enriquecraft.core.framework.data.WorldData;
 import com.panita.enriquecraft.core.framework.inject.ServiceRegistry;
 import com.panita.enriquecraft.core.framework.module.EnriquecraftModule;
 import com.panita.enriquecraft.core.message.Messenger;
 import com.panita.enriquecraft.core.service.ConfiguredSounds;
+import com.panita.enriquecraft.core.ui.UiService;
 import com.panita.enriquecraft.moderation.service.MuteService;
+import com.panita.enriquecraft.profile.gui.ProfileMenus;
+import com.panita.enriquecraft.profile.message.EmblemTooltip;
 import com.panita.enriquecraft.profile.service.EmblemPlaceholders;
 import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.team.config.TeamConfig;
 import com.panita.enriquecraft.team.data.Teams;
+import com.panita.enriquecraft.team.gui.TeamMenus;
 import com.panita.enriquecraft.team.message.TeamChatView;
 import com.panita.enriquecraft.team.message.TeamMessages;
 import com.panita.enriquecraft.team.message.TeamView;
 import com.panita.enriquecraft.team.service.TeamChat;
 import com.panita.enriquecraft.team.service.TeamEmblems;
+import com.panita.enriquecraft.team.service.TeamProfiles;
 import com.panita.enriquecraft.team.service.TeamService;
 
 import java.util.Optional;
@@ -62,9 +69,15 @@ public final class TeamModule implements EnriquecraftModule {
                 services.get(MuteService.class), services.get(IgnoreService.class), services.get(PingSounds.class), new ConfiguredSounds(), config);
         services.get(RoutedChannels.class).register(chat);
 
+        TeamView view = new TeamView(messenger);
+        TeamMenus menus = new TeamMenus(services.get(UiService.class), teams, emblems, profiles, services.get(EmblemTooltip.class),
+                services.get(ProfileMenus.class), services.get(SkinMemory.class), services.get(DialogService.class), view);
+        profiles.useTeams(new TeamProfiles(teams, emblems, profiles, menus));
+
         services.register(TeamService.class, teams);
         services.register(TeamEmblems.class, emblems);
         services.register(TeamChat.class, chat);
-        services.register(TeamView.class, new TeamView(messenger));
+        services.register(TeamView.class, view);
+        services.register(TeamMenus.class, menus);
     }
 }

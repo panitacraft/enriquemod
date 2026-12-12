@@ -23,6 +23,9 @@ public final class TeamMessages {
         public static final String SET_PRANK_DESCRIPTION = "Cambia el nivel de prank de un equipo";
         public static final String SET_BASE_DESCRIPTION = "Define o quita la base de un equipo, en el Overworld";
         public static final String CHAT_DESCRIPTION = "Envía un mensaje al chat de tu equipo sin cambiar de canal";
+        public static final String TEAMS_DESCRIPTION = "Muestra los equipos del servidor";
+        public static final String TEAMS_VIEW_DESCRIPTION = "Muestra un equipo: su nombre, emblema, descripción, nivel de prank y miembros";
+        public static final String TEAMS_LIST_DESCRIPTION = "Lista los equipos del servidor";
 
         private Command() {
         }
@@ -74,6 +77,20 @@ public final class TeamMessages {
         public static final String LIST_EMPTY = "Todavía no hay equipos.";
 
         private Info() {
+        }
+    }
+
+    /** The screen that shows a team in full, to every player. */
+    public static final class View {
+        public static final String FIELD_PRANK = "<white>Nivel de Pranks:";
+        /** {count} is how many players the team has. */
+        public static final String MEMBERS = "<white>Miembros ({count}):";
+        public static final String NO_MEMBERS = "<dark_gray>Todavía no tiene miembros";
+        public static final String ONLINE = "<green>En línea";
+        public static final String OFFLINE = "<gray>Desconectado";
+        public static final String MEMBER_PROFILE = "ver su perfil";
+
+        private View() {
         }
     }
 
