@@ -14,7 +14,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.server.permissions.PermissionLevel;
 
 /**
- * {@code /staff team set color <team> <#rrggbb>}: changes the color of the team in its chat.
+ * {@code /staff team set color <team> <#rrggbb>}: changes the color of the team in its chat. The color is read as the rest of the line, since a word argument does not take the hash.
  */
 @CommandSpec(name = "color", parent = SetSubcommand.class, description = TeamMessages.Command.SET_COLOR_DESCRIPTION, access = PermissionLevel.GAMEMASTERS)
 public final class SetColorSubcommand implements ModCommand {
@@ -31,7 +31,7 @@ public final class SetColorSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(TeamArgument.id(teams).then(Commands.argument(COLOR_ARGUMENT, StringArgumentType.word()).executes(context -> {
+        builder.then(TeamArgument.id(teams).then(Commands.argument(COLOR_ARGUMENT, StringArgumentType.greedyString()).executes(context -> {
             String id = TeamArgument.read(context);
             switch (teams.colorize(id, StringArgumentType.getString(context, COLOR_ARGUMENT))) {
                 case DONE -> {
