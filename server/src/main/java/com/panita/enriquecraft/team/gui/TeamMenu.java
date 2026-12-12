@@ -27,7 +27,8 @@ import java.util.Optional;
 
 /**
  * A team in full, for any player: its emblem and name, its prank level and description, and its players, each one a card that opens
- * their profile. The client companion's screen has the emblem large with the facts beside it and the players below; players without it
+ * their profile. The client companion's screen has two columns on top (the emblem and the description), two below them (the prank level
+ * and the base) and the players under those; players without it
  * see the same facts as a dialog ({@link TeamDialog}). The data is read again on every redraw. The base of the team, in the Overworld,
  * swaps to its equivalent in the Nether when it is clicked, and back.
  */
@@ -99,28 +100,35 @@ final class TeamMenu extends UiMenu {
 
         List<UiElement> body = new ArrayList<>();
         body.add(new UiElement.Spacer());
+        // Two columns: the emblem and the description
+        List<UiElement> top = new ArrayList<>();
+        top.add(new UiElement.Row(List.of(new UiElement.Detail(menus.tooltip().icon(emblem), Component.empty(), List.of()))));
+        if (!team.description().isBlank()) {
+            top.add(new UiElement.Spacer());
+            top.add(new UiElement.Row(List.of(new UiElement.Column(List.of(new UiElement.Note(menus.tooltip().note(team.description()))), UiElement.Align.START))));
+        }
+        body.add(new UiElement.Row(top));
+        body.add(new UiElement.Spacer());
+        // Two columns again below: the prank level and the base
         body.add(new UiElement.Row(List.of(
-                new UiElement.Row(List.of(new UiElement.Detail(menus.tooltip().icon(emblem), Component.empty(), List.of()))),
-                new UiElement.Spacer(),
-                new UiElement.Row(List.of(new UiElement.Column(identity(builder, team, prank), UiElement.Align.START))))));
+                new UiElement.Column(prankColumn(prank), UiElement.Align.START),
+                new UiElement.Divider(),
+                new UiElement.Column(baseColumn(builder, team), UiElement.Align.START))));
         body.add(new UiElement.Divider());
         body.addAll(members(builder, team));
         body.add(controls(builder));
         return new UiElement.Column(body);
     }
 
-    /** The description, then the prank level and the base, lined up as text; the name is the title of the screen. */
-    private List<UiElement> identity(UiBuilder builder, Team team, EmblemView prank) {
+    /** The prank level of the team. */
+    private List<UiElement> prankColumn(EmblemView prank) {
+        return List.of(label(white(TeamMessages.View.FIELD_PRANK)), label(menus.tooltip().title(prank)));
+    }
+
+    /** The base, which swaps between the Overworld and the Nether when clicked, as a player's does in their profile; nothing without one. */
+    private List<UiElement> baseColumn(UiBuilder builder, Team team) {
         List<UiElement> lines = new ArrayList<>();
-        if (!team.description().isBlank()) {
-            lines.add(new UiElement.Note(menus.tooltip().note(team.description())));
-            lines.add(new UiElement.Spacer());
-        }
-        lines.add(label(white(TeamMessages.View.FIELD_PRANK)));
-        lines.add(label(menus.tooltip().title(prank)));
-        // The base swaps between the Overworld and the Nether when clicked, as a player's does in their profile
         menus.baseOf(team).ifPresent(base -> {
-            lines.add(new UiElement.Spacer());
             lines.add(label(white(ProfileMessages.Menu.FIELD_BASE)));
             lines.add(BaseDisplay.canSwap(base) ? menus.baseSwap().button(builder, base, baseSwapped, BASE_COLOR, () -> {
                 baseSwapped = !baseSwapped;

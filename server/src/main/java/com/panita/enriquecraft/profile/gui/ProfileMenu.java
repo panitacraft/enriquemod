@@ -295,7 +295,8 @@ final class ProfileMenu extends UiMenu {
         menus.teams().teamOf(subject.name()).ifPresent(team -> {
             menus.tooltip().announce(viewer(), List.of(team.emblem()));
             lines.add(label(white(ProfileMessages.Menu.FIELD_TEAM)));
-            lines.add(teamButton(builder, team));
+            // The team cannot be changed here, so the edit view shows it as text and not as something to press
+            lines.add(editing ? label(teamText(team)) : teamButton(builder, team));
             lines.add(new UiElement.Spacer());
         });
         lines.add(label(white(ProfileMessages.Menu.FIELD_BASE)));
@@ -325,6 +326,12 @@ final class ProfileMenu extends UiMenu {
             }));
         }
         return lines;
+    }
+
+    /** The team as its emblem and its name in its color, with the tooltip of the emblem. */
+    private Component teamText(TeamDirectory.Badge team) {
+        return Component.empty().append(menus.tooltip().picture(team.emblem())).append(Component.literal(" "))
+                .append(Component.literal(team.name()).withColor(team.color()));
     }
 
     /** The team as a button with its emblem, which opens the team. */
