@@ -158,7 +158,7 @@ public final class EmojiPicker {
             graphics.outline(buttonX(), buttonY(), BUTTON, BUTTON, 0xFF777777);
             graphics.text(font, glyph(emojis.get(0)), buttonX() + 1, buttonY() + 2, 0xFFFFFFFF);
             if (overButton(mouseX, mouseY) && !open) {
-                graphics.setTooltipForNextFrame(Component.translatable("enriquecraft.emoji.button"), mouseX, mouseY);
+                tooltip(graphics, font, Component.translatable("enriquecraft.emoji.button"), mouseX, mouseY);
             }
             if (open) {
                 drawPanel(graphics, font, emojis, mouseX, mouseY);
@@ -169,11 +169,12 @@ public final class EmojiPicker {
             graphics.fill(panelX(), panelY(), panelX() + PANEL_WIDTH, panelY() + PANEL_HEIGHT, 0xE0101010);
             graphics.outline(panelX(), panelY(), PANEL_WIDTH, PANEL_HEIGHT, 0xFF555555);
             int hovered = emojiAt(mouseX, mouseY);
+            // The last row is not always full; what is left of it is simply not drawn
             for (int row = 0; row < ROWS; row++) {
                 for (int column = 0; column < COLUMNS; column++) {
                     int index = (firstRow + row) * COLUMNS + column;
                     if (index >= emojis.size()) {
-                        return;
+                        break;
                     }
                     int x = panelX() + PADDING + column * CELL;
                     int y = panelY() + PADDING + row * CELL;
@@ -188,8 +189,21 @@ public final class EmojiPicker {
                 }
             }
             if (hovered >= 0) {
-                graphics.setTooltipForNextFrame(Component.literal(":" + emojis.get(hovered).name() + ":"), mouseX, mouseY);
+                tooltip(graphics, font, Component.literal(":" + emojis.get(hovered).name() + ":"), mouseX, mouseY);
             }
+        }
+
+        /**
+         * A tooltip drawn here: the game's own is put together before this screen's extra drawing runs, so one asked for from here is
+         * never shown.
+         */
+        private void tooltip(GuiGraphicsExtractor graphics, Font font, Component text, int mouseX, int mouseY) {
+            int width = font.width(text);
+            int x = Math.max(2, Math.min(mouseX + 8, screen.width - width - 6));
+            int y = Math.max(2, mouseY - 16);
+            graphics.fill(x - 3, y - 3, x + width + 3, y + font.lineHeight + 3, 0xF0100010);
+            graphics.outline(x - 3, y - 3, width + 6, font.lineHeight + 6, 0xFF5000A0);
+            graphics.text(font, text, x, y, 0xFFFFFFFF);
         }
 
         /** The one glyph of the font of the picture; it draws nothing until the picture is loaded. */
