@@ -101,6 +101,29 @@ class EmblemResolverTest {
     }
 
     @Test
+    void anEmblemARuleKeepsFromThePlayerIsNeitherShownNorOffered() {
+        ModProfile held = profile(emblem("enrique6_team_lions", EmblemCategory.LOCAL_EMBLEM, 1), emblem("hero", EmblemCategory.EMBLEM, 2));
+
+        PlayerEmblems emblems = resolver.resolve(held, Optional.empty(), Optional.empty(), id -> !id.startsWith("enrique6_team_"));
+
+        assertEquals(List.of("hero"), ids(emblems.selectable()));
+        assertEquals(List.of("hero"), ids(emblems.chosen()));
+        // One a player chose before the rule applied drops out too
+        assertEquals(List.of("hero"), ids(resolver.resolve(held, Optional.of(List.of("enrique6_team_lions", "hero")), Optional.empty(),
+                id -> !id.startsWith("enrique6_team_")).chosen()));
+    }
+
+    @Test
+    void anEmblemTheApiKnowsNothingOfIsShownAsTextWithTheLookOfTheConfig() {
+        EmblemView view = resolver.fallbackView("enrique6_team_lions", "Los Leones", Optional.of("Cazan"));
+
+        assertEquals("enrique6_team_lions", view.id());
+        assertEquals("Los Leones", view.title());
+        assertEquals(Optional.empty(), view.iconUrl());
+        assertEquals(new EmblemLook("○", "gray"), view.look());
+    }
+
+    @Test
     void theStaffEmblemIsChosenLikeAnyOther() {
         PlayerEmblems emblems = resolve(profile(
                 emblem("enriquecraft6_staff", EmblemCategory.LOCAL_EMBLEM, 1),
