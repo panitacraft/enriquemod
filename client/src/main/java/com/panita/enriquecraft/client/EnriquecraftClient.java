@@ -12,6 +12,7 @@ import com.panita.enriquecraft.discord.network.EmojiListS2C;
 import com.panita.enriquecraft.discord.network.MediaOpenS2C;
 import com.panita.enriquecraft.discord.network.MediaPreviewS2C;
 import com.panita.enriquecraft.core.network.ClientFeature;
+import com.panita.enriquecraft.core.network.CopyTextS2C;
 import com.panita.enriquecraft.core.network.HelloC2S;
 import com.panita.enriquecraft.core.network.InlineArtS2C;
 import com.panita.enriquecraft.core.network.NetworkProtocol;
@@ -32,7 +33,7 @@ public final class EnriquecraftClient implements ClientModInitializer {
 
     /** The enhancements this client implements; grows as each one is added. */
     private static final Set<ClientFeature> SUPPORTED = EnumSet.of(ClientFeature.CUSTOM_UI, ClientFeature.MEDIA_PREVIEW, ClientFeature.SCREENSHOT_SHARE,
-            ClientFeature.INLINE_ART, ClientFeature.EMOJI_PICKER);
+            ClientFeature.INLINE_ART, ClientFeature.EMOJI_PICKER, ClientFeature.CLIPBOARD);
 
     @Override
     public void onInitializeClient() {
@@ -46,6 +47,7 @@ public final class EnriquecraftClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(InlineArtS2C.TYPE, (payload, context) -> InlineArtTextures.expect(payload.id(), payload.url()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> InlineArtTextures.tick());
         EmojiPicker.register();
+        ClientPlayNetworking.registerGlobalReceiver(CopyTextS2C.TYPE, (payload, context) -> context.client().execute(() -> context.client().keyboardHandler.setClipboard(payload.text())));
         ClientPlayNetworking.registerGlobalReceiver(EmojiListS2C.TYPE, (payload, context) -> context.client().execute(() -> GuildEmojis.set(payload)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             MediaImages.clear();

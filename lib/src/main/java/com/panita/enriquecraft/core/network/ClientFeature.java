@@ -25,7 +25,10 @@ public enum ClientFeature {
     INLINE_ART("inline_art"),
 
     /** A button in the chat that lists the custom emojis of the Discord server and writes the one picked in the message. */
-    EMOJI_PICKER("emoji_picker");
+    EMOJI_PICKER("emoji_picker"),
+
+    /** Puts the text of a command the player ran (their coordinates) in the clipboard, where everyone else gets a line to click. */
+    CLIPBOARD("clipboard");
 
     private final String id;
 

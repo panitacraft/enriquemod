@@ -18,6 +18,7 @@ import com.panita.enriquecraft.core.message.TpsView;
 import com.panita.enriquecraft.core.message.channel.BossBarChannel;
 import com.panita.enriquecraft.core.message.channel.TitleChannel;
 import com.panita.enriquecraft.core.network.ClientCapabilities;
+import com.panita.enriquecraft.core.service.ClipboardCopier;
 import com.panita.enriquecraft.core.service.HelpService;
 import com.panita.enriquecraft.core.service.ServerInfoService;
 import com.panita.enriquecraft.core.service.TpsMonitor;
@@ -54,6 +55,7 @@ public final class CoreModule implements EnriquecraftModule {
         MenuFactory menuFactory = new MenuFactory(formatter);
         services.register(MenuFactory.class, menuFactory);
         services.register(ClientCapabilities.class, capabilities);
+        services.register(ClipboardCopier.class, new ClipboardCopier(capabilities));
         services.register(InlineArts.class, new InlineArts(capabilities));
         ChatPrompts chatPrompts = new ChatPrompts(messenger);
         services.register(ChatPrompts.class, chatPrompts);

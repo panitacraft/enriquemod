@@ -180,6 +180,30 @@ public final class ChatMessages {
         }
     }
 
+    public static final class Coordinates {
+        public static final String NETHER_DESCRIPTION = "Convierte tus coordenadas entre el Overworld y el Nether";
+        public static final String COPY_DESCRIPTION = "Copia tu ubicación actual";
+
+        /** A position on the horizontal axes, which is what a conversion between dimensions changes. {x} and {z} are its numbers. */
+        public static final String POSITION_XZ = "<aqua>X:</aqua> <white>{x}</white> <aqua>Z:</aqua> <white>{z}</white>";
+        /** A full position. {x}, {y} and {z} are its numbers. */
+        public static final String POSITION_XYZ = "<aqua>X:</aqua> <white>{x}</white> <aqua>Y:</aqua> <white>{y}</white> <aqua>Z:</aqua> <white>{z}</white>";
+        /** Shown when pointing at a position that a click copies. */
+        public static final String COPY_HINT = "<gray>Haz clic para copiar</gray>";
+
+        /** {from} and {to} are the dimensions, {origin} the position as it was and {result} the converted one, which a click copies. */
+        public static final String CONVERTED = "{from} {origin} <dark_gray>»</dark_gray> {to} {result}";
+        public static final String WRONG_DIMENSION = "Solo puedes convertir coordenadas en el Overworld y en el Nether.";
+
+        /** Sent to a player whose client copied their position. {position} is it and {dimension} the dimension they are in. */
+        public static final String COPIED = "<gray>Tu ubicación se ha copiado al portapapeles: {position} (<aqua>{dimension}</aqua>)</gray>";
+        /** Sent to a player whose client cannot copy by itself; {position} is the part a click copies. */
+        public static final String CLICK_TO_COPY = "<gray>Tu ubicación es {position} (<aqua>{dimension}</aqua>). <aqua>Haz clic en las coordenadas para copiarlas.</aqua></gray>";
+
+        private Coordinates() {
+        }
+    }
+
     public static final class Afk {
         public static final String DESCRIPTION = "Te marca como ausente (AFK) o te quita ese estado";
         /** Sent to everyone when a player becomes AFK. {player} is the player as chat names them, with their emblems. */

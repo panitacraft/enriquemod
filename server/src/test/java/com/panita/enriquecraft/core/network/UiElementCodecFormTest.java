@@ -26,7 +26,7 @@ final class UiElementCodecFormTest {
 
     @Test
     void theProtocolVersionIsNineteen() {
-        assertEquals(19, NetworkProtocol.VERSION);
+        assertEquals(20, NetworkProtocol.VERSION);
     }
 
     @Test
