@@ -10,6 +10,7 @@ import com.panita.enriquecraft.link.LinkModule;
 import com.panita.enriquecraft.moderation.ModerationModule;
 import com.panita.enriquecraft.profile.ProfileModule;
 import com.panita.enriquecraft.staff.StaffModule;
+import com.panita.enriquecraft.team.TeamModule;
 import net.fabricmc.api.ModInitializer;
 
 public class Enriquecraft implements ModInitializer {
@@ -28,5 +29,6 @@ public class Enriquecraft implements ModInitializer {
         modules.register(new LinkModule());
         modules.register(new ProfileModule());
         modules.register(new DiscordModule());
+        modules.register(new TeamModule());
     }
 }
