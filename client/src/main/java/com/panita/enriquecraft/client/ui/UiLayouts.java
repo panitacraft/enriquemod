@@ -236,6 +236,7 @@ final class UiLayouts {
                 case FOOTER -> footerButton(button);
                 default -> switch (button.role()) {
                     case EMBLEM -> UiButtonWidget.emblem(font, button, actions);
+                    case TEXT -> UiButtonWidget.text(font, button, actions);
                     default -> UiButtonWidget.action(font, button, actions);
                 };
             };

@@ -59,7 +59,7 @@ final class UiButtonWidget extends AbstractButton {
     private static final int LABEL_COLOR = 0xFFFFFFFF;
 
     private enum Look {
-        CELL, TOOL, CARD, LABELED, ACTION, GLYPH, BIG, EMBLEM
+        CELL, TOOL, CARD, LABELED, ACTION, GLYPH, BIG, EMBLEM, TEXT
     }
 
     /** What happens when the button is pressed. */
@@ -126,6 +126,15 @@ final class UiButtonWidget extends AbstractButton {
                 (mouse, shift) -> actions.press(button.id(), mouse, shift));
         widget.bigIcon = EMBLEM_ICON;
         widget.describe(button, true);
+        return widget;
+    }
+
+    /** A line of text that can be pressed: the label as it is, with no surface, underlined while hovered. */
+    static UiButtonWidget text(Font font, UiElement.Button button, UiActions actions) {
+        UiButtonWidget widget = new UiButtonWidget(font, Look.TEXT, UiTheme.Tone.ACTION, font.width(button.label()), font.lineHeight + 2,
+                button.label(), ItemStack.EMPTY, null, "", false, (mouse, shift) -> actions.press(button.id(), mouse, shift));
+        widget.elementId = button.id();
+        widget.describe(button, false);
         return widget;
     }
 
@@ -365,6 +374,12 @@ final class UiButtonWidget extends AbstractButton {
                 int color = !active ? UiTheme.DISABLED : hovered ? UiTheme.TEXT : UiTheme.MUTED;
                 graphics.text(font, glyph, getX() + (getWidth() - font.width(glyph)) / 2,
                         getY() + (getHeight() - font.lineHeight) / 2 + 1, color);
+            }
+            case TEXT -> {
+                graphics.text(font, getMessage(), getX(), getY() + 1, LABEL_COLOR);
+                if (hovered) {
+                    graphics.fill(getX(), getY() + font.lineHeight + 1, getX() + getWidth(), getY() + font.lineHeight + 2, LABEL_COLOR);
+                }
             }
             case EMBLEM -> {
                 if (hovered) {
