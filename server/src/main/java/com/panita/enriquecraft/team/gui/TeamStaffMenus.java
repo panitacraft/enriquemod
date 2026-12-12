@@ -7,10 +7,12 @@ import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.team.data.Team;
 import com.panita.enriquecraft.team.service.TeamEdits;
+import com.panita.enriquecraft.team.service.TeamEmblemSync;
 import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamProfiles;
 import com.panita.enriquecraft.team.service.TeamService;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -28,19 +30,27 @@ public final class TeamStaffMenus {
     private final TeamMenus menus;
     private final TeamEmblems emblems;
     private final ProfileService profiles;
+    private final TeamEmblemSync emblemSync;
 
-    public TeamStaffMenus(UiService ui, TeamService teams, TeamEdits edits, TeamMenus menus, TeamEmblems emblems, ProfileService profiles) {
+    public TeamStaffMenus(UiService ui, TeamService teams, TeamEdits edits, TeamMenus menus, TeamEmblems emblems, ProfileService profiles,
+                           TeamEmblemSync emblemSync) {
         this.ui = ui;
         this.teams = teams;
         this.edits = edits;
         this.menus = menus;
         this.emblems = emblems;
         this.profiles = profiles;
+        this.emblemSync = emblemSync;
     }
 
     /** The list of teams, which goes back to the staff menu. */
     public UiMenu list(UiMenu staffMenu) {
         return new TeamsMenu(this, staffMenu);
+    }
+
+    /** Reads the emblems of the teams again when what is known is old, and draws the screen again if they changed. */
+    void refreshEmblems(ServerPlayer viewer, Runnable onChanged) {
+        emblemSync.refreshIfStale(viewer.level().getServer(), onChanged);
     }
 
     UiService ui() {

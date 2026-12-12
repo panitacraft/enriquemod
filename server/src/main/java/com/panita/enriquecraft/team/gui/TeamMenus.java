@@ -15,6 +15,7 @@ import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.team.data.Team;
 import com.panita.enriquecraft.team.data.TeamMember;
 import com.panita.enriquecraft.team.message.TeamView;
+import com.panita.enriquecraft.team.service.TeamEmblemSync;
 import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,10 +44,13 @@ public final class TeamMenus {
     private final DialogService dialogs;
     private final TeamView view;
     private final BaseSwapView baseSwap;
+    private final TeamEmblemSync emblemSync;
 
     public TeamMenus(UiService ui, TeamService teams, TeamEmblems emblems, ProfileService profiles, EmblemTooltip tooltip,
-                     ProfileMenus profileMenus, SkinMemory skins, DialogService dialogs, TeamView view, BaseSwapView baseSwap) {
+                     ProfileMenus profileMenus, SkinMemory skins, DialogService dialogs, TeamView view, BaseSwapView baseSwap,
+                     TeamEmblemSync emblemSync) {
         this.baseSwap = baseSwap;
+        this.emblemSync = emblemSync;
         this.ui = ui;
         this.teams = teams;
         this.emblems = emblems;
@@ -68,7 +72,9 @@ public final class TeamMenus {
         if (teams.find(teamId).isEmpty()) {
             return false;
         }
-        new TeamMenu(this, back, teamId).open(viewer);
+        TeamMenu menu = new TeamMenu(this, back, teamId);
+        menu.open(viewer);
+        refreshEmblems(viewer, menu::refresh);
         return true;
     }
 
@@ -80,6 +86,11 @@ public final class TeamMenus {
     /** The icon of an emblem of a team: its image for a client that draws art, else the banner. */
     ItemStack iconOf(EmblemView emblem) {
         return tooltip.icon(emblem, standIn());
+    }
+
+    /** Reads the emblems of the teams again when what is known is old; a screen that shows one draws itself again when they changed. */
+    void refreshEmblems(ServerPlayer viewer, Runnable onChanged) {
+        emblemSync.refreshIfStale(viewer.level().getServer(), onChanged);
     }
 
     UiService ui() {

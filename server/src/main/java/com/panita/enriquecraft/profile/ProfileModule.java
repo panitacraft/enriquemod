@@ -25,6 +25,7 @@ import com.panita.enriquecraft.profile.gui.ProfileMenus;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.message.ProfileView;
 import com.panita.enriquecraft.profile.message.EmblemTooltip;
+import com.panita.enriquecraft.profile.service.EmblemCatalog;
 import com.panita.enriquecraft.profile.service.EmblemPlaceholders;
 import com.panita.enriquecraft.profile.service.EmblemResolver;
 import com.panita.enriquecraft.profile.service.LocatorBarService;
@@ -62,12 +63,14 @@ public final class ProfileModule implements EnriquecraftModule {
         var cached = services.get(WorldData.class).register(CACHE_FILE, CachedProfiles.CODEC, CachedProfiles.EMPTY);
         ProfileCache cache = new ProfileCache(Instant::now, cached::get, cached::set);
         EmblemResolver resolver = new EmblemResolver(config);
+        HttpEmblemApi emblemApi = new HttpEmblemApi(services.get(ApiAccess.class));
+        EmblemCatalog catalog = new EmblemCatalog(emblemApi, config.editionId::get, Instant::now);
         LinkedPlayers linked = services.get(LinkedPlayers.class);
-        ProfileService profiles = new ProfileService(cache, resolver, linked, selections::get, selections::set, Instant::now,
+        ProfileService profiles = new ProfileService(cache, resolver, catalog, linked, selections::get, selections::set, Instant::now,
                 config.prankCooldownSeconds::get);
         var details = services.get(WorldData.class).register(DETAILS_FILE, ProfileDetailsBook.CODEC, ProfileDetailsBook.EMPTY);
         ProfileDetailsService detailsService = new ProfileDetailsService(linked, details::get, details::set);
-        ProfileLoader loader = new ProfileLoader(new HttpEmblemApi(services.get(ApiAccess.class)), linked, cache, config.editionId::get);
+        ProfileLoader loader = new ProfileLoader(emblemApi, linked, cache, config.editionId::get);
         RefreshCooldown cooldown = new RefreshCooldown(config.refreshCooldownSeconds::get, Instant::now);
 
         EmblemTooltip tooltip = new EmblemTooltip(config.tooltipWidth::get, services.get(InlineArts.class));

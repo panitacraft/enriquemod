@@ -25,6 +25,8 @@ import java.util.function.Function;
 final class TeamsMenu extends UiPagedMenu<Team> {
 
     private final TeamStaffMenus menus;
+    // The emblems are asked for once per viewing, on the first draw, since the viewer is only known then
+    private boolean emblemsAsked;
 
     TeamsMenu(TeamStaffMenus menus, UiMenu staffMenu) {
         super(menus.ui(), staffMenu);
@@ -43,6 +45,10 @@ final class TeamsMenu extends UiPagedMenu<Team> {
 
     @Override
     protected List<Team> entries() {
+        if (!emblemsAsked) {
+            emblemsAsked = true;
+            menus.refreshEmblems(viewer(), this::refresh);
+        }
         List<Team> teams = menus.teams().all();
         menus.tooltip().announce(viewer(), teams.stream().map(menus::emblemOf).toList());
         return teams;

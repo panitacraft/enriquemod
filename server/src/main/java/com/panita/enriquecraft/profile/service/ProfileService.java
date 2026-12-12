@@ -48,6 +48,7 @@ public final class ProfileService {
 
     private final ProfileCache cache;
     private final EmblemResolver resolver;
+    private final EmblemCatalog catalog;
     private final LinkedPlayers linked;
     private final Supplier<EmblemSelections> read;
     private final Consumer<EmblemSelections> write;
@@ -57,15 +58,21 @@ public final class ProfileService {
     private volatile BiPredicate<String, String> emblemRule = (id, name) -> true;
     private volatile TeamDirectory teams = TeamDirectory.NONE;
 
-    public ProfileService(ProfileCache cache, EmblemResolver resolver, LinkedPlayers linked, Supplier<EmblemSelections> read,
+    public ProfileService(ProfileCache cache, EmblemResolver resolver, EmblemCatalog catalog, LinkedPlayers linked, Supplier<EmblemSelections> read,
                           Consumer<EmblemSelections> write, Supplier<Instant> clock, IntSupplier prankCooldownSeconds) {
         this.cache = cache;
         this.resolver = resolver;
+        this.catalog = catalog;
         this.linked = linked;
         this.read = read;
         this.write = write;
         this.clock = clock;
         this.prankCooldownSeconds = prankCooldownSeconds;
+    }
+
+    /** The emblems the API described by themselves, which a screen about something with an emblem of its own reads. */
+    public EmblemCatalog catalog() {
+        return catalog;
     }
 
     public Optional<ModProfile> profileOf(UUID player) {
@@ -114,18 +121,20 @@ public final class ProfileService {
     public EmblemView emblemFor(ServerPlayer player, String emblemId, String fallbackTitle, Optional<String> fallbackDescription) {
         return cache.get(player.getUUID())
                 .flatMap(profile -> profile.emblems().stream().filter(emblem -> emblem.id().equals(emblemId)).findFirst())
+                .or(() -> catalog.find(emblemId))
                 .map(resolver::view)
                 .orElseGet(() -> resolver.fallbackView(emblemId, fallbackTitle, fallbackDescription));
     }
 
     /**
      * An emblem as the players with these Minecraft names hold it, who may not be online: what the API says of it for the first of them
-     * who has it, which has its image, and otherwise the title and description given, as text only. For a screen that shows something
+     * who has it, which has its image, else what the catalog knows of it, and otherwise the title and description given, as text only. For a screen that shows something
      * with an emblem of its own, such as a team, whoever looks at it.
      */
     public EmblemView emblemHeldBy(List<String> holders, String emblemId, String fallbackTitle, Optional<String> fallbackDescription) {
         return holders.stream().map(this::profileOf).flatMap(Optional::stream)
                 .flatMap(profile -> profile.emblems().stream()).filter(emblem -> emblem.id().equals(emblemId)).findFirst()
+                .or(() -> catalog.find(emblemId))
                 .map(resolver::view)
                 .orElseGet(() -> resolver.fallbackView(emblemId, fallbackTitle, fallbackDescription));
     }

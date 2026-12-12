@@ -18,6 +18,8 @@ import com.panita.enriquecraft.core.message.Messenger;
 import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.core.ui.UiService;
 import com.panita.enriquecraft.moderation.service.MuteService;
+import com.panita.enriquecraft.link.config.LinkConfig;
+import com.panita.enriquecraft.profile.config.ProfileConfig;
 import com.panita.enriquecraft.profile.gui.BaseSwapView;
 import com.panita.enriquecraft.profile.gui.ProfileMenus;
 import com.panita.enriquecraft.profile.message.EmblemTooltip;
@@ -35,6 +37,7 @@ import com.panita.enriquecraft.team.message.TeamMessages;
 import com.panita.enriquecraft.team.message.TeamView;
 import com.panita.enriquecraft.team.service.TeamChat;
 import com.panita.enriquecraft.team.service.TeamEdits;
+import com.panita.enriquecraft.team.service.TeamEmblemSync;
 import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamProfiles;
 import com.panita.enriquecraft.team.service.TeamService;
@@ -76,9 +79,13 @@ public final class TeamModule implements EnriquecraftModule {
                 services.get(MuteService.class), services.get(IgnoreService.class), services.get(PingSounds.class), new ConfiguredSounds(), config);
         services.get(RoutedChannels.class).register(chat);
 
+        TeamEmblemSync emblemSync = new TeamEmblemSync(profiles.catalog(), config, services.get(ProfileConfig.class).cacheSeconds::get,
+                services.get(LinkConfig.class).autoFetch::get);
+        services.register(TeamEmblemSync.class, emblemSync);
+
         TeamView view = new TeamView(messenger);
         TeamMenus menus = new TeamMenus(services.get(UiService.class), teams, emblems, profiles, services.get(EmblemTooltip.class),
-                services.get(ProfileMenus.class), services.get(SkinMemory.class), services.get(DialogService.class), view, services.get(BaseSwapView.class));
+                services.get(ProfileMenus.class), services.get(SkinMemory.class), services.get(DialogService.class), view, services.get(BaseSwapView.class), emblemSync);
         profiles.useTeams(new TeamProfiles(teams, emblems, profiles, menus));
 
         services.register(TeamService.class, teams);
@@ -89,7 +96,7 @@ public final class TeamModule implements EnriquecraftModule {
         TeamEdits edits = new TeamEdits(teams, emblems, profiles, services.get(KnownPlayers.class), view);
         services.register(TeamEdits.class, edits);
 
-        TeamStaffMenus staffMenus = new TeamStaffMenus(services.get(UiService.class), teams, edits, menus, emblems, profiles);
+        TeamStaffMenus staffMenus = new TeamStaffMenus(services.get(UiService.class), teams, edits, menus, emblems, profiles, emblemSync);
         services.get(StaffMenus.class).tools().register(new StaffTool(List.of("staff", "team"), TeamMenus.standIn(),
                 TeamMessages.Staff.NAME, TeamMessages.Staff.LORE, staffMenus::list));
     }

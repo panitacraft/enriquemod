@@ -36,6 +36,9 @@ class ProfileServicePrankTest {
     void bind() {
         config = new ConfigManager(directory).bind("profile", ProfileConfig.class);
         service = new ProfileService(new ProfileCache(now::get, () -> CachedProfiles.EMPTY, cached -> { }), new EmblemResolver(config),
+                new EmblemCatalog((edition, prefix, etag) -> java.util.concurrent.CompletableFuture.completedFuture(
+                        new com.panita.enriquecraft.profile.client.EmblemListApi.Listing.Found(java.util.List.of(), java.util.Optional.empty())),
+                        () -> "enriquecraft6", now::get),
                 new LinkedPlayers(() -> LinkedSnapshot.EMPTY), stored::get, stored::set, now::get, config.prankCooldownSeconds::get);
     }
 
