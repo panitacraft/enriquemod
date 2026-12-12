@@ -6,6 +6,8 @@ import com.panita.enriquecraft.core.dialog.DialogService;
 import com.panita.enriquecraft.core.ui.PlayerHeads;
 import com.panita.enriquecraft.core.ui.UiMenu;
 import com.panita.enriquecraft.core.ui.UiService;
+import com.panita.enriquecraft.profile.data.ProfileDetails;
+import com.panita.enriquecraft.profile.gui.BaseSwapView;
 import com.panita.enriquecraft.profile.gui.ProfileMenus;
 import com.panita.enriquecraft.profile.message.EmblemTooltip;
 import com.panita.enriquecraft.profile.service.EmblemView;
@@ -17,6 +19,7 @@ import com.panita.enriquecraft.team.service.TeamEmblems;
 import com.panita.enriquecraft.team.service.TeamService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.Comparator;
 import java.util.List;
@@ -37,9 +40,11 @@ public final class TeamMenus {
     private final SkinMemory skins;
     private final DialogService dialogs;
     private final TeamView view;
+    private final BaseSwapView baseSwap;
 
     public TeamMenus(UiService ui, TeamService teams, TeamEmblems emblems, ProfileService profiles, EmblemTooltip tooltip,
-                     ProfileMenus profileMenus, SkinMemory skins, DialogService dialogs, TeamView view) {
+                     ProfileMenus profileMenus, SkinMemory skins, DialogService dialogs, TeamView view, BaseSwapView baseSwap) {
+        this.baseSwap = baseSwap;
         this.ui = ui;
         this.teams = teams;
         this.emblems = emblems;
@@ -123,5 +128,14 @@ public final class TeamMenus {
 
     TeamView view() {
         return view;
+    }
+
+    BaseSwapView baseSwap() {
+        return baseSwap;
+    }
+
+    /** The base of the team, which is in the Overworld, in the form the profile shows a player's base. */
+    Optional<ProfileDetails.Base> baseOf(Team team) {
+        return team.base().map(position -> ProfileDetails.Base.at(Level.OVERWORLD, position));
     }
 }

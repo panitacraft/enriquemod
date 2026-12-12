@@ -8,6 +8,8 @@ import com.panita.enriquecraft.core.ui.ChestStyle;
 import com.panita.enriquecraft.core.ui.ClickHints;
 import com.panita.enriquecraft.core.ui.UiBuilder;
 import com.panita.enriquecraft.core.ui.UiMenu;
+import com.panita.enriquecraft.profile.message.BaseDisplay;
+import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.team.data.Team;
 import com.panita.enriquecraft.team.data.TeamMember;
@@ -26,15 +28,19 @@ import java.util.Optional;
 /**
  * A team in full, for any player: its emblem and name, its prank level and description, and its players, each one a card that opens
  * their profile. The client companion's screen has the emblem large with the facts beside it and the players below; players without it
- * see the same facts as a dialog ({@link TeamDialog}). The data is read again on every redraw. The base of the team is not shown.
+ * see the same facts as a dialog ({@link TeamDialog}). The data is read again on every redraw. The base of the team, in the Overworld,
+ * swaps to its equivalent in the Nether when it is clicked, and back.
  */
 final class TeamMenu extends UiMenu {
 
     private static final int CARDS_PER_ROW = 4;
     private static final int MEMBERS_HEIGHT = 120;
+    private static final int BASE_COLOR = 0x8E8E8E;
 
     private final TeamMenus menus;
     private final String teamId;
+    // Whether the base is shown as its equivalent in the Nether; flipped by a click on it
+    private boolean baseSwapped;
 
     TeamMenu(TeamMenus menus, UiMenu back, String teamId) {
         super(menus.ui(), back);
@@ -48,6 +54,15 @@ final class TeamMenu extends UiMenu {
 
     UiMenu back() {
         return previous();
+    }
+
+    boolean baseSwapped() {
+        return baseSwapped;
+    }
+
+    /** Shows the base in the other dimension, or back; for the dialog, whose button cannot redraw by itself. */
+    void swapBase() {
+        baseSwapped = !baseSwapped;
     }
 
     @Override
@@ -87,20 +102,29 @@ final class TeamMenu extends UiMenu {
         body.add(new UiElement.Row(List.of(
                 new UiElement.Row(List.of(new UiElement.Detail(menus.tooltip().icon(emblem), Component.empty(), List.of()))),
                 new UiElement.Spacer(),
-                new UiElement.Row(List.of(new UiElement.Column(identity(team, prank), UiElement.Align.START))))));
+                new UiElement.Row(List.of(new UiElement.Column(identity(builder, team, prank), UiElement.Align.START))))));
         body.add(new UiElement.Divider());
         body.addAll(members(builder, team));
         body.add(controls(builder));
         return new UiElement.Column(body);
     }
 
-    /** The name, the prank level and the description. */
-    private List<UiElement> identity(Team team, EmblemView prank) {
+    /** The name, the prank level, the base and the description. */
+    private List<UiElement> identity(UiBuilder builder, Team team, EmblemView prank) {
         List<UiElement> lines = new ArrayList<>();
         lines.add(label(Component.literal(team.displayName()).withStyle(ChatFormatting.BOLD).withColor(TeamProfiles.rgb(team))));
         lines.add(new UiElement.Spacer());
         lines.add(label(white(TeamMessages.View.FIELD_PRANK)));
         lines.add(label(menus.tooltip().title(prank)));
+        // The base swaps between the Overworld and the Nether when clicked, as a player's does in their profile
+        menus.baseOf(team).ifPresent(base -> {
+            lines.add(new UiElement.Spacer());
+            lines.add(label(white(ProfileMessages.Menu.FIELD_BASE)));
+            lines.add(BaseDisplay.canSwap(base) ? menus.baseSwap().button(builder, base, baseSwapped, BASE_COLOR, () -> {
+                baseSwapped = !baseSwapped;
+                refresh();
+            }) : label(menus.baseSwap().value(base, false, BASE_COLOR)));
+        });
         if (!team.description().isBlank()) {
             lines.add(new UiElement.Spacer());
             lines.add(new UiElement.Note(menus.tooltip().note(team.description())));

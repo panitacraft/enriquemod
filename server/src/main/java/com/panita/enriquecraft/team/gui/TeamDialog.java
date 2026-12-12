@@ -4,6 +4,8 @@ import com.panita.enriquecraft.core.dialog.DialogButton;
 import com.panita.enriquecraft.core.dialog.DialogSpec;
 import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.ui.PlayerHeads;
+import com.panita.enriquecraft.profile.data.ProfileDetails;
+import com.panita.enriquecraft.profile.message.BaseDisplay;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.team.data.Team;
@@ -28,6 +30,8 @@ final class TeamDialog {
     private static final int WIDTH = 260;
     private static final String BACK = "back";
     private static final String CLOSE = "close";
+    private static final String BASE_SWAP = "base_swap";
+    private static final int BASE_COLOR = 0xFFFFFF;
 
     private TeamDialog() {
     }
@@ -48,15 +52,23 @@ final class TeamDialog {
                 .append(Component.literal(team.displayName()).withStyle(ChatFormatting.BOLD).withColor(TeamProfiles.rgb(team)));
         MutableComponent facts = Component.empty().append(name).append(Component.literal("\n"))
                 .append(factory.text(TeamMessages.View.FIELD_PRANK)).append(Component.literal(" ")).append(menus.tooltip().title(prank));
+        Optional<ProfileDetails.Base> base = menus.baseOf(team);
+        base.ifPresent(position -> facts.append(Component.literal("\n")).append(factory.text(ProfileMessages.Menu.FIELD_BASE))
+                .append(Component.literal(" ")).append(menus.baseSwap().value(position, menu.baseSwapped(), BASE_COLOR)));
         if (!team.description().isBlank()) {
             facts.append(Component.literal("\n")).append(Component.literal(team.description()).withStyle(ChatFormatting.GRAY));
         }
         DialogSpec.Builder spec = DialogSpec.builder(menu.title()).width(WIDTH).body(facts)
                 .body(members(menus, player, team));
+        // A click on text cannot be answered here, so showing the base in the other dimension is a button
+        base.filter(BaseDisplay::canSwap).ifPresent(position -> spec.button(menus.baseSwap().dialogButton(BASE_SWAP, position, menu.baseSwapped())));
         boolean hasBack = menu.back() != null;
         spec.cancel(new DialogButton(hasBack ? BACK : CLOSE, factory.text(hasBack ? ProfileMessages.Dialogs.BACK : ProfileMessages.Edit.DIALOG_CLOSE)));
         return menus.dialogs().show(player, spec.build(), (viewer, button, values) -> {
-            if (BACK.equals(button) && menu.back() != null) {
+            if (BASE_SWAP.equals(button)) {
+                menu.swapBase();
+                show(menus, viewer, menu);
+            } else if (BACK.equals(button) && menu.back() != null) {
                 menu.back().open(viewer);
             }
         });

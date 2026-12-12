@@ -17,6 +17,7 @@ import com.panita.enriquecraft.core.message.Messenger;
 import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.core.ui.UiService;
 import com.panita.enriquecraft.moderation.service.MuteService;
+import com.panita.enriquecraft.profile.gui.BaseSwapView;
 import com.panita.enriquecraft.profile.gui.ProfileMenus;
 import com.panita.enriquecraft.profile.message.EmblemTooltip;
 import com.panita.enriquecraft.profile.service.EmblemPlaceholders;
@@ -71,7 +72,7 @@ public final class TeamModule implements EnriquecraftModule {
 
         TeamView view = new TeamView(messenger);
         TeamMenus menus = new TeamMenus(services.get(UiService.class), teams, emblems, profiles, services.get(EmblemTooltip.class),
-                services.get(ProfileMenus.class), services.get(SkinMemory.class), services.get(DialogService.class), view);
+                services.get(ProfileMenus.class), services.get(SkinMemory.class), services.get(DialogService.class), view, services.get(BaseSwapView.class));
         profiles.useTeams(new TeamProfiles(teams, emblems, profiles, menus));
 
         services.register(TeamService.class, teams);
