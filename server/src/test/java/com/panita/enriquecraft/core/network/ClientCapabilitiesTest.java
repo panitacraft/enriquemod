@@ -48,6 +48,42 @@ final class ClientCapabilitiesTest {
     }
 
     @Test
+    void anOlderClientKeepsTheFeaturesWhoseMessagesDidNotChange() {
+        Set<ClientFeature> accepted = ClientCapabilities.negotiate(18, List.of(ClientFeature.INLINE_ART.id(), ClientFeature.MEDIA_PREVIEW.id(),
+                ClientFeature.SCREENSHOT_SHARE.id(), ClientFeature.CUSTOM_UI.id(), ClientFeature.EMOJI_PICKER.id()));
+
+        assertEquals(EnumSet.of(ClientFeature.INLINE_ART, ClientFeature.MEDIA_PREVIEW, ClientFeature.SCREENSHOT_SHARE), accepted);
+    }
+
+    @Test
+    void anOlderClientStillGetsTheImagesTheServerDescribes() {
+        ClientCapabilities capabilities = new ClientCapabilities();
+
+        capabilities.accept(PLAYER, new HelloC2S(NetworkProtocol.VERSION - 1, List.of(ClientFeature.INLINE_ART.id())));
+
+        assertTrue(capabilities.supports(PLAYER, ClientFeature.INLINE_ART));
+    }
+
+    @Test
+    void everyFeatureIsSpokenByTheCurrentProtocol() {
+        for (ClientFeature feature : ClientFeature.values()) {
+            assertTrue(feature.since() <= NetworkProtocol.VERSION, feature.id());
+        }
+    }
+
+    @Test
+    void theProtocolOfAPlayerIsRememberedUntilTheyAreForgotten() {
+        ClientCapabilities capabilities = new ClientCapabilities();
+        capabilities.accept(PLAYER, new HelloC2S(18, List.of()));
+
+        assertEquals(18, capabilities.protocolOf(PLAYER).orElseThrow());
+
+        capabilities.forget(PLAYER);
+
+        assertTrue(capabilities.protocolOf(PLAYER).isEmpty());
+    }
+
+    @Test
     void unknownFeatureIdsAreIgnored() {
         Set<ClientFeature> accepted = ClientCapabilities.negotiate(NetworkProtocol.VERSION,
                 List.of("from_the_future", ClientFeature.CUSTOM_UI.id()));
