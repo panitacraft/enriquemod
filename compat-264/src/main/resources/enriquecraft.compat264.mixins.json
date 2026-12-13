@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.panita.enriquecraft.compat.server.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.panita.enriquecraft.core.compat.VersionedMixinPlugin",
+  "mixins": [
+    "CommandsMixinSince264"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

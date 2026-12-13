@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.staff.message.StaffMessages;
@@ -42,11 +43,11 @@ public final class StatCommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        var statistic = Commands.argument(STATISTIC, ObjectiveCriteriaArgument.criteria());
+        var statistic = Commands.argument(STATISTIC, ServerCompat.get().criteriaArgument());
         for (PlayerStatistics.Operation operation : PlayerStatistics.Operation.values()) {
             statistic.then(Commands.literal(operation.name().toLowerCase(Locale.ROOT))
-                    .then(Commands.argument(TARGETS, GameProfileArgument.gameProfile())
-                            .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(0))
+                    .then(Commands.argument(TARGETS, ServerCompat.get().gameProfileArgument())
+                            .then(Commands.argument(AMOUNT, ServerCompat.get().integerArgument(0))
                                     .executes(context -> change(context, operation)))));
         }
         builder.then(statistic);

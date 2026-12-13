@@ -3,7 +3,6 @@ package com.panita.enriquecraft.core.message.channel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 
 import java.util.HashMap;
@@ -34,7 +33,7 @@ public final class BossBarChannel {
         bar.setName(title);
         bar.setColor(color);
         bar.setOverlay(overlay);
-        bar.setProgress(Mth.clamp(progress, 0.0F, 1.0F));
+        bar.setProgress(Math.clamp(progress, 0.0F, 1.0F));
     }
 
     public void hide(ServerPlayer player, String id) {

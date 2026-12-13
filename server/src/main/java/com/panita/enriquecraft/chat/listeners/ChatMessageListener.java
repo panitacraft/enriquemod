@@ -26,7 +26,8 @@ public final class ChatMessageListener implements ModListener {
     @Override
     public void register() {
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
-            chat.speak(sender, selection.current(sender), message.signedContent());
+            selection.routed(sender).ifPresentOrElse(channel -> channel.speak(sender, message.signedContent()),
+                    () -> chat.speak(sender, selection.current(sender), message.signedContent()));
             return false;
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

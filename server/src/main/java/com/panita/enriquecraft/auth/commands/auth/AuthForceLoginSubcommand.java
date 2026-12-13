@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.panita.enriquecraft.auth.message.AdminView;
 import com.panita.enriquecraft.auth.message.AuthMessages;
 import com.panita.enriquecraft.auth.service.HeldPlayers;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,7 +36,7 @@ public final class AuthForceLoginSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(PLAYER_ARGUMENT, EntityArgument.player()).executes(this::force));
+        builder.then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().playerArgument()).executes(this::force));
     }
 
     private int force(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

@@ -6,6 +6,20 @@ loom {
     }
 }
 
+evaluationDependsOn(':compat-263')
+evaluationDependsOn(':compat-264')
+
+// The classes for each game version the companion runs on, which it picks from when it starts.
+tasks.named('jar') {
+    ['compat-263', 'compat-264'].each { name ->
+        dependsOn ":${name}:classes"
+        from(project(":${name}").sourceSets.main.output) { include 'com/panita/enriquecraft/compat/client/**' }
+    }
+}
+
 dependencies {
     include(implementation(project(":lib")))
+
+    // The compat classes of the game version the dev client runs on; the jar gets them from its own task
+    runtimeOnly rootProject.project(':compat-263').sourceSets.main.output
 }

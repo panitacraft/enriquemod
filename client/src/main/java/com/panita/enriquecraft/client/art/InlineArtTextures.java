@@ -1,6 +1,8 @@
 package com.panita.enriquecraft.client.art;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.panita.enriquecraft.compat.ClientCompat;
+import com.panita.enriquecraft.compat.DynamicImage;
 import com.panita.enriquecraft.core.network.NetworkProtocol;
 import com.panita.enriquecraft.core.art.ArtLinks;
 import com.panita.enriquecraft.discord.service.GifDecoder;
@@ -8,7 +10,6 @@ import com.panita.enriquecraft.discord.service.ImageDecoder;
 import com.panita.enriquecraft.discord.service.ImageFetcher;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GlyphSource;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -86,7 +87,7 @@ public final class InlineArtTextures {
         /** The frames of an animated image as pixels, and how long each stays; empty for a still one. */
         List<Pixels> frames = List.of();
         List<Integer> delaysMs = List.of();
-        DynamicTexture dynamic;
+        DynamicImage dynamic;
         int frame;
         long dueAt;
         long drawnAt;
@@ -104,6 +105,8 @@ public final class InlineArtTextures {
     }
 
     private static final Map<String, Entry> ENTRIES = new HashMap<>();
+    /** The textures made here, by the identifier they are registered under, so releasing one also frees its picture. */
+    private static final Map<Identifier, DynamicImage> IMAGES = new HashMap<>();
     /** Counts the glyphs that got their image, so a screen laid out before it can lay itself out again. */
     private static int generation;
     private static final ExecutorService WORKER = Executors.newFixedThreadPool(2, task -> {
@@ -208,7 +211,7 @@ public final class InlineArtTextures {
                 // A pause (nothing drew the image) is not caught up on: one step, then the delay counts from now
                 entry.frame = (entry.frame + 1) % entry.frames.size();
                 entry.dueAt = now + delayOf(entry, entry.frame);
-                copy(entry.frames.get(entry.frame), entry.dynamic.getPixels());
+                copy(entry.frames.get(entry.frame), entry.dynamic.pixels());
                 entry.dynamic.upload();
             }
         }
@@ -227,14 +230,23 @@ public final class InlineArtTextures {
         }
     }
 
+    private static void release(Minecraft client, Identifier texture) {
+        DynamicImage image = IMAGES.remove(texture);
+        if (image != null) {
+            image.close();
+        } else {
+            client.getTextureManager().release(texture);
+        }
+    }
+
     /** Forgets everything, as the textures belong to the game session that is ending. */
     public static void clear() {
         Minecraft client = Minecraft.getInstance();
         ENTRIES.values().forEach(entry -> {
             if (entry.texture != null) {
-                client.getTextureManager().release(entry.texture);
+                release(client, entry.texture);
             }
-            entry.icons.values().forEach(client.getTextureManager()::release);
+            entry.icons.values().forEach(icon -> release(client, icon));
         });
         ENTRIES.values().forEach(entry -> entry.glyph.hide());
         ENTRIES.clear();
@@ -451,16 +463,16 @@ public final class InlineArtTextures {
     }
 
     private static Identifier register(Minecraft client, String path, Pixels pixels) {
-        return register(client, path, pixels, new DynamicTexture[1]);
+        return register(client, path, pixels, new DynamicImage[1]);
     }
 
     /** @param made receives the texture that was registered, to write the next frame of an animation into */
-    private static Identifier register(Minecraft client, String path, Pixels pixels, DynamicTexture[] made) {
+    private static Identifier register(Minecraft client, String path, Pixels pixels, DynamicImage[] made) {
         NativeImage image = new NativeImage(pixels.width(), pixels.height(), true);
         copy(pixels, image);
         Identifier texture = Identifier.fromNamespaceAndPath(NetworkProtocol.NAMESPACE, path);
-        made[0] = new DynamicTexture(() -> "enriquecraft inline art", image);
-        client.getTextureManager().register(texture, made[0]);
+        made[0] = ClientCompat.get().dynamicImage(client, texture, "enriquecraft inline art", image);
+        IMAGES.put(texture, made[0]);
         return texture;
     }
 
@@ -483,10 +495,10 @@ public final class InlineArtTextures {
 
     private static void showGlyph(Minecraft client, String id, Entry entry, Pixels pixels, int scale) {
         if (entry.texture != null) {
-            client.getTextureManager().release(entry.texture);
+            release(client, entry.texture);
         }
         entry.scale = scale;
-        DynamicTexture[] made = new DynamicTexture[1];
+        DynamicImage[] made = new DynamicImage[1];
         entry.texture = register(client, "inline_art/" + id + "_x" + scale, pixels, made);
         entry.dynamic = made[0];
         entry.glyph.show(entry.texture, pixels.width() / (float) scale, pixels.height() / (float) scale);

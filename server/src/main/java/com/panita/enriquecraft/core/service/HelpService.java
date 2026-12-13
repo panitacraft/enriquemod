@@ -2,6 +2,7 @@ package com.panita.enriquecraft.core.service;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.CommandNode;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandCatalog;
 import com.panita.enriquecraft.core.framework.command.CommandEntry;
 import net.minecraft.commands.CommandSourceStack;
@@ -71,6 +72,6 @@ public final class HelpService {
     }
 
     private CommandDispatcher<CommandSourceStack> dispatcher(CommandSourceStack source) {
-        return source.getServer().getCommands().getDispatcher();
+        return ServerCompat.get().dispatcher(source.getServer());
     }
 }

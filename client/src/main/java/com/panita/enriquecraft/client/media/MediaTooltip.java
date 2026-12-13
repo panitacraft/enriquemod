@@ -1,10 +1,10 @@
 package com.panita.enriquecraft.client.media;
 
+import com.panita.enriquecraft.compat.ClientCompat;
 import com.panita.enriquecraft.discord.service.MediaLinks;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
@@ -12,6 +12,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
 import java.util.Optional;
+import net.minecraft.util.ARGB;
 
 /**
  * The preview that shows under the text when the label of an image in the chat is pointed at. The hover of the label is a translation
@@ -72,8 +73,8 @@ public final class MediaTooltip {
         public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
             MediaImages.preview(url).ifPresent(image -> {
                 image.advance(System.currentTimeMillis());
-                graphics.blit(RenderPipelines.GUI_TEXTURED, image.id(), x, y + PADDING, 0.0F, 0.0F, image.width() / MediaImages.SCALE,
-                        image.height() / MediaImages.SCALE, image.width(), image.height(), image.width(), image.height());
+                ClientCompat.get().blit(graphics, image.id(), x, y + PADDING, 0.0F, 0.0F, image.width() / MediaImages.SCALE,
+                        image.height() / MediaImages.SCALE, image.width(), image.height(), image.width(), image.height(), ARGB.white(1.0F));
             });
         }
     }

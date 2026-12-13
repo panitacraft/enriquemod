@@ -2,13 +2,14 @@ package com.panita.enriquecraft.chat;
 
 import com.panita.enriquecraft.Enriquecraft;
 import com.panita.enriquecraft.chat.text.ChatCapability;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import com.panita.enriquecraft.core.framework.permission.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** What a player may do in chat, asked of the permission manager. The channels have their own nodes, in the config. */
 public final class ChatPermissions {
@@ -58,7 +59,8 @@ public final class ChatPermissions {
         return Permissions.check(source, NICK_BYPASS, PermissionLevel.ADMINS);
     }
 
-    public static boolean canChangeOthersNickname(CommandSourceStack source) {
-        return Permissions.check(source, NICK_OTHERS, PermissionLevel.ADMINS);
+    /** Changing the nickname of another player, as a requirement of a command, which the game and the permission managers recognize. */
+    public static Predicate<CommandSourceStack> changeOthersNickname() {
+        return Permissions.require(NICK_OTHERS, PermissionLevel.ADMINS);
     }
 }

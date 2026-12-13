@@ -151,4 +151,59 @@ class HttpEmblemApiTest {
 
         assertInstanceOf(EmblemApi.Result.Failed.class, ask());
     }
+
+    private static final String LIST = """
+            {"data": [
+              {"id": "enrique6_team_lions", "name": "Leones", "description": null, "icon_url": "https://res.cloudinary.com/x/lions.png",
+               "category": "local_emblem", "position": 1, "edition_id": "enriquecraft6"}
+            ]}
+            """;
+
+    private EmblemListApi.Listing askForTheList(Optional<String> etag) {
+        return api.emblems("enriquecraft6", "enrique6_team_", etag).join();
+    }
+
+    @Test
+    void theEmblemsOfAPrefixAreAskedForByEditionAndPrefixWithTheKey() {
+        body = LIST;
+
+        EmblemListApi.Listing.Found found = assertInstanceOf(EmblemListApi.Listing.Found.class, askForTheList(Optional.empty()));
+
+        assertEquals(List.of("/v1/mod/emblems?edition_id=enriquecraft6&id_prefix=enrique6_team_"), requests);
+        assertEquals(List.of("secret-key-value"), keys);
+        assertEquals(1, found.emblems().size());
+        assertEquals("enrique6_team_lions", found.emblems().getFirst().id());
+        assertEquals(Optional.of("https://res.cloudinary.com/x/lions.png"), found.emblems().getFirst().iconUrl());
+    }
+
+    @Test
+    void anEmptyListIsAnAnswer() {
+        body = "{\"data\": []}";
+
+        assertTrue(assertInstanceOf(EmblemListApi.Listing.Found.class, askForTheList(Optional.empty())).emblems().isEmpty());
+    }
+
+    @Test
+    void aListThatHasNotChangedIsNotModified() {
+        status = 304;
+        body = "";
+
+        assertInstanceOf(EmblemListApi.Listing.NotModified.class, askForTheList(Optional.of("\"v1\"")));
+    }
+
+    @Test
+    void aListWithAnInvalidEmblemFailsAsAWhole() {
+        body = "{\"data\": [{\"id\": \"a\", \"name\": \"A\", \"category\": \"nope\", \"position\": 1}]}";
+
+        assertInstanceOf(EmblemListApi.Listing.Failed.class, askForTheList(Optional.empty()));
+    }
+
+    @Test
+    void aRefusedKeyAndABrokenListAreFailures() {
+        status = 403;
+        assertInstanceOf(EmblemListApi.Listing.Failed.class, askForTheList(Optional.empty()));
+        status = 200;
+        body = "not json";
+        assertInstanceOf(EmblemListApi.Listing.Failed.class, askForTheList(Optional.empty()));
+    }
 }

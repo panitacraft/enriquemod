@@ -1,10 +1,12 @@
 package com.panita.enriquecraft.profile;
 
 import com.panita.enriquecraft.Enriquecraft;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import com.panita.enriquecraft.core.framework.permission.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+
+import java.util.function.Predicate;
 
 /** What a player may do with their profile, asked of the permission manager. */
 public final class ProfilePermissions {
@@ -18,9 +20,12 @@ public final class ProfilePermissions {
     private ProfilePermissions() {
     }
 
-    /** Game masters when the permission manager does not decide; it also lets them skip the wait, since it is theirs to spend. */
-    public static boolean canRefreshOthers(CommandSourceStack source) {
-        return Permissions.check(source, REFRESH_OTHERS, PermissionLevel.GAMEMASTERS);
+    /**
+     * Refreshing the profile of another player, as a requirement of a command, which the game and the permission managers recognize.
+     * Game masters when the permission manager does not decide; it also lets them skip the wait, since it is theirs to spend.
+     */
+    public static Predicate<CommandSourceStack> refreshOthers() {
+        return Permissions.require(REFRESH_OTHERS, PermissionLevel.GAMEMASTERS);
     }
 
     public static boolean canBypassPrankCooldown(ServerPlayer player) {

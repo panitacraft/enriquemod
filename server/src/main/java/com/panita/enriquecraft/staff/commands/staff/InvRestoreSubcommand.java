@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
@@ -46,7 +47,7 @@ public final class InvRestoreSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(PLAYER_ARGUMENT, GameProfileArgument.gameProfile())
+        builder.then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().gameProfileArgument())
                 .executes(playerOnly.executes(this::open)));
     }
 

@@ -10,10 +10,11 @@ import com.panita.enriquecraft.chat.data.IgnoreSource;
 import com.panita.enriquecraft.chat.message.IgnoreView;
 import com.panita.enriquecraft.chat.service.IgnoreActions;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.message.PlayerOnly;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Locale;
@@ -48,8 +49,8 @@ final class IgnoreTree {
     }
 
     private RequiredArgumentBuilder<CommandSourceStack, String> player(IgnoreSource source) {
-        RequiredArgumentBuilder<CommandSourceStack, String> player = Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
-                .suggests((context, suggestions) -> SharedSuggestionProvider.suggest(known.namesOn(context.getSource().getServer()), suggestions))
+        RequiredArgumentBuilder<CommandSourceStack, String> player = Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
+                .suggests(CommandSuggestions.forServer(known::namesOn))
                 .executes(playerOnly.executes((context, owner) -> add(context, owner, source, IgnoreScope.ALL)));
         for (IgnoreScope scope : IgnoreScope.values()) {
             if (source == IgnoreSource.DISCORD && scope == IgnoreScope.PRIVATE) {

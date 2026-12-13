@@ -43,5 +43,11 @@ public enum ButtonRole {
     EDIT,
 
     /** One emblem or similar picture drawn large with no surface behind it; the surface only shows when hovered. */
-    EMBLEM
+    EMBLEM,
+
+    /**
+     * A line of text that can be pressed, for a value that changes when it is clicked, such as a base that swaps between the Overworld
+     * and the Nether: the client companion draws the label as it is, with no surface, and underlines it while hovered.
+     */
+    TEXT
 }

@@ -31,7 +31,7 @@ public final class AfkAnnounceListener implements ModListener {
     }
 
     private void announce(ServerPlayer player, boolean afk) {
-        if (!config.afkAnnounce.get()) {
+        if (!(afk ? config.afkAnnounceAway : config.afkAnnounceBack).get()) {
             return;
         }
         List<ServerPlayer> readers = player.level().getServer().getPlayerList().getPlayers().stream()

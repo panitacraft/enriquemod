@@ -14,6 +14,7 @@ import com.panita.enriquecraft.profile.service.ProfileDetailsService;
 import com.panita.enriquecraft.profile.service.ProfileRefresher;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.profile.service.ProfileSubjects;
+import com.panita.enriquecraft.profile.service.TeamDirectory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -36,10 +37,12 @@ public final class ProfileMenus {
     private final ProfileSubjects subjects;
     private final ProfileEdits edits;
     private final ProfileDialogs dialogs;
+    private final BaseSwapView baseSwap;
 
     public ProfileMenus(UiService ui, ProfileService profiles, ProfileRefresher refresher, ProfileView view, EmblemTooltip tooltip,
                         ProfileConfig config, Messenger messenger, OpenMenus openMenus, ProfileSubjects subjects,
-                        ProfileDetailsService details, LocatorBarService locatorBar, DialogService dialogService) {
+                        ProfileDetailsService details, LocatorBarService locatorBar, DialogService dialogService, BaseSwapView baseSwap) {
+        this.baseSwap = baseSwap;
         this.ui = ui;
         this.profiles = profiles;
         this.refresher = refresher;
@@ -50,7 +53,7 @@ public final class ProfileMenus {
         this.openMenus = openMenus;
         this.subjects = subjects;
         this.edits = new ProfileEdits(profiles, details, locatorBar, view);
-        this.dialogs = new ProfileDialogs(dialogService, tooltip, edits, details, profiles, config, ui.factory());
+        this.dialogs = new ProfileDialogs(dialogService, tooltip, edits, details, profiles, config, ui.factory(), baseSwap);
     }
 
     /**
@@ -94,8 +97,17 @@ public final class ProfileMenus {
         return new EmblemDetailMenu(ui, tooltip, profileMenu, emblem);
     }
 
+    /** The teams the profile screens show; none until the team module says how to find them. */
+    TeamDirectory teams() {
+        return profiles.teams();
+    }
+
     UiService ui() {
         return ui;
+    }
+
+    BaseSwapView baseSwap() {
+        return baseSwap;
     }
 
     ProfileSubjects subjects() {

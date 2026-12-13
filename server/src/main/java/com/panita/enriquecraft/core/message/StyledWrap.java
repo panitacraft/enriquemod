@@ -20,7 +20,7 @@ public final class StyledWrap {
     public static List<Component> lines(Component text, int width) {
         List<Component> lines = new ArrayList<>();
         MutableComponent line = Component.empty();
-        for (Component part : wrap(text, width).toFlatList()) {
+        for (Component part : ComponentFlattening.toFlatList(wrap(text, width))) {
             if (part.getString().equals("\n")) {
                 lines.add(line);
                 line = Component.empty();
@@ -39,7 +39,7 @@ public final class StyledWrap {
         // A space is only written once the word after it is known to stay on the line, so no line ends in one
         boolean spacePending = false;
         Style spaceStyle = Style.EMPTY;
-        for (Component part : text.toFlatList()) {
+        for (Component part : ComponentFlattening.toFlatList(text)) {
             String[] lines = part.getString().split("\n", -1);
             for (int index = 0; index < lines.length; index++) {
                 if (index > 0) {

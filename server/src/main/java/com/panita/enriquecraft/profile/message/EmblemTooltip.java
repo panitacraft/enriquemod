@@ -55,8 +55,12 @@ public final class EmblemTooltip {
 
     /** The name tag that stands for the emblem in a menu: its image, for a client that draws art. */
     public ItemStack icon(EmblemView emblem) {
-        ItemStack tag = new ItemStack(Items.NAME_TAG);
-        return emblem.iconUrl().map(url -> arts.item(tag, url)).orElse(tag);
+        return icon(emblem, new ItemStack(Items.NAME_TAG));
+    }
+
+    /** The item that stands for the emblem in a menu, which is its image for a client that draws art and the given item for the rest, which is a copy the caller made. */
+    public ItemStack icon(EmblemView emblem, ItemStack stand) {
+        return emblem.iconUrl().map(url -> arts.item(stand, url)).orElse(stand);
     }
 
     /** Tells a player who draws art what the images of these emblems are, before a screen or a line that shows their titles. */

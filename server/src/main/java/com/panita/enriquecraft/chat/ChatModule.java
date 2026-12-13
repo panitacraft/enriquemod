@@ -3,12 +3,14 @@ package com.panita.enriquecraft.chat;
 import com.panita.enriquecraft.auth.service.HeldPlayers;
 import com.panita.enriquecraft.chat.channel.ChannelRegistry;
 import com.panita.enriquecraft.chat.channel.ChannelSelection;
+import com.panita.enriquecraft.chat.channel.RoutedChannels;
 import com.panita.enriquecraft.chat.config.ChatConfig;
 import com.panita.enriquecraft.chat.data.KnownSkins;
 import com.panita.enriquecraft.chat.message.AfkView;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.ChatView;
 import com.panita.enriquecraft.chat.message.CoordinateShareView;
+import com.panita.enriquecraft.chat.message.CoordinateToolsView;
 import com.panita.enriquecraft.chat.message.HeadTooltip;
 import com.panita.enriquecraft.chat.message.IgnoreView;
 import com.panita.enriquecraft.chat.message.NicknameView;
@@ -23,6 +25,7 @@ import com.panita.enriquecraft.chat.service.AfkService;
 import com.panita.enriquecraft.chat.service.ChatHeads;
 import com.panita.enriquecraft.chat.service.ClientNames;
 import com.panita.enriquecraft.chat.service.CoordinateSharing;
+import com.panita.enriquecraft.chat.service.CoordinateTools;
 import com.panita.enriquecraft.chat.service.ChatPlaceholders;
 import com.panita.enriquecraft.chat.service.ChatService;
 import com.panita.enriquecraft.chat.service.NameChanges;
@@ -37,6 +40,7 @@ import com.panita.enriquecraft.chat.service.PingSounds;
 import com.panita.enriquecraft.chat.service.PrivateMessagePings;
 import com.panita.enriquecraft.chat.service.PrivateMessages;
 import com.panita.enriquecraft.chat.service.ReplyTracker;
+import com.panita.enriquecraft.core.service.ClipboardCopier;
 import com.panita.enriquecraft.core.service.ConfiguredSounds;
 import com.panita.enriquecraft.chat.service.SkinMemory;
 import com.panita.enriquecraft.chat.service.SudoService;
@@ -87,7 +91,9 @@ public final class ChatModule implements EnriquecraftModule {
         ChatTextParser parser = new ChatTextParser(emojis, links);
         ChannelRegistry channels = new ChannelRegistry(config.channels::get);
 
-        ChannelSelection selection = new ChannelSelection(channels);
+        RoutedChannels routedChannels = new RoutedChannels();
+        services.register(RoutedChannels.class, routedChannels);
+        ChannelSelection selection = new ChannelSelection(channels, routedChannels);
         NicknameService nicknames = new NicknameService(services.get(WorldData.class), parser, config, Instant::now);
         Messenger messenger = services.get(Messenger.class);
         AfkService afk = new AfkService(System::currentTimeMillis, config.afkEnabled::get, config.afkTimeoutSeconds::get, config.afkColor::get);
@@ -118,6 +124,7 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(ChannelSelection.class, selection);
         services.register(SkinMemory.class, skins);
         services.register(ChatHeads.class, heads);
+        services.register(SenderNameView.class, names);
         services.register(ChatView.class, view);
         services.register(ChatService.class, chat);
         services.register(ReplyTracker.class, replies);
@@ -136,6 +143,7 @@ public final class ChatModule implements EnriquecraftModule {
         services.register(NameTags.class, new NameTags(messenger, services.get(InlineArts.class), config, held, services.get(ClientNames.class),
                 services.get(MessageCatalog.class)));
         services.register(CoordinateSharing.class, new CoordinateSharing(config, held, mutes, new CoordinateShareView(messenger), sounds, ignores));
+        services.register(CoordinateTools.class, new CoordinateTools(services.get(ClipboardCopier.class), new CoordinateToolsView(messenger)));
         services.register(PingSounds.class, pingSounds);
         services.register(AfkView.class, new AfkView(messenger, names));
         services.register(TotemAlerts.class, new TotemAlerts(config, held, new TotemAlertView(messenger, heads, names), sounds));

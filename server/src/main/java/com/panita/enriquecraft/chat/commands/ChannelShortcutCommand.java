@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.panita.enriquecraft.chat.channel.ChannelDefinition;
 import com.panita.enriquecraft.chat.service.ChatService;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
 import net.minecraft.commands.CommandSourceStack;
@@ -31,7 +32,7 @@ abstract class ChannelShortcutCommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(MESSAGE_ARGUMENT, StringArgumentType.greedyString())
+        builder.then(Commands.argument(MESSAGE_ARGUMENT, ServerCompat.get().greedyStringArgument())
                 .executes(playerOnly.executes((context, player) -> {
                     chat.speak(player, channel(), StringArgumentType.getString(context, MESSAGE_ARGUMENT));
                     return Command.SINGLE_SUCCESS;

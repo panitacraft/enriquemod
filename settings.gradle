@@ -12,3 +12,5 @@ rootProject.name = 'enriquecraft'
 
 // lib: the protocol and the helpers both sides share. server: the mod for hosting. client: the optional companion.
 include 'lib', 'server', 'client'
+// compat-263 and compat-264: what differs between Minecraft 26.3 and 26.4, each compiled against its own version and packed into the jars.
+include 'compat-263', 'compat-264'

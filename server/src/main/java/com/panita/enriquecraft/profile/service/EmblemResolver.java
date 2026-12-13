@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Decides which emblems a player shows and in which place. The API only says which emblems of the edition a player holds; which of
@@ -51,6 +52,12 @@ public final class EmblemResolver {
 
     public EmblemView view(ApiEmblem emblem) {
         return new EmblemView(emblem.id(), emblem.name(), emblem.description(), emblem.iconUrl(), emblem.category(), lookOf(emblem));
+    }
+
+    /** An emblem the API said nothing of, as text only: the title and description given and the look the config has for the id. */
+    public EmblemView fallbackView(String id, String title, Optional<String> description) {
+        EmblemLook look = config.looks.get().getOrDefault(id, config.categoryLooks.get().getOrDefault(EmblemCategory.LOCAL_EMBLEM.id(), FALLBACK_LOOK));
+        return new EmblemView(id, title, description, Optional.empty(), EmblemCategory.LOCAL_EMBLEM, look);
     }
 
     private EmblemView view(PrankLevel level) {
@@ -95,7 +102,16 @@ public final class EmblemResolver {
      *               shows the first one
      */
     public PlayerEmblems resolve(ModProfile profile, Optional<List<String>> chosen, Optional<String> prank) {
-        List<ApiEmblem> selectable = profile.emblems().stream().filter(emblem -> isPlain(emblem) && !isPrank(emblem.id())).toList();
+        return resolve(profile, chosen, prank, id -> true);
+    }
+
+    /**
+     * @param mayHold whether the player may show the emblem with this id; one the API says they hold but another rule of this server
+     *                keeps from them, such as the emblem of a team they are not in, is neither shown nor offered
+     */
+    public PlayerEmblems resolve(ModProfile profile, Optional<List<String>> chosen, Optional<String> prank, Predicate<String> mayHold) {
+        List<ApiEmblem> selectable = profile.emblems().stream()
+                .filter(emblem -> isPlain(emblem) && !isPrank(emblem.id()) && mayHold.test(emblem.id())).toList();
         String prefix = config.nationalityPrefix.get();
         Optional<ApiEmblem> nationality = prefix.isEmpty() ? Optional.empty() : profile.emblems().stream()
                 .filter(emblem -> emblem.category() == EmblemCategory.SYSTEM && emblem.id().startsWith(prefix)).findFirst();

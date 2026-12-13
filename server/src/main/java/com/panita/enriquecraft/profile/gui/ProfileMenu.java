@@ -13,10 +13,12 @@ import com.panita.enriquecraft.core.ui.PlayerModels;
 import com.panita.enriquecraft.core.ui.UiBuilder;
 import com.panita.enriquecraft.core.ui.UiMenu;
 import com.panita.enriquecraft.profile.data.ProfileDetails;
+import com.panita.enriquecraft.profile.message.BaseDisplay;
 import com.panita.enriquecraft.profile.message.BirthdayView;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.service.EmblemView;
 import com.panita.enriquecraft.profile.service.PlayerEmblems;
+import com.panita.enriquecraft.profile.service.TeamDirectory;
 import com.panita.enriquecraft.profile.service.ProfileSubject;
 import com.panita.enriquecraft.staff.message.CoordinateView;
 import net.minecraft.ChatFormatting;
@@ -54,6 +56,8 @@ final class ProfileMenu extends UiMenu {
     private final ProfileMenus menus;
     private final Optional<String> target;
     private boolean editing;
+    // Whether the base is shown as its equivalent in the other dimension; flipped by a click on it
+    private boolean baseSwapped;
     // The description field of the edit view, kept while the screen is described so the save button can confirm the form
     private UiElement.TextArea bioArea;
 
@@ -156,9 +160,9 @@ final class ProfileMenu extends UiMenu {
                 new UiElement.Row(List.of(new UiElement.Column(identity(builder, subject, emblems), UiElement.Align.START))))));
         body.add(new UiElement.Divider());
         body.add(new UiElement.Row(List.of(
-                new UiElement.Column(personalColumn(builder, subject), UiElement.Align.START),
+                new UiElement.Column(personalColumn(builder, subject, emblems), UiElement.Align.START),
                 new UiElement.Divider(),
-                new UiElement.Column(gameColumn(builder, subject, emblems), UiElement.Align.START))));
+                new UiElement.Column(gameColumn(builder, subject), UiElement.Align.START))));
         body.add(controls(builder, subject));
         return new UiElement.Column(body);
     }
@@ -255,9 +259,21 @@ final class ProfileMenu extends UiMenu {
         return factory().text(ProfileMessages.Menu.FIELD_NONE);
     }
 
-    /** What the player says about themselves: pronouns, birthday and description. */
-    private List<UiElement> personalColumn(UiBuilder builder, ProfileSubject subject) {
+    /** Who the player is here, and what they say about themselves: their team and prank level, then birthday and description. */
+    private List<UiElement> personalColumn(UiBuilder builder, ProfileSubject subject, PlayerEmblems emblems) {
         List<UiElement> lines = new ArrayList<>();
+        // The team is only shown when the player is in one; its name is text that opens the team in full
+        menus.teams().teamOf(subject.name()).ifPresent(team -> {
+            menus.tooltip().announce(viewer(), List.of(team.emblem()));
+            lines.add(label(white(ProfileMessages.Menu.FIELD_TEAM)));
+            lines.add(teamElement(builder, team));
+            lines.add(new UiElement.Spacer());
+        });
+        lines.add(label(white(ProfileMessages.Menu.FIELD_PRANK)));
+        Optional<Duration> wait = editing ? menus.edits().prankWait(viewer()) : Optional.empty();
+        lines.add(editing && wait.isEmpty() ? prankButton(builder, emblems.prank()) : label(menus.tooltip().title(emblems.prank())));
+        wait.ifPresent(remaining -> lines.add(label(factory().text(Message.plain(ProfileMessages.Edit.PRANK_WAIT).with("time", Durations.format(remaining))))));
+        lines.add(new UiElement.Spacer());
         lines.addAll(field(ProfileMessages.Menu.FIELD_BIRTHDAY, subject.profile().flatMap(profile -> profile.birthday())
                 .map(birthday -> factory().text(BirthdayView.date(birthday))).orElseGet(this::none)));
         lines.add(new UiElement.Spacer());
@@ -279,8 +295,8 @@ final class ProfileMenu extends UiMenu {
         return lines;
     }
 
-    /** What the player did in the game: play time, deaths, base and prank level; the staff also see the account. */
-    private List<UiElement> gameColumn(UiBuilder builder, ProfileSubject subject, PlayerEmblems emblems) {
+    /** What the player did in the game: play time, deaths, base and where they are now. */
+    private List<UiElement> gameColumn(UiBuilder builder, ProfileSubject subject) {
         List<UiElement> lines = new ArrayList<>();
         lines.addAll(field(ProfileMessages.Menu.FIELD_PLAY_TIME, subject.playSeconds().stream()
                 .mapToObj(seconds -> value(Durations.format(Duration.ofSeconds(seconds)))).findFirst().orElseGet(this::none)));
@@ -288,7 +304,7 @@ final class ProfileMenu extends UiMenu {
         lines.addAll(field(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(this::none)));
         lines.add(new UiElement.Spacer());
         lines.add(label(white(ProfileMessages.Menu.FIELD_BASE)));
-        lines.add(label(baseValue(subject.details())));
+        lines.add(baseElement(builder, subject.details()));
         if (editing) {
             lines.add(baseControls(builder));
         }
@@ -297,11 +313,6 @@ final class ProfileMenu extends UiMenu {
             lines.add(label(white(ProfileMessages.Menu.FIELD_LOCATION)));
             lines.add(label(location));
         });
-        lines.add(new UiElement.Spacer());
-        lines.add(label(white(ProfileMessages.Menu.FIELD_PRANK)));
-        Optional<Duration> wait = editing ? menus.edits().prankWait(viewer()) : Optional.empty();
-        lines.add(editing && wait.isEmpty() ? prankButton(builder, emblems.prank()) : label(menus.tooltip().title(emblems.prank())));
-        wait.ifPresent(remaining -> lines.add(label(factory().text(Message.plain(ProfileMessages.Edit.PRANK_WAIT).with("time", Durations.format(remaining))))));
         if (editing) {
             lines.add(new UiElement.Spacer());
             lines.add(builder.toggle(factory().text(ProfileMessages.Edit.LOCATOR), subject.details().shareLocation(), toggle -> {
@@ -314,6 +325,22 @@ final class ProfileMenu extends UiMenu {
             }));
         }
         return lines;
+    }
+
+    /** The team as its emblem and its name in its color, with the tooltip of the emblem. */
+    private Component teamText(TeamDirectory.Badge team) {
+        return Component.empty().append(menus.tooltip().picture(team.emblem())).append(Component.literal(" "))
+                .append(Component.literal(team.name()).withColor(team.color()));
+    }
+
+    /** The team as plain text, like the base, that opens the team when it is clicked. */
+    private UiElement teamElement(UiBuilder builder, TeamDirectory.Badge team) {
+        return builder.button(ButtonRole.TEXT, ItemStack.EMPTY, teamText(team),
+                List.of(ClickHints.left(factory(), ProfileMessages.Menu.TEAM_DETAIL)), click -> {
+                    if (click.isLeft()) {
+                        menus.teams().open(click.player(), team.id(), this);
+                    }
+                });
     }
 
     /** Marking the base, and a small button that removes it. */
@@ -357,17 +384,35 @@ final class ProfileMenu extends UiMenu {
                 .with("dimension", CoordinateView.dimension(at.dimension()))));
     }
 
-    /** The base as the block it is on, which a click copies, and its dimension; or that there is none. */
+    /** The base as the block it is on, or as its equivalent in the other dimension after a click; or that there is none. */
     Component baseValue(ProfileDetails details) {
         return baseValue(details, VALUE_COLOR);
     }
 
     /** The same, with the position in the color of the other values of the screen it is shown in; it keeps its click that copies it. */
     Component baseValue(ProfileDetails details, int color) {
-        return details.base().map(base -> factory().text(Message.plain(ProfileMessages.Menu.BASE_VALUE)
-                        .with("position", CoordinateView.position(base.x(), base.y(), base.z()).copy().withColor(color))
-                        .with("dimension", CoordinateView.dimension(base.dimension()))))
-                .orElseGet(this::none);
+        return details.base().map(base -> menus.baseSwap().value(base, baseSwapped, color)).orElseGet(this::none);
+    }
+
+    /** The base, which swaps between the Overworld and the Nether when clicked; plain text when there is none or it has no equivalent. */
+    private UiElement baseElement(UiBuilder builder, ProfileDetails details) {
+        if (details.base().isPresent() && BaseDisplay.canSwap(details.base().get())) {
+            return menus.baseSwap().button(builder, details.base().get(), baseSwapped, VALUE_COLOR, () -> {
+                baseSwapped = !baseSwapped;
+                refresh();
+            });
+        }
+        return label(baseValue(details));
+    }
+
+    /** Whether the base is shown in the other dimension. */
+    boolean baseSwapped() {
+        return baseSwapped;
+    }
+
+    /** Shows the base in the other dimension, or back; for the dialog, whose button cannot redraw by itself. */
+    void swapBase() {
+        baseSwapped = !baseSwapped;
     }
 
     private static List<Component> bioLines(String bio, int width) {

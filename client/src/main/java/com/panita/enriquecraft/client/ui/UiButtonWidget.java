@@ -2,6 +2,7 @@ package com.panita.enriquecraft.client.ui;
 
 import com.panita.enriquecraft.client.art.ArtItems;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.panita.enriquecraft.compat.ClientCompat;
 import com.panita.enriquecraft.core.network.UiElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -59,7 +60,7 @@ final class UiButtonWidget extends AbstractButton {
     private static final int LABEL_COLOR = 0xFFFFFFFF;
 
     private enum Look {
-        CELL, TOOL, CARD, LABELED, ACTION, GLYPH, BIG, EMBLEM
+        CELL, TOOL, CARD, LABELED, ACTION, GLYPH, BIG, EMBLEM, TEXT
     }
 
     /** What happens when the button is pressed. */
@@ -126,6 +127,15 @@ final class UiButtonWidget extends AbstractButton {
                 (mouse, shift) -> actions.press(button.id(), mouse, shift));
         widget.bigIcon = EMBLEM_ICON;
         widget.describe(button, true);
+        return widget;
+    }
+
+    /** A line of text that can be pressed: the label as it is, with no surface, underlined while hovered. */
+    static UiButtonWidget text(Font font, UiElement.Button button, UiActions actions) {
+        UiButtonWidget widget = new UiButtonWidget(font, Look.TEXT, UiTheme.Tone.ACTION, font.width(button.label()), font.lineHeight + 2,
+                button.label(), ItemStack.EMPTY, null, "", false, (mouse, shift) -> actions.press(button.id(), mouse, shift));
+        widget.elementId = button.id();
+        widget.describe(button, false);
         return widget;
     }
 
@@ -262,7 +272,12 @@ final class UiButtonWidget extends AbstractButton {
     }
 
     /** Vanilla's tooltip splits every line at a fixed width; this one keeps each line whole. */
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+        extractTooltipForNextRenderPass(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (active && isHovered() && !tooltipLines.isEmpty()) {
             graphics.setComponentTooltipForNextFrame(font, tooltipLines, mouseX, mouseY);
@@ -286,7 +301,12 @@ final class UiButtonWidget extends AbstractButton {
         return left * left * left;
     }
 
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        extractContents(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float remaining = slideRemaining();
         if (remaining <= 0.0F) {
@@ -300,7 +320,7 @@ final class UiButtonWidget extends AbstractButton {
     }
 
     private void drawLook(GuiGraphicsExtractor graphics) {
-        boolean hovered = active && isHoveredOrFocused();
+        boolean hovered = active && (isHovered() || isFocused());
         switch (look) {
             case CELL -> {
                 surface(graphics, hovered);
@@ -365,6 +385,12 @@ final class UiButtonWidget extends AbstractButton {
                 int color = !active ? UiTheme.DISABLED : hovered ? UiTheme.TEXT : UiTheme.MUTED;
                 graphics.text(font, glyph, getX() + (getWidth() - font.width(glyph)) / 2,
                         getY() + (getHeight() - font.lineHeight) / 2 + 1, color);
+            }
+            case TEXT -> {
+                graphics.text(font, getMessage(), getX(), getY() + 1, LABEL_COLOR);
+                if (hovered) {
+                    graphics.fill(getX(), getY() + font.lineHeight + 1, getX() + getWidth(), getY() + font.lineHeight + 2, LABEL_COLOR);
+                }
             }
             case EMBLEM -> {
                 if (hovered) {

@@ -1,6 +1,10 @@
 package com.panita.enriquecraft.client.ui;
 
+import com.panita.enriquecraft.compat.ClientCompat;
+import com.panita.enriquecraft.compat.SuperCalls;
 import com.panita.enriquecraft.core.network.UiElement;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,6 +21,9 @@ import java.util.function.Consumer;
  * as the value differs. Enter or the check sends the value to the server, Escape drops the change.
  */
 final class UiTitleEditWidget extends EditBox {
+
+    /** The game's own drawing of the box, which takes the mouse position in 26.3 and not in 26.4. */
+    private static final MethodHandle SUPER_RENDER = SuperCalls.render(MethodHandles.lookup(), EditBox.class, "extractWidgetRenderState");
 
     private static final int MIN_WIDTH = 150;
     private static final int INSET = 6;
@@ -61,7 +68,12 @@ final class UiTitleEditWidget extends EditBox {
         setValue(original);
     }
 
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (!isFocused()) {
             drawTitle(graphics);
@@ -78,7 +90,7 @@ final class UiTitleEditWidget extends EditBox {
         setX(x + INSET);
         setY(y + (height - font.lineHeight) / 2);
         setWidth(width - 2 * INSET);
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+        SuperCalls.draw(SUPER_RENDER, this, graphics, mouseX, mouseY, partialTick);
         setX(x);
         setY(y);
         setWidth(width);

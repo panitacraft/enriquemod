@@ -25,6 +25,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import com.panita.enriquecraft.client.art.InlineArtTextures;
+import com.panita.enriquecraft.compat.ClientCompat;
+import com.panita.enriquecraft.compat.SuperCalls;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 import java.util.List;
 import java.util.Map;
@@ -41,6 +45,9 @@ import java.util.Map;
  * its content fades in, and a refresh eases the panel to its new size.
  */
 final class ServerUiScreen extends Screen implements UiActions {
+
+    /** The game's own drawing of the screen, which takes the mouse position in 26.3 and not in 26.4. */
+    private static final MethodHandle SUPER_RENDER = SuperCalls.render(MethodHandles.lookup(), Screen.class, "extractRenderState");
 
     /** Where and how large the panel is, in screen pixels. */
     record Bounds(int left, int top, int width, int height) {
@@ -265,7 +272,11 @@ final class ServerUiScreen extends Screen implements UiActions {
 
         int footerWidth = footerStart.getWidth() + footerMiddle.getWidth() + footerEnd.getWidth() + 2 * GROUP_GAP;
         int headerWidth = headerStart.getWidth() + (headerEnd.getWidth() == 0 ? 0 : GROUP_GAP + headerEnd.getWidth());
-        int contentWidth = Math.max(MIN_WIDTH, Math.max(body.getWidth(), Math.max(headerWidth, footerWidth)));
+        // The actions sit in the middle of the footer, so each side must leave them a gap even when it is wide
+        int middleWidth = footerMiddle.getWidth();
+        int centeredWidth = middleWidth == 0 ? 0
+                : middleWidth + 2 * (GROUP_GAP + Math.max(footerStart.getWidth(), footerEnd.getWidth()));
+        int contentWidth = Math.max(MIN_WIDTH, Math.max(body.getWidth(), Math.max(headerWidth, Math.max(footerWidth, centeredWidth))));
 
         header = new FrameLayout(contentWidth, HEADER_HEIGHT);
         header.addChild(headerStart, settings -> settings.alignHorizontallyLeft().alignVerticallyMiddle());
@@ -569,7 +580,12 @@ final class ServerUiScreen extends Screen implements UiActions {
     }
 
     /** The game draws the dimming behind the panel before this, and it never changes between screens. */
-    @Override
+    /** 26.4 draws a screen without the position of the mouse as arguments; it is in the graphics there. */
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        extractRenderState(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float eased = progress();
         Bounds panel = shown();
@@ -587,7 +603,7 @@ final class ServerUiScreen extends Screen implements UiActions {
             int footerDividerY = footer.getY() - SECTION_SPACING / 2;
             graphics.fill(left + 1, footerDividerY, left + panelWidth - 1, footerDividerY + 1, UiTheme.DIVIDER);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        SuperCalls.draw(SUPER_RENDER, this, graphics, mouseX, mouseY, partialTick);
         if (fadeIn && eased < 1.0F) {
             int alpha = Math.round((1.0F - eased) * 255);
             graphics.fill(panel.left() + 1, panel.top() + 1, panel.left() + panel.width() - 1, panel.top() + panel.height() - 1,

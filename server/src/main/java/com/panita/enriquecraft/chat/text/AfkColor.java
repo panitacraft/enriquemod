@@ -1,5 +1,6 @@
 package com.panita.enriquecraft.chat.text;
 
+import com.panita.enriquecraft.core.message.ComponentFlattening;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -47,7 +48,7 @@ public final class AfkColor {
      */
     public static Component paint(Component text, TextColor color) {
         MutableComponent painted = Component.empty();
-        for (Component part : text.toFlatList()) {
+        for (Component part : ComponentFlattening.toFlatList(text)) {
             painted.append(part.copy().withStyle(style -> style.withColor(color)));
         }
         return painted;

@@ -116,4 +116,46 @@ class StaffMenuTest {
         cards.forEach(card -> assertTrue(card.iconId() != UiElement.Detail.NOT_PRESSABLE));
         assertEquals(ButtonRole.CLOSE, assertInstanceOf(UiElement.Button.class, controls.children().get(4)).role());
     }
+
+    private StaffMenu drawnWith(StaffTool... tools) {
+        StaffMenu menu = new StaffMenu(ui, menus, EnumSet.allOf(StaffSection.class), List.of(tools));
+        UiTesting.drawAsChest(menu);
+        return menu;
+    }
+
+    private static StaffTool tool(Item icon, String title) {
+        return new StaffTool(List.of("staff", "team"), () -> new ItemStack(icon), title, "Lo que hace", back -> back);
+    }
+
+    @Test
+    void aToolFromAnotherModuleJoinsTheBuiltInOnes() {
+        StaffMenu menu = drawnWith(tool(Items.SHIELD, "Equipos"));
+
+        assertEquals(Items.COMPASS, itemAt(menu, 1));
+        assertEquals(Items.ENCHANTED_BOOK, itemAt(menu, 3));
+        assertEquals(Items.SKELETON_SKULL, itemAt(menu, 5));
+        assertEquals(Items.SHIELD, itemAt(menu, 7));
+    }
+
+    @Test
+    void aToolFromAnotherModuleIsNamedLikeTheOthers() {
+        StaffMenu menu = drawnWith(tool(Items.SHIELD, "Equipos"));
+
+        ItemStack stack = UiTesting.itemAt(menu, 7).stack();
+
+        assertEquals("Equipos", stack.get(DataComponents.CUSTOM_NAME).getString());
+        assertEquals(List.of("Lo que hace", "", "◀ Clic Izq. para abrir"),
+                stack.get(DataComponents.LORE).lines().stream().map(Component::getString).toList());
+    }
+
+    @Test
+    void theClientCompanionSeesTheToolsOfOtherModulesAsCards() {
+        StaffMenu menu = new StaffMenu(ui, menus, EnumSet.of(StaffSection.COORDINATES), List.of(tool(Items.SHIELD, "Equipos")));
+
+        UiElement.Column root = assertInstanceOf(UiElement.Column.class, UiTesting.root(menu));
+        UiElement.Row tools = assertInstanceOf(UiElement.Row.class, root.children().getFirst());
+
+        assertEquals(List.of("Coordenadas", "Equipos"), tools.children().stream().filter(UiElement.Detail.class::isInstance)
+                .map(UiElement.Detail.class::cast).map(card -> card.title().getString()).toList());
+    }
 }

@@ -116,6 +116,22 @@ public final class Messages {
         }
     }
 
+    public static final class StatTracker {
+        public static final String DESCRIPTION = "Muestra a los jugadores con más horas jugadas, muertes u otra estadística";
+        public static final String HEADER = "<gold>Top {amount} de {stat}</gold> <gray>(página {page} de {pages})</gray>";
+        public static final String ROW = "<gray>{rank}.</gray> <white>{player}</white> <dark_gray>»</dark_gray> <green>{value}</green>";
+        public static final String EMPTY = "<red>Nadie tiene aún la estadística <white>{stat}</white>.";
+        public static final String UNKNOWN = "<red>No existe la estadística <white>{stat}</white>. Prueba con <white>deaths</white> o <white>play_time</white>.";
+        public static final String BAD_PAGE = "<red>La página <white>{page}</white> no existe: solo hay {pages}.";
+        public static final String PREVIOUS = "<yellow>« Anterior";
+        public static final String NEXT = "<yellow>Siguiente »";
+        public static final String GO_TO_PAGE = "<gray>Ver la página {page}";
+        public static final String NOT_ALLOWED = "<red>No tienes permiso para usar este comando.";
+
+        private StatTracker() {
+        }
+    }
+
     public static final class Broadcast {
         public static final String DESCRIPTION = "Envía un mensaje a todos los jugadores, con o sin prefijo";
 

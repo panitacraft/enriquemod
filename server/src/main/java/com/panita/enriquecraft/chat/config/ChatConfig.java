@@ -31,7 +31,8 @@ public final class ChatConfig implements ModConfig {
     public final ConfigValue<Boolean> tabListEnabled;
     public final ConfigValue<Boolean> nameTagEnabled;
     public final ConfigValue<Boolean> afkEnabled;
-    public final ConfigValue<Boolean> afkAnnounce;
+    public final ConfigValue<Boolean> afkAnnounceAway;
+    public final ConfigValue<Boolean> afkAnnounceBack;
     public final ConfigValue<Integer> afkTimeoutSeconds;
     public final ConfigValue<String> afkColor;
     public final ConfigValue<Boolean> mentionsEnabled;
@@ -108,8 +109,10 @@ public final class ChatConfig implements ModConfig {
         afkEnabled = builder.bool("afk.enabled", true,
                 "Shows a player who has been inactive, or who used /afk, in the AFK color, in place of the color of their rank (or of their\n"
                         + "name, when they have no rank). Activity is turning the view, speaking, and using or attacking something.");
-        afkAnnounce = builder.bool("afk.announce", true,
-                "Tells everyone in chat when a player becomes AFK and when they come back, as the afk texts of the messages file say.");
+        afkAnnounceAway = builder.bool("afk.announceAway", true,
+                "Tells everyone in chat when a player becomes AFK, as the afk.on text of the messages file says.");
+        afkAnnounceBack = builder.bool("afk.announceBack", true,
+                "Tells everyone in chat when a player stops being AFK, as the afk.off text of the messages file says.");
         afkTimeoutSeconds = builder.intRange("afk.timeoutSeconds", 300, 10, 86_400,
                 "Seconds without activity after which a player shows as AFK.");
         afkColor = builder.string("afk.color", AfkColor.DEFAULT,

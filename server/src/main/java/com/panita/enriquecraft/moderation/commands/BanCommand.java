@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.moderation.commands;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.moderation.message.ModerationMessages;
@@ -28,7 +29,7 @@ public final class BanCommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(TARGETS, GameProfileArgument.gameProfile())
+        builder.then(Commands.argument(TARGETS, ServerCompat.get().gameProfileArgument())
                 .executes(context -> bans.ban(context.getSource(), GameProfileArgument.getGameProfiles(context, TARGETS), PunishmentTerms.NONE))
                 .then(PunishmentTermsArgument.node(context ->
                         bans.ban(context.getSource(), GameProfileArgument.getGameProfiles(context, TARGETS), PunishmentTermsArgument.read(context)))));

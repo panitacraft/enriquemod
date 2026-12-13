@@ -19,12 +19,14 @@
     "enriquecraft.auth.mixins.json",
     "enriquecraft.chat.mixins.json",
     "enriquecraft.discord.mixins.json",
-    "enriquecraft.moderation.mixins.json"
+    "enriquecraft.moderation.mixins.json",
+    "enriquecraft.compat264.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=${loader_version}",
+    "fabricloader": ">=${loader_min}",
     "fabric-api": "*",
-    "minecraft": "${minecraft_version}"
+    "fabric-permission-api-v1": "*",
+    "minecraft": "${minecraft_range}"
   },
   "suggests": {
     "vanish": "*"

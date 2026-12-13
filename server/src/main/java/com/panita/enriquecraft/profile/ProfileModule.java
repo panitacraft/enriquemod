@@ -18,11 +18,14 @@ import com.panita.enriquecraft.profile.config.ProfileConfig;
 import com.panita.enriquecraft.profile.data.CachedProfiles;
 import com.panita.enriquecraft.profile.data.EmblemSelections;
 import com.panita.enriquecraft.profile.data.ProfileDetailsBook;
+import com.panita.enriquecraft.core.service.ClipboardCopier;
+import com.panita.enriquecraft.profile.gui.BaseSwapView;
 import com.panita.enriquecraft.profile.gui.OpenMenus;
 import com.panita.enriquecraft.profile.gui.ProfileMenus;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.message.ProfileView;
 import com.panita.enriquecraft.profile.message.EmblemTooltip;
+import com.panita.enriquecraft.profile.service.EmblemCatalog;
 import com.panita.enriquecraft.profile.service.EmblemPlaceholders;
 import com.panita.enriquecraft.profile.service.EmblemResolver;
 import com.panita.enriquecraft.profile.service.LocatorBarService;
@@ -60,12 +63,14 @@ public final class ProfileModule implements EnriquecraftModule {
         var cached = services.get(WorldData.class).register(CACHE_FILE, CachedProfiles.CODEC, CachedProfiles.EMPTY);
         ProfileCache cache = new ProfileCache(Instant::now, cached::get, cached::set);
         EmblemResolver resolver = new EmblemResolver(config);
+        HttpEmblemApi emblemApi = new HttpEmblemApi(services.get(ApiAccess.class));
+        EmblemCatalog catalog = new EmblemCatalog(emblemApi, config.editionId::get, Instant::now);
         LinkedPlayers linked = services.get(LinkedPlayers.class);
-        ProfileService profiles = new ProfileService(cache, resolver, linked, selections::get, selections::set, Instant::now,
+        ProfileService profiles = new ProfileService(cache, resolver, catalog, linked, selections::get, selections::set, Instant::now,
                 config.prankCooldownSeconds::get);
         var details = services.get(WorldData.class).register(DETAILS_FILE, ProfileDetailsBook.CODEC, ProfileDetailsBook.EMPTY);
         ProfileDetailsService detailsService = new ProfileDetailsService(linked, details::get, details::set);
-        ProfileLoader loader = new ProfileLoader(new HttpEmblemApi(services.get(ApiAccess.class)), linked, cache, config.editionId::get);
+        ProfileLoader loader = new ProfileLoader(emblemApi, linked, cache, config.editionId::get);
         RefreshCooldown cooldown = new RefreshCooldown(config.refreshCooldownSeconds::get, Instant::now);
 
         EmblemTooltip tooltip = new EmblemTooltip(config.tooltipWidth::get, services.get(InlineArts.class));
@@ -90,9 +95,11 @@ public final class ProfileModule implements EnriquecraftModule {
 
         services.register(ProfileView.class, view);
         services.register(ProfileRefresher.class, refresher);
+        BaseSwapView baseSwap = new BaseSwapView(services.get(UiService.class).factory(), services.get(ClipboardCopier.class), services.get(Messenger.class));
         ProfileSubjects subjects = new ProfileSubjects(profiles, detailsService, services.get(HeldPlayers.class), services.get(SkinMemory.class));
         services.register(ProfileSubjects.class, subjects);
+        services.register(BaseSwapView.class, baseSwap);
         services.register(ProfileMenus.class, new ProfileMenus(services.get(UiService.class), profiles, refresher, view, tooltip, config,
-                services.get(Messenger.class), openMenus, subjects, detailsService, locatorBar, services.get(DialogService.class)));
+                services.get(Messenger.class), openMenus, subjects, detailsService, locatorBar, services.get(DialogService.class), baseSwap));
     }
 }

@@ -1,0 +1,19 @@
+// What differs between Minecraft 26.3 and 26.4, compiled against the game version this project is for. Nothing here is installed on its
+// own: the classes are packed into the server jar (compat.server) and the client jar (compat.client), and the one for the running game
+// is chosen when the mod starts.
+dependencies {
+    // The classes of the projects, not their jars: those jars contain this project's classes.
+    compileOnly project(':lib')
+    compileOnly files(rootProject.project(':server').layout.buildDirectory.dir('classes/java/main'))
+    compileOnly files(rootProject.project(':client').layout.buildDirectory.dir('classes/java/main'))
+    // What the classes of the server refer to in their signatures
+    compileOnly "eu.pb4:placeholder-api:${rootProject.placeholder_api_version}"
+}
+
+tasks.named('compileJava') {
+    dependsOn ':server:classes', ':client:classes'
+}
+
+// Not published: only the jars of server and client carry these classes.
+tasks.named('jar') { enabled = false }
+tasks.named('sourcesJar') { enabled = false }

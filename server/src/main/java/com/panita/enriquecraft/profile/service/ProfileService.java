@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -47,22 +48,31 @@ public final class ProfileService {
 
     private final ProfileCache cache;
     private final EmblemResolver resolver;
+    private final EmblemCatalog catalog;
     private final LinkedPlayers linked;
     private final Supplier<EmblemSelections> read;
     private final Consumer<EmblemSelections> write;
     private final Supplier<Instant> clock;
     private final IntSupplier prankCooldownSeconds;
     private final List<Consumer<ServerPlayer>> updates = new CopyOnWriteArrayList<>();
+    private volatile BiPredicate<String, String> emblemRule = (id, name) -> true;
+    private volatile TeamDirectory teams = TeamDirectory.NONE;
 
-    public ProfileService(ProfileCache cache, EmblemResolver resolver, LinkedPlayers linked, Supplier<EmblemSelections> read,
+    public ProfileService(ProfileCache cache, EmblemResolver resolver, EmblemCatalog catalog, LinkedPlayers linked, Supplier<EmblemSelections> read,
                           Consumer<EmblemSelections> write, Supplier<Instant> clock, IntSupplier prankCooldownSeconds) {
         this.cache = cache;
         this.resolver = resolver;
+        this.catalog = catalog;
         this.linked = linked;
         this.read = read;
         this.write = write;
         this.clock = clock;
         this.prankCooldownSeconds = prankCooldownSeconds;
+    }
+
+    /** The emblems the API described by themselves, which a screen about something with an emblem of its own reads. */
+    public EmblemCatalog catalog() {
+        return catalog;
     }
 
     public Optional<ModProfile> profileOf(UUID player) {
@@ -81,9 +91,58 @@ public final class ProfileService {
     public PlayerEmblems emblemsOf(ServerPlayer player) {
         EmblemSelections selections = read.get();
         Optional<String> prank = accountOf(player).flatMap(selections::prankOf).map(EmblemSelections.Prank::level);
+        String name = player.getGameProfile().name();
         return cache.get(player.getUUID())
-                .map(profile -> resolver.resolve(profile, selections.of(profile.userId()), prank))
+                .map(profile -> resolver.resolve(profile, selections.of(profile.userId()), prank, id -> emblemRule.test(id, name)))
                 .orElseGet(() -> resolver.withoutProfile(prank));
+    }
+
+    /**
+     * Sets the rule that keeps an emblem from a player the API says holds it, such as the emblem of a team they are not in. It is asked
+     * with the id of the emblem and the Minecraft name of the player, and every emblem is allowed until a module says otherwise.
+     */
+    public void decideEmblemsBy(BiPredicate<String, String> rule) {
+        this.emblemRule = rule;
+    }
+
+    /** Says how to find the team of a player and how to show it, which the profile screens offer; there are none until a module does. */
+    public void useTeams(TeamDirectory teams) {
+        this.teams = teams;
+    }
+
+    public TeamDirectory teams() {
+        return teams;
+    }
+
+    /**
+     * An emblem as the player shows it whether or not they chose it, for a text that must carry it (the chat of a team). It is what the API
+     * says of it when the player holds it, which has its image, and otherwise the title and description given, as text only.
+     */
+    public EmblemView emblemFor(ServerPlayer player, String emblemId, String fallbackTitle, Optional<String> fallbackDescription) {
+        return cache.get(player.getUUID())
+                .flatMap(profile -> profile.emblems().stream().filter(emblem -> emblem.id().equals(emblemId)).findFirst())
+                .or(() -> catalog.find(emblemId))
+                .map(resolver::view)
+                .orElseGet(() -> resolver.fallbackView(emblemId, fallbackTitle, fallbackDescription));
+    }
+
+    /**
+     * An emblem as the players with these Minecraft names hold it, who may not be online: what the API says of it for the first of them
+     * who has it, which has its image, else what the catalog knows of it, and otherwise the title and description given, as text only. For a screen that shows something
+     * with an emblem of its own, such as a team, whoever looks at it.
+     */
+    public EmblemView emblemHeldBy(List<String> holders, String emblemId, String fallbackTitle, Optional<String> fallbackDescription) {
+        return holders.stream().map(this::profileOf).flatMap(Optional::stream)
+                .flatMap(profile -> profile.emblems().stream()).filter(emblem -> emblem.id().equals(emblemId)).findFirst()
+                .or(() -> catalog.find(emblemId))
+                .map(resolver::view)
+                .orElseGet(() -> resolver.fallbackView(emblemId, fallbackTitle, fallbackDescription));
+    }
+
+    /** The prank level with this id, or the first one when there is none, as a shown emblem. */
+    public EmblemView prankLevel(String id) {
+        List<EmblemView> levels = resolver.levels();
+        return levels.stream().filter(level -> level.id().equals(id)).findFirst().orElse(levels.getFirst());
     }
 
     /**
@@ -96,7 +155,7 @@ public final class ProfileService {
         Optional<Integer> account = linked.byName(name).map(player -> player.userId());
         Optional<String> prank = account.flatMap(selections::prankOf).map(EmblemSelections.Prank::level);
         return account.flatMap(cache::byAccount)
-                .map(profile -> resolver.resolve(profile, selections.of(profile.userId()), prank))
+                .map(profile -> resolver.resolve(profile, selections.of(profile.userId()), prank, id -> emblemRule.test(id, name)))
                 .orElseGet(() -> resolver.withoutProfile(prank));
     }
 

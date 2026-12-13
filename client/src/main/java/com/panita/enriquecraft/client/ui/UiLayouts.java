@@ -1,5 +1,6 @@
 package com.panita.enriquecraft.client.ui;
 
+import com.panita.enriquecraft.compat.ClientCompat;
 import com.panita.enriquecraft.core.network.UiElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -236,6 +237,7 @@ final class UiLayouts {
                 case FOOTER -> footerButton(button);
                 default -> switch (button.role()) {
                     case EMBLEM -> UiButtonWidget.emblem(font, button, actions);
+                    case TEXT -> UiButtonWidget.text(font, button, actions);
                     default -> UiButtonWidget.action(font, button, actions);
                 };
             };
@@ -343,10 +345,10 @@ final class UiLayouts {
         UiTitleEditWidget edit = new UiTitleEditWidget(font, detail.title(), detail.editableTitle().orElseThrow(), TITLE_SCALE, actions);
         titleEdits.add(edit);
         UiButtonWidget check = UiButtonWidget.check(font, Component.translatable("enriquecraft.ui.save"), (mouse, shift) -> edit.submit());
-        check.visible = false;
+        ClientCompat.get().setVisible(check, false);
         check.active = false;
         edit.onDirty(dirty -> {
-            check.visible = dirty;
+            ClientCompat.get().setVisible(check, dirty);
             check.active = dirty;
         });
         // The check sits at the edge of a frame as wide on both sides, so the title stays centered.

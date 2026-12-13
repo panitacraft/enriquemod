@@ -6,6 +6,7 @@ import com.panita.enriquecraft.link.data.LinkedSnapshot;
 import com.panita.enriquecraft.link.service.LinkedPlayers;
 import com.panita.enriquecraft.profile.client.ApiEmblem;
 import com.panita.enriquecraft.profile.client.EmblemCategory;
+import com.panita.enriquecraft.profile.client.EmblemListApi;
 import com.panita.enriquecraft.profile.client.ModProfile;
 import com.panita.enriquecraft.profile.config.ProfileConfig;
 import com.panita.enriquecraft.profile.data.CachedProfiles;
@@ -19,6 +20,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,6 +37,8 @@ class ProfileServiceAccountTest {
     private final AtomicReference<EmblemSelections> selections = new AtomicReference<>(EmblemSelections.EMPTY);
     private ProfileCache cache;
     private ProfileService service;
+    private EmblemListApi.Listing listing = new EmblemListApi.Listing.Failed("not asked");
+    private EmblemCatalog catalog;
 
     private static ApiEmblem emblem(String id, int position) {
         return new ApiEmblem(id, "Titulo " + id, Optional.empty(), Optional.empty(), EmblemCategory.EMBLEM, position, Optional.of("enriquecraft6"));
@@ -45,7 +49,8 @@ class ProfileServiceAccountTest {
         ProfileConfig config = new ConfigManager(directory).bind("profile", ProfileConfig.class);
         cache = new ProfileCache(() -> NOW, cached::get, cached::set);
         LinkedSnapshot linked = new LinkedSnapshot(List.of(new LinkedPlayer(7, "Alex", Optional.empty(), "111")), Optional.empty());
-        service = new ProfileService(cache, new EmblemResolver(config), new LinkedPlayers(() -> linked), selections::get, selections::set,
+        catalog = new EmblemCatalog((edition, prefix, etag) -> CompletableFuture.completedFuture(listing), () -> "enriquecraft6", () -> NOW);
+        service = new ProfileService(cache, new EmblemResolver(config), catalog, new LinkedPlayers(() -> linked), selections::get, selections::set,
                 () -> NOW, config.prankCooldownSeconds::get);
     }
 
@@ -63,6 +68,45 @@ class ProfileServiceAccountTest {
         assertEquals("enrique6_prank_2", emblems.prank().id());
         assertEquals(List.of("c", "a"), ids(emblems.chosen()));
         assertEquals(List.of("c", "a", "no_emblem"), ids(emblems.slots()));
+    }
+
+    @Test
+    void anEmblemIsFoundWithTheFirstOfTheGivenPlayersWhoHoldsItAndAsTextWhenNoneDoes() {
+        ApiEmblem team = new ApiEmblem("enrique6_team_lions", "Los Leones", Optional.of("Cazan"), Optional.of("https://res.cloudinary.com/x/lions.png"),
+                EmblemCategory.LOCAL_EMBLEM, 1, Optional.of("enriquecraft6"));
+        cache.put(UUID.randomUUID(), new ModProfile(7, Optional.of("Alex"), "alex", Optional.empty(), List.of(team)));
+
+        EmblemView held = service.emblemHeldBy(List.of("Nadie", "alex"), "enrique6_team_lions", "Leones", Optional.empty());
+        EmblemView text = service.emblemHeldBy(List.of("Nadie"), "enrique6_team_lions", "Leones", Optional.of("Cazan"));
+
+        assertEquals(Optional.of("https://res.cloudinary.com/x/lions.png"), held.iconUrl());
+        assertEquals("Los Leones", held.title());
+        assertEquals(Optional.empty(), text.iconUrl());
+        assertEquals("Leones", text.title());
+    }
+
+    @Test
+    void thePrankLevelOfAnIdIsFoundAndAnUnknownOneIsTheFirst() {
+        assertEquals("enrique6_prank_2", service.prankLevel("enrique6_prank_2").id());
+        assertEquals("enrique6_prank_0", service.prankLevel("hero").id());
+    }
+
+    @Test
+    void thereAreNoTeamsUntilAModuleSaysHowToFindThem() {
+        assertEquals(Optional.empty(), service.teams().teamOf("Alex"));
+
+        service.useTeams(new TeamDirectory() {
+            @Override
+            public Optional<Badge> teamOf(String playerName) {
+                return Optional.of(new Badge("lions", "Leones", 0xFF8800, service.prankLevel("enrique6_prank_0")));
+            }
+
+            @Override
+            public void open(net.minecraft.server.level.ServerPlayer viewer, String teamId, com.panita.enriquecraft.core.ui.UiMenu back) {
+            }
+        });
+
+        assertEquals("lions", service.teams().teamOf("Alex").orElseThrow().id());
     }
 
     @Test
@@ -90,5 +134,18 @@ class ProfileServiceAccountTest {
         cache.put(UUID.randomUUID(), new ModProfile(99, Optional.of("Sam"), "sam", Optional.empty(), List.of(emblem("secret", 1))));
 
         assertEquals(List.of(), ids(service.emblemsOf("Alex").chosen()));
+    }
+
+    @Test
+    void anEmblemNobodyHoldsHasItsImageFromTheCatalog() {
+        ApiEmblem lions = new ApiEmblem("enrique6_team_lions", "Leones", Optional.of("Cazan"), Optional.of("https://res.cloudinary.com/x/lions.png"),
+                EmblemCategory.LOCAL_EMBLEM, 1, Optional.of("enriquecraft6"));
+        listing = new EmblemListApi.Listing.Found(List.of(lions), Optional.empty());
+        catalog.refresh("enrique6_team_", new ProfileLoader.Freshness.Force()).join();
+
+        EmblemView empty = service.emblemHeldBy(List.of(), "enrique6_team_lions", "Otro titulo", Optional.empty());
+
+        assertEquals(Optional.of("https://res.cloudinary.com/x/lions.png"), empty.iconUrl());
+        assertEquals("Leones", empty.title());
     }
 }

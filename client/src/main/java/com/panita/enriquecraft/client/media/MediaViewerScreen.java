@@ -1,18 +1,25 @@
 package com.panita.enriquecraft.client.media;
 
+import com.panita.enriquecraft.compat.ClientCompat;
+import com.panita.enriquecraft.compat.SuperCalls;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import java.util.Optional;
+import net.minecraft.util.ARGB;
 
 /**
  * Shows one image of the chat as large as the window allows, which the player asked for by clicking its label. A click anywhere or
  * Escape closes it. The image is downloaded when the screen opens and its texture is released when it closes.
  */
 final class MediaViewerScreen extends Screen {
+
+    /** The game's own drawing of the screen, which takes the mouse position in 26.3 and not in 26.4. */
+    private static final MethodHandle SUPER_RENDER = SuperCalls.render(MethodHandles.lookup(), Screen.class, "extractRenderState");
 
     private static final int MARGIN = 20;
     private static final int HINT_ROOM = 24;
@@ -48,9 +55,14 @@ final class MediaViewerScreen extends Screen {
         }
     }
 
-    @Override
+    /** 26.4 draws a screen without the position of the mouse as arguments; it is in the graphics there. */
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        extractRenderState(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        SuperCalls.draw(SUPER_RENDER, this, graphics, mouseX, mouseY, partialTick);
         if (image != null) {
             image.advance(System.currentTimeMillis());
             double guiScale = minecraft.getWindow().getGuiScale();
@@ -60,8 +72,8 @@ final class MediaViewerScreen extends Screen {
             int drawHeight = Math.max(1, (int) Math.round(image.height() * scale));
             int x = (width - drawWidth) / 2;
             int y = MARGIN / 2 + (height - MARGIN - HINT_ROOM - drawHeight) / 2;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, image.id(), x, y, 0.0F, 0.0F, drawWidth, drawHeight,
-                    image.width(), image.height(), image.width(), image.height());
+            ClientCompat.get().blit(graphics, image.id(), x, y, 0.0F, 0.0F, drawWidth, drawHeight,
+                    image.width(), image.height(), image.width(), image.height(), ARGB.white(1.0F));
         } else {
             String status = Component.translatable(failed ? "enriquecraft.media.failed" : "enriquecraft.media.loading").getString();
             graphics.centeredText(font, status, width / 2, height / 2 - font.lineHeight / 2, TEXT_COLOR);

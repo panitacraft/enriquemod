@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandPermissions;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -14,7 +15,7 @@ import com.panita.enriquecraft.profile.message.ProfileMessages;
 import com.panita.enriquecraft.profile.message.ProfileView;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 
@@ -44,8 +45,8 @@ public final class ViewSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
-                .suggests((context, suggestions) -> SharedSuggestionProvider.suggest(known.namesOn(context.getSource().getServer()), suggestions))
+        builder.then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
+                .suggests(CommandSuggestions.forServer(known::namesOn))
                 .executes(context -> {
                     ServerPlayer player = context.getSource().getPlayer();
                     if (player == null) {

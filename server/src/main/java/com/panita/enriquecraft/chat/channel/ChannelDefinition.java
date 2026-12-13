@@ -1,6 +1,6 @@
 package com.panita.enriquecraft.chat.channel;
 
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import com.panita.enriquecraft.core.framework.permission.Permissions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 

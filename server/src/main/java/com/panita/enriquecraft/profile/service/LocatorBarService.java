@@ -7,11 +7,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.util.List;
+
 /**
- * Hides a player from the locator bar of the others, or shows them again. It zeroes the player's waypoint transmit range, the
- * way the game does for a mob head; the game itself then stops tracking the player (it checks dirty attributes on the player's
- * next tick), so nothing has to be untracked here. The modifier is transient: a new player entity (join, respawn) starts without
- * it, so the choice is applied again from {@link #refresh}.
+ * Takes a player out of the locator bar, or puts them back: a player who does not share where they are neither shows on the bar of the
+ * others nor sees the others on theirs. It zeroes the player's waypoint transmit range, the way the game does for a mob head, and their
+ * waypoint receive range, which the game reads to know whether a player receives waypoints at all ({@code isReceivingWaypoints}); the
+ * game itself then stops tracking (it checks dirty attributes on the player's next tick), so nothing has to be untracked here. It is
+ * all on the server, so a client without the companion gets it too. The modifiers are transient: a new player entity (join, respawn)
+ * starts without them, so the choice is applied again from {@link #refresh}.
  */
 public final class LocatorBarService {
 
@@ -24,11 +28,16 @@ public final class LocatorBarService {
         this.preference = preference;
     }
 
-    /** Shows the player on the locator bar of the others when {@code shared} is true, hides them otherwise. Safe to repeat. */
+    /**
+     * Shows the player on the locator bar of the others and the others on theirs when {@code shared} is true, and neither otherwise. Safe
+     * to repeat.
+     */
     public void apply(ServerPlayer player, boolean shared) {
-        AttributeInstance range = player.getAttribute(Attributes.WAYPOINT_TRANSMIT_RANGE);
-        if (range != null) {
-            applyTo(range, shared);
+        for (var attribute : List.of(Attributes.WAYPOINT_TRANSMIT_RANGE, Attributes.WAYPOINT_RECEIVE_RANGE)) {
+            AttributeInstance range = player.getAttribute(attribute);
+            if (range != null) {
+                applyTo(range, shared);
+            }
         }
     }
 

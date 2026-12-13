@@ -1,7 +1,9 @@
 package com.panita.enriquecraft.profile.service;
 
 import com.panita.enriquecraft.MinecraftTestSupport;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -24,9 +26,26 @@ class LocatorBarServiceTest {
     }
 
     private static AttributeInstance range() {
-        AttributeInstance range = new AttributeMap(DefaultAttributes.getSupplier(EntityTypes.PLAYER)).getInstance(Attributes.WAYPOINT_TRANSMIT_RANGE);
+        return range(Attributes.WAYPOINT_TRANSMIT_RANGE);
+    }
+
+    private static AttributeInstance range(Holder<Attribute> attribute) {
+        AttributeInstance range = new AttributeMap(DefaultAttributes.getSupplier(EntityTypes.PLAYER)).getInstance(attribute);
         assertNotNull(range);
         return range;
+    }
+
+    @Test
+    void theSameModifierStopsAPlayerFromReceivingWaypoints() {
+        AttributeInstance receive = range(Attributes.WAYPOINT_RECEIVE_RANGE);
+        double normal = receive.getValue();
+        assertTrue(normal > 0.0);
+
+        LocatorBarService.applyTo(receive, false);
+        assertEquals(0.0, receive.getValue());
+
+        LocatorBarService.applyTo(receive, true);
+        assertEquals(normal, receive.getValue());
     }
 
     @Test

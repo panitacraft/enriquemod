@@ -1,6 +1,6 @@
 package com.panita.enriquecraft.client.media;
 
-import com.panita.enriquecraft.discord.service.GifDecoder;
+import com.panita.enriquecraft.discord.service.AnimatedImages;
 import com.panita.enriquecraft.discord.service.ImageDecoder;
 import com.panita.enriquecraft.discord.service.ImageFetcher;
 import com.panita.enriquecraft.discord.service.MediaLinks;
@@ -158,21 +158,21 @@ public final class MediaImages {
                     } else {
                         // The texture is made here, as the graphics device belongs to this thread
                         Identifier id = Identifier.fromNamespaceAndPath("enriquecraft", "media_image/" + counter++);
-                        done.accept(Optional.of(new MediaImage(client.getTextureManager(), id, prepared.width(), prepared.height(),
+                        done.accept(Optional.of(new MediaImage(client, id, prepared.width(), prepared.height(),
                                 prepared.frames(), prepared.delaysMs())));
                     }
                 }));
     }
 
-    /** On the worker: decode (every frame of a GIF the memory allows, the first of anything else) and scale to the size the fit gives. */
+    /** On the worker: decode (every frame of a GIF or animated PNG the memory allows, the first of anything else) and scale to the size the fit gives. */
     private static Prepared prepare(byte[] bytes, Fit fit) {
         try {
             List<int[]> frames = new ArrayList<>();
             List<Integer> delays = new ArrayList<>();
             Dimension[] size = new Dimension[1];
-            if (isGif(bytes)) {
+            if (AnimatedImages.isAnimated(bytes)) {
                 try {
-                    GifDecoder.frames(bytes, MAX_FRAMES, (canvas, delay) -> {
+                    AnimatedImages.frames(bytes, MAX_FRAMES, (canvas, delay) -> {
                         if (size[0] == null) {
                             size[0] = fit.of(canvas.getWidth(), canvas.getHeight());
                         }
@@ -199,10 +199,6 @@ public final class MediaImages {
         } catch (ImageDecoder.DecodeException e) {
             throw new IllegalStateException(e.failure().name(), e);
         }
-    }
-
-    private static boolean isGif(byte[] bytes) {
-        return bytes.length > 6 && bytes[0] == 'G' && bytes[1] == 'I' && bytes[2] == 'F';
     }
 
     private static int[] scale(BufferedImage source, Dimension size) {

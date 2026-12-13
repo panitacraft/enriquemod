@@ -37,7 +37,7 @@ public final class TabText {
                 append(plain, shown, style);
             }
         } else {
-            for (Component flat : MutableComponent.create(part.getContents()).toFlatList(style)) {
+            for (Component flat : ComponentFlattening.toFlatList(MutableComponent.create(part.getContents()), style)) {
                 addLiteral(plain, flat);
             }
         }

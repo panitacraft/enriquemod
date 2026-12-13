@@ -48,7 +48,8 @@ public abstract class ServerLoginPacketListenerImplMixin {
     @Unique
     private boolean enriquecraft$deciding;
 
-    @Shadow
+    // The game renamed this field in 26.4
+    @Shadow(aliases = "resolvedUserProfile")
     private @Nullable GameProfile authenticatedProfile;
 
     @Shadow

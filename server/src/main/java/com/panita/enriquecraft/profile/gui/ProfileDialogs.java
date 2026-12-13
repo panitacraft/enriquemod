@@ -11,6 +11,7 @@ import com.panita.enriquecraft.core.message.Message;
 import com.panita.enriquecraft.core.ui.PlayerHeads;
 import com.panita.enriquecraft.profile.config.ProfileConfig;
 import com.panita.enriquecraft.profile.data.ProfileDetails;
+import com.panita.enriquecraft.profile.message.BaseDisplay;
 import com.panita.enriquecraft.profile.message.BirthdayView;
 import com.panita.enriquecraft.profile.message.EmblemTooltip;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
@@ -22,6 +23,7 @@ import com.panita.enriquecraft.profile.service.ProfileDetailsService;
 import com.panita.enriquecraft.profile.service.ProfileRefresher;
 import com.panita.enriquecraft.profile.service.ProfileService;
 import com.panita.enriquecraft.profile.service.ProfileSubject;
+import com.panita.enriquecraft.profile.service.TeamDirectory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -49,6 +51,8 @@ final class ProfileDialogs {
     private static final int TOOLTIP_BIO = 60;
 
     private static final String CLOSE = "close";
+    private static final String TEAM = "team";
+    private static final String BASE_SWAP = "base_swap";
     private static final String EDIT = "edit";
     private static final String DONE = "done";
     private static final String BACK = "back";
@@ -75,9 +79,11 @@ final class ProfileDialogs {
     private final ProfileService profiles;
     private final ProfileConfig config;
     private final MenuFactory factory;
+    private final BaseSwapView baseSwap;
 
     ProfileDialogs(DialogService dialogs, EmblemTooltip tooltip, ProfileEdits edits, ProfileDetailsService details,
-                   ProfileService profiles, ProfileConfig config, MenuFactory factory) {
+                   ProfileService profiles, ProfileConfig config, MenuFactory factory, BaseSwapView baseSwap) {
+        this.baseSwap = baseSwap;
         this.dialogs = dialogs;
         this.tooltip = tooltip;
         this.edits = edits;
@@ -103,9 +109,12 @@ final class ProfileDialogs {
     private boolean look(ServerPlayer player, ProfileMenu menu, ProfileSubject subject) {
         DialogSpec.Builder spec = DialogSpec.builder(menu.title()).width(WIDTH).columns(2);
         spec.body(identity(menu, subject));
-        List<Component> about = new ArrayList<>(List.of(factory.text(ProfileMessages.Dialogs.HEADING_ABOUT),
-                block(ProfileMessages.Menu.FIELD_BIRTHDAY, subject.profile().flatMap(profile -> profile.birthday())
-                        .map(birthday -> factory.text(BirthdayView.date(birthday))).orElseGet(menu::none))));
+        Optional<TeamDirectory.Badge> team = profiles.teams().teamOf(subject.name());
+        List<Component> about = new ArrayList<>(List.of(factory.text(ProfileMessages.Dialogs.HEADING_ABOUT)));
+        // The team comes first, as in the screen of the companion
+        team.ifPresent(badge -> about.add(line(ProfileMessages.Menu.FIELD_TEAM, tooltip.title(badge.emblem()).copy().withColor(badge.color()))));
+        about.add(block(ProfileMessages.Menu.FIELD_BIRTHDAY, subject.profile().flatMap(profile -> profile.birthday())
+                        .map(birthday -> factory.text(BirthdayView.date(birthday))).orElseGet(menu::none)));
         if (!subject.details().bio().isEmpty()) {
             // A description has several lines, so it starts under its title
             about.add(block(ProfileMessages.Menu.FIELD_BIO, Component.literal(subject.details().bio())));
@@ -114,23 +123,43 @@ final class ProfileDialogs {
         List<Component> game = new ArrayList<>(List.of(factory.text(ProfileMessages.Dialogs.HEADING_GAME),
                 line(ProfileMessages.Menu.FIELD_PLAY_TIME, subject.playSeconds().stream()
                         .mapToObj(seconds -> value(Durations.format(Duration.ofSeconds(seconds)))).findFirst().orElseGet(menu::none)),
-                line(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(menu::none)),
-                line(ProfileMessages.Menu.FIELD_BASE, menu.baseValue(subject.details(), VALUE_COLOR))));
+                line(ProfileMessages.Menu.FIELD_DEATHS, subject.deaths().stream().mapToObj(deaths -> value(String.valueOf(deaths))).findFirst().orElseGet(menu::none))));
+        game.add(line(ProfileMessages.Menu.FIELD_BASE, menu.baseValue(subject.details(), VALUE_COLOR)));
         menu.locationValue(subject, VALUE_COLOR).ifPresent(location -> game.add(line(ProfileMessages.Menu.FIELD_LOCATION, location)));
         spec.body(join(game));
-        DialogButton close = new DialogButton(CLOSE, factory.text(ProfileMessages.Edit.DIALOG_CLOSE));
-        if (menu.isSelf()) {
-            // Edit and close stay at the bottom, in view; Escape presses the second
-            spec.pinned(new DialogButton(EDIT, factory.text(ProfileMessages.Edit.DIALOG_EDIT)), close);
-        } else {
-            spec.cancel(close);
-        }
+        team.ifPresent(badge -> spec.button(new DialogButton(TEAM, factory.text(ProfileMessages.Dialogs.TEAM_VIEW))));
+        // A click on text cannot be answered here, so showing the base in the other dimension is a button
+        Optional<ProfileDetails.Base> swappable = subject.details().base().filter(BaseDisplay::canSwap);
+        swappable.ifPresent(base -> spec.button(baseSwap.dialogButton(BASE_SWAP, base, menu.baseSwapped())));
+        endButtons(spec, menu.isSelf(), team.isPresent() || swappable.isPresent(), new DialogButton(EDIT, factory.text(ProfileMessages.Edit.DIALOG_EDIT)),
+                new DialogButton(CLOSE, factory.text(ProfileMessages.Edit.DIALOG_CLOSE)));
         return dialogs.show(player, spec.build(), (viewer, button, values) -> {
             if (EDIT.equals(button)) {
                 menu.edit(true);
                 show(viewer, menu);
+            } else if (BASE_SWAP.equals(button)) {
+                menu.swapBase();
+                show(viewer, menu);
+            } else if (TEAM.equals(button)) {
+                team.ifPresent(badge -> profiles.teams().open(viewer, badge.id(), menu));
             }
         });
+    }
+
+    /**
+     * The last buttons of the dialog that looks at a profile. The player's own profile keeps edit and close pinned at the bottom, in view,
+     * which the game only allows for a dialog with no other buttons; with others (the team, the base) edit is one of them and close is
+     * the one Escape presses. Anyone else's profile has only close.
+     */
+    static void endButtons(DialogSpec.Builder spec, boolean self, boolean hasOtherButtons, DialogButton edit, DialogButton close) {
+        if (self && !hasOtherButtons) {
+            spec.pinned(edit, close);
+        } else {
+            if (self) {
+                spec.button(edit);
+            }
+            spec.cancel(close);
+        }
     }
 
     /** Who the player is: their head, rank, name and the emblems they show, then their pronouns and their prank level. */

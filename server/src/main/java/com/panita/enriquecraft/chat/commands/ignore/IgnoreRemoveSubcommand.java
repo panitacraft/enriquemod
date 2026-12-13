@@ -7,6 +7,7 @@ import com.panita.enriquecraft.chat.data.IgnoreEntry;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.IgnoreView;
 import com.panita.enriquecraft.chat.service.IgnoreService;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -38,7 +39,7 @@ public final class IgnoreRemoveSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
+        builder.then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
                 .suggests(CommandSuggestions.forSource(source -> source.getPlayer() == null ? List.of()
                         : ignores.listOf(source.getPlayer().getUUID()).stream().map(IgnoreEntry::name).toList()))
                 .executes(playerOnly.executes((context, owner) -> {
