@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.panita.enriquecraft.compat.ClientCompat;
 import com.panita.enriquecraft.core.network.UiElement;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -46,9 +47,14 @@ final class UiToggleWidget extends AbstractButton {
         return button.button() == InputConstants.MOUSE_BUTTON_LEFT;
     }
 
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        extractContents(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        boolean hovered = isHoveredOrFocused();
+        boolean hovered = (isHovered() || isFocused());
         int boxX = getX();
         int boxY = getY() + (getHeight() - BOX_SIZE) / 2;
         UiTheme.pill(graphics, boxX, boxY, BOX_SIZE, BOX_SIZE, checked ? UiTheme.Tone.SUCCESS.fill() : UiTheme.CELL_EMPTY,

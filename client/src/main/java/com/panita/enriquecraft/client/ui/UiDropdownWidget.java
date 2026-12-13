@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.panita.enriquecraft.compat.ClientCompat;
 import com.panita.enriquecraft.core.network.UiElement;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -56,9 +57,14 @@ final class UiDropdownWidget extends AbstractButton {
         open = !open;
     }
 
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        extractContents(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        boolean hovered = isHoveredOrFocused() || open;
+        boolean hovered = (isHovered() || isFocused()) || open;
         UiTheme.pill(graphics, getX(), getY(), getWidth(), getHeight(),
                 hovered ? UiTheme.CELL_HOVER : UiTheme.CELL_EMPTY, open ? UiTheme.ACCENT : UiTheme.CELL_BORDER);
         // With no choice made it says what it is for; otherwise it says what is chosen.

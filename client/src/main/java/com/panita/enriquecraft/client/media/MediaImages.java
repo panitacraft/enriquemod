@@ -158,7 +158,7 @@ public final class MediaImages {
                     } else {
                         // The texture is made here, as the graphics device belongs to this thread
                         Identifier id = Identifier.fromNamespaceAndPath("enriquecraft", "media_image/" + counter++);
-                        done.accept(Optional.of(new MediaImage(client.getTextureManager(), id, prepared.width(), prepared.height(),
+                        done.accept(Optional.of(new MediaImage(client, id, prepared.width(), prepared.height(),
                                 prepared.frames(), prepared.delaysMs())));
                     }
                 }));

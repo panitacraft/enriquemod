@@ -2,6 +2,7 @@ package com.panita.enriquecraft.client.ui;
 
 import com.panita.enriquecraft.client.art.ArtItems;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.panita.enriquecraft.compat.ClientCompat;
 import com.panita.enriquecraft.core.network.UiElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -271,7 +272,12 @@ final class UiButtonWidget extends AbstractButton {
     }
 
     /** Vanilla's tooltip splits every line at a fixed width; this one keeps each line whole. */
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+        extractTooltipForNextRenderPass(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (active && isHovered() && !tooltipLines.isEmpty()) {
             graphics.setComponentTooltipForNextFrame(font, tooltipLines, mouseX, mouseY);
@@ -295,7 +301,12 @@ final class UiButtonWidget extends AbstractButton {
         return left * left * left;
     }
 
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        extractContents(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float remaining = slideRemaining();
         if (remaining <= 0.0F) {
@@ -309,7 +320,7 @@ final class UiButtonWidget extends AbstractButton {
     }
 
     private void drawLook(GuiGraphicsExtractor graphics) {
-        boolean hovered = active && isHoveredOrFocused();
+        boolean hovered = active && (isHovered() || isFocused());
         switch (look) {
             case CELL -> {
                 surface(graphics, hovered);

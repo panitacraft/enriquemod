@@ -1,10 +1,10 @@
 package com.panita.enriquecraft.client.art;
 
+import com.panita.enriquecraft.compat.ClientCompat;
 import com.panita.enriquecraft.core.art.ArtLinks;
 import com.panita.enriquecraft.core.art.BundledIcons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -34,7 +34,7 @@ public final class ArtItems {
         Optional<Identifier> bundled = BundledIcons.idOf(stack).map(BUNDLED::get);
         if (bundled.isPresent()) {
             // The pictures are 32 pixels drawn into the 16 of an item
-            graphics.blit(RenderPipelines.GUI_TEXTURED, bundled.get(), x, y, 0.0F, 0.0F, SIZE, SIZE, BUNDLED_SIDE, BUNDLED_SIDE, BUNDLED_SIDE, BUNDLED_SIDE,
+            ClientCompat.get().blit(graphics, bundled.get(), x, y, 0.0F, 0.0F, SIZE, SIZE, BUNDLED_SIDE, BUNDLED_SIDE, BUNDLED_SIDE, BUNDLED_SIDE,
                     ARGB.white(1.0F));
             return;
         }
@@ -44,7 +44,7 @@ public final class ArtItems {
             return;
         }
         // The texture was made at the size the picture takes on the screen, so it is drawn one pixel to one pixel
-        graphics.blit(RenderPipelines.GUI_TEXTURED, art.get().texture(), x, y, 0.0F, 0.0F, SIZE, SIZE, art.get().side(), art.get().side(), art.get().side(), art.get().side(),
+        ClientCompat.get().blit(graphics, art.get().texture(), x, y, 0.0F, 0.0F, SIZE, SIZE, art.get().side(), art.get().side(), art.get().side(), art.get().side(),
                 ARGB.white(1.0F));
     }
 

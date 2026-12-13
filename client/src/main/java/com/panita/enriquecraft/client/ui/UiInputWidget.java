@@ -1,6 +1,10 @@
 package com.panita.enriquecraft.client.ui;
 
+import com.panita.enriquecraft.compat.ClientCompat;
+import com.panita.enriquecraft.compat.SuperCalls;
 import com.panita.enriquecraft.core.network.UiElement;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -13,6 +17,9 @@ import net.minecraft.network.chat.Component;
  * the server; nothing is sent while the player is still typing.
  */
 final class UiInputWidget extends EditBox {
+
+    /** The game's own drawing of the box, which takes the mouse position in 26.3 and not in 26.4. */
+    private static final MethodHandle SUPER_RENDER = SuperCalls.render(MethodHandles.lookup(), EditBox.class, "extractWidgetRenderState");
 
     private static final int WIDTH = 120;
     private static final int INSET = 6;
@@ -35,7 +42,12 @@ final class UiInputWidget extends EditBox {
     }
 
     /** The edit box has no frame of its own here: draw ours, and let the box draw its text inside it. */
-    @Override
+    /** 26.4 draws without the position of the mouse as arguments; it is in the graphics there. */
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, ClientCompat.get().mouseX(graphics), ClientCompat.get().mouseY(graphics), ClientCompat.get().partialTick(graphics));
+    }
+
+    // What 26.3 calls, with the mouse position as arguments; not marked as an override, since 26.4 has no such method
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int x = getX();
         int y = getY();
@@ -46,7 +58,7 @@ final class UiInputWidget extends EditBox {
         setX(x + INSET);
         setY(y + (height - font.lineHeight) / 2);
         setWidth(width - 2 * INSET);
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+        SuperCalls.draw(SUPER_RENDER, this, graphics, mouseX, mouseY, partialTick);
         setX(x);
         setY(y);
         setWidth(width);

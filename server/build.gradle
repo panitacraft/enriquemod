@@ -2,8 +2,6 @@ loom {
     mods {
         "enriquecraft" {
             sourceSet sourceSets.main
-            // The classes of the game version the dev server runs on
-            sourceSet project(':compat-263').sourceSets.main
         }
     }
 
@@ -45,7 +43,10 @@ dependencies {
     testImplementation "net.fabricmc:fabric-loader-junit:${rootProject.loader_version}"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
-    // The compat classes for the game version the tests run on
+    // The compat classes and the mixin config of 26.4 (which every version reads) for the dev server and the tests, which run on 26.3;
+    // the jar gets them from its own task
+    runtimeOnly rootProject.project(':compat-263').sourceSets.main.output
+    runtimeOnly rootProject.project(':compat-264').sourceSets.main.output
     testRuntimeOnly rootProject.project(':compat-263').sourceSets.main.output
 }
 

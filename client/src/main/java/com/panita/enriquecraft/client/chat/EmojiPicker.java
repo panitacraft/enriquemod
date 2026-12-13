@@ -2,6 +2,7 @@ package com.panita.enriquecraft.client.chat;
 
 import com.panita.enriquecraft.client.art.InlineArtTextures;
 import com.panita.enriquecraft.client.media.MediaImageSettings;
+import com.panita.enriquecraft.compat.ClientCompat;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -9,11 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 
 import java.util.List;
@@ -78,7 +76,7 @@ public final class EmojiPicker {
 
         Panel(ChatScreen screen) {
             this.screen = screen;
-            ScreenEvents.afterExtract(screen).register((current, graphics, mouseX, mouseY, tickDelta) -> draw(graphics, mouseX, mouseY));
+            ClientCompat.get().afterExtract(screen, this::draw);
             ScreenMouseEvents.allowMouseClick(screen).register((current, event) -> click(event.x(), event.y()));
             ScreenMouseEvents.allowMouseScroll(screen).register((current, mouseX, mouseY, horizontal, vertical) -> scroll(mouseX, mouseY, vertical));
         }
@@ -147,7 +145,7 @@ public final class EmojiPicker {
                 if (open) {
                     GuildEmojis.all().forEach(emoji -> InlineArtTextures.expect(emoji.artId(), emoji.artUrl()));
                 }
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                ClientCompat.get().playButtonClick();
                 return false;
             }
             if (!open) {
@@ -184,7 +182,7 @@ public final class EmojiPicker {
             }
             Font font = Minecraft.getInstance().font;
             boolean hovered = overButton(mouseX, mouseY);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hovered || open ? BUTTON_SPRITE_HIGHLIGHTED : BUTTON_SPRITE,
+            ClientCompat.get().blitSprite(graphics, hovered || open ? BUTTON_SPRITE_HIGHLIGHTED : BUTTON_SPRITE,
                     buttonX(), buttonY(), BUTTON, BUTTON);
             drawButtonIcon(graphics, font, emojis);
             if (hovered && !open) {
@@ -247,7 +245,7 @@ public final class EmojiPicker {
                 return false;
             }
             int texture = icon.get().side();
-            graphics.blit(RenderPipelines.GUI_TEXTURED, icon.get().texture(), x, y, 0.0F, 0.0F, size, size, texture, texture, texture, texture,
+            ClientCompat.get().blit(graphics, icon.get().texture(), x, y, 0.0F, 0.0F, size, size, texture, texture, texture, texture,
                     ARGB.white(1.0F));
             return true;
         }

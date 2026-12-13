@@ -2,8 +2,6 @@ loom {
     mods {
         "enriquecraft-client" {
             sourceSet sourceSets.main
-            // The classes of the game version the dev client runs on
-            sourceSet project(':compat-263').sourceSets.main
         }
     }
 }
@@ -21,4 +19,7 @@ tasks.named('jar') {
 
 dependencies {
     include(implementation(project(":lib")))
+
+    // The compat classes of the game version the dev client runs on; the jar gets them from its own task
+    runtimeOnly rootProject.project(':compat-263').sourceSets.main.output
 }

@@ -1,11 +1,12 @@
 package com.panita.enriquecraft.client.media;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
+import com.panita.enriquecraft.compat.ClientCompat;
+import com.panita.enriquecraft.compat.DynamicImage;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
+import net.minecraft.client.Minecraft;
 
 /**
  * An image as a texture on the graphics device, with the frames to play when it is a GIF. The frames wait as pixels in memory and
@@ -18,36 +19,31 @@ final class MediaImage {
     private static final int MIN_DELAY_MS = 20;
     private static final int DEFAULT_DELAY_MS = 100;
 
-    private final TextureManager textures;
-    private final Identifier id;
-    private final DynamicTexture texture;
+    private final DynamicImage texture;
     private final List<int[]> frames;
     private final List<Integer> delaysMs;
     private int current;
     private long dueAt;
 
-    MediaImage(TextureManager textures, Identifier id, int width, int height, List<int[]> frames, List<Integer> delaysMs) {
-        this.textures = textures;
-        this.id = id;
+    MediaImage(Minecraft client, Identifier id, int width, int height, List<int[]> frames, List<Integer> delaysMs) {
         this.frames = frames;
         this.delaysMs = delaysMs;
         NativeImage pixels = new NativeImage(width, height, true);
         fill(pixels, frames.getFirst());
-        this.texture = new DynamicTexture(() -> "enriquecraft media image", pixels);
-        textures.register(id, texture);
+        this.texture = ClientCompat.get().dynamicImage(client, id, "enriquecraft media image", pixels);
     }
 
     Identifier id() {
-        return id;
+        return texture.id();
     }
 
     /** Its size in texture pixels. */
     int width() {
-        return texture.getPixels().getWidth();
+        return texture.pixels().getWidth();
     }
 
     int height() {
-        return texture.getPixels().getHeight();
+        return texture.pixels().getHeight();
     }
 
     /** Shows the frame that is due at this moment, if the image has more than one. */
@@ -65,12 +61,12 @@ final class MediaImage {
         // A pause (nothing drew the image) is not caught up on: one step, then the delay counts from now
         current = (current + 1) % frames.size();
         dueAt = now + delayOf(current);
-        fill(texture.getPixels(), frames.get(current));
+        fill(texture.pixels(), frames.get(current));
         texture.upload();
     }
 
     void close() {
-        textures.release(id);
+        texture.close();
     }
 
     private int delayOf(int frame) {
