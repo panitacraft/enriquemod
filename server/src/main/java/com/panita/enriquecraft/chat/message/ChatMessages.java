@@ -80,6 +80,14 @@ public final class ChatMessages {
         }
     }
 
+    public static final class UpdateNotice {
+        public static final String TEXT = "&e⚠ &cHa salido una nueva actualización del Enriquemod (v{installed} -> v{latest}), se recomienda actualizar ya sea "
+                + "por medio del Panita Client o descargándola manualmente con &4!enriquemod &cen el servidor de Discord.";
+
+        private UpdateNotice() {
+        }
+    }
+
     public static final class Private {
         public static final String REPLY_DESCRIPTION = "Responde al último jugador con el que hablaste en privado";
         public static final String NOT_AVAILABLE = "Ese jugador no está disponible.";

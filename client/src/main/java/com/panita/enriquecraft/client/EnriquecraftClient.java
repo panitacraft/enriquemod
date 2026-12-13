@@ -12,6 +12,7 @@ import com.panita.enriquecraft.discord.network.EmojiListS2C;
 import com.panita.enriquecraft.discord.network.MediaOpenS2C;
 import com.panita.enriquecraft.discord.network.MediaPreviewS2C;
 import com.panita.enriquecraft.core.network.ClientFeature;
+import com.panita.enriquecraft.core.network.ClientVersionC2S;
 import com.panita.enriquecraft.core.network.CopyTextS2C;
 import com.panita.enriquecraft.core.network.HelloC2S;
 import com.panita.enriquecraft.core.network.InlineArtS2C;
@@ -21,6 +22,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -30,6 +32,8 @@ import java.util.Set;
  * does nothing, and nothing it does changes game rules.
  */
 public final class EnriquecraftClient implements ClientModInitializer {
+
+    private static final String CLIENT_MOD_ID = "enriquecraft-client";
 
     /** The enhancements this client implements; grows as each one is added. */
     private static final Set<ClientFeature> SUPPORTED = EnumSet.of(ClientFeature.CUSTOM_UI, ClientFeature.MEDIA_PREVIEW, ClientFeature.SCREENSHOT_SHARE,
@@ -67,6 +71,11 @@ public final class EnriquecraftClient implements ClientModInitializer {
             }
             if (!MediaImageSettings.emojiPicker()) {
                 features.remove(ClientFeature.EMOJI_PICKER);
+            }
+            // The version goes first: what follows the hello already knows it. A server of an older release has no such channel.
+            if (ClientPlayNetworking.canSend(ClientVersionC2S.TYPE)) {
+                FabricLoader.getInstance().getModContainer(CLIENT_MOD_ID)
+                        .ifPresent(mod -> ClientPlayNetworking.send(new ClientVersionC2S(mod.getMetadata().getVersion().getFriendlyString())));
             }
             ClientPlayNetworking.send(HelloC2S.announcing(features));
         }

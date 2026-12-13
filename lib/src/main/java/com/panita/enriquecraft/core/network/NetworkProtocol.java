@@ -48,6 +48,7 @@ public final class NetworkProtocol {
         PayloadTypeRegistry.clientboundPlay().register(EmojiListS2C.TYPE, EmojiListS2C.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CopyTextS2C.TYPE, CopyTextS2C.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(HelloC2S.TYPE, HelloC2S.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ClientVersionC2S.TYPE, ClientVersionC2S.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UiClickC2S.TYPE, UiClickC2S.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UiSubmitC2S.TYPE, UiSubmitC2S.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UiSelectC2S.TYPE, UiSelectC2S.STREAM_CODEC);
