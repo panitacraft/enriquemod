@@ -257,7 +257,7 @@ The mod never talks to Discord. The Panita Bot is the only Discord client; the m
 
 ### 3.10 Update notice
 
-A player whose client companion is older than the server's release gets one chat line per connection, after the PIN, telling them a newer release is out. Clients from 2.0.0 on report their exact version. Older ones are shown as the newest release that speaks their protocol. `chat.updateNotice.enabled` turns it off and the text is in the messages file.
+A player whose client companion is older than the server's release gets one chat line per connection, after the PIN, telling them a newer release is out. Clients from 2.0.1 on report their exact version. Older ones are shown as the newest release that speaks their protocol. `chat.updateNotice.enabled` turns it off and the text is in the messages file.
 
 ### 3.11 Recipes
 

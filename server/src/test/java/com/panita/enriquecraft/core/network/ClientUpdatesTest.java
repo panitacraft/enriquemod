@@ -73,8 +73,15 @@ final class ClientUpdatesTest {
     }
 
     @Test
+    void release200SpeaksTheCurrentProtocolWithoutSayingItsVersion() {
+        announce(21);
+
+        assertEquals("2.0.0", updates.outdated(PLAYER).orElseThrow().installed());
+    }
+
+    @Test
     void aBuildInDevelopmentWithNoVersionIsNotTold() {
-        announce(NetworkProtocol.VERSION);
+        announce(20);
 
         assertTrue(updates.outdated(PLAYER).isEmpty());
     }
@@ -89,8 +96,9 @@ final class ClientUpdatesTest {
 
     @Test
     void forgettingThePlayerForgetsTheVersion() {
-        announce(NetworkProtocol.VERSION);
+        announce(20);
         versions.accept(PLAYER, "1.8.0");
+        assertTrue(updates.outdated(PLAYER).isPresent());
 
         versions.forget(PLAYER);
 
