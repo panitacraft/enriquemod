@@ -73,6 +73,8 @@ public final class InlineArtTextures {
         final InlineArtGlyph glyph = new InlineArtGlyph();
         boolean requested;
         int attempts;
+        /** Every attempt failed, so the image is not coming. */
+        boolean failed;
         Identifier texture;
         /** The picture of an item, a square; its textures are made at the sizes it is drawn at. */
         BufferedImage iconSource;
@@ -164,6 +166,12 @@ public final class InlineArtTextures {
         return Optional.of(new Icon(texture, side));
     }
 
+    /** Whether the image was asked for and could not be loaded after every attempt, so a screen waiting for it can say so. */
+    public static boolean failed(String id) {
+        Entry entry = ENTRIES.get(id);
+        return entry != null && entry.failed;
+    }
+
     /** The texture of an item's picture and the side of its square, in texture pixels. */
     public record Icon(Identifier texture, int side) {
     }
@@ -191,6 +199,8 @@ public final class InlineArtTextures {
                         if (entry.attempts < MAX_ATTEMPTS) {
                             entry.requested = false;
                             CompletableFuture.delayedExecutor(RETRY_SECONDS, TimeUnit.SECONDS).execute(() -> client.execute(() -> expect(id, url)));
+                        } else {
+                            entry.failed = true;
                         }
                     } else if (ENTRIES.get(id) == entry) {
                         show(client, id, entry, prepared);
