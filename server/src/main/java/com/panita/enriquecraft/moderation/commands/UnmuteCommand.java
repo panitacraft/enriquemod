@@ -2,13 +2,14 @@ package com.panita.enriquecraft.moderation.commands;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.moderation.message.ModerationMessages;
 import com.panita.enriquecraft.moderation.service.MuteService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import net.minecraft.server.permissions.PermissionLevel;
 
 /**
@@ -28,8 +29,8 @@ public final class UnmuteCommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(PLAYER, StringArgumentType.word())
-                .suggests((context, suggestions) -> SharedSuggestionProvider.suggest(mutes.mutedNames(), suggestions))
+        builder.then(Commands.argument(PLAYER, ServerCompat.get().wordArgument())
+                .suggests(CommandSuggestions.forServer(server -> mutes.mutedNames()))
                 .executes(context -> mutes.unmute(context.getSource(), StringArgumentType.getString(context, PLAYER))));
     }
 }

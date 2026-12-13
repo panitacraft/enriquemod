@@ -14,10 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Runs at the very end of the construction of the game's command tree, after the mods that add commands in it. The mixin has a higher
- * priority number than the default so that it runs after the ones that add theirs at the same point (Carpet does).
+ * priority number than the default so that it runs after the ones that add theirs at the same point (Carpet does). The game keeps the
+ * tree in a field only until 26.4; {@code CommandsMixinSince264} (compat-264) does the same from then on.
  */
 @Mixin(value = Commands.class, priority = 2000)
-public abstract class CommandsMixin {
+public abstract class CommandsMixinUntil264 {
 
     @Shadow
     @Final

@@ -11,6 +11,7 @@ import com.panita.enriquecraft.chat.message.NicknameView;
 import com.panita.enriquecraft.chat.service.NicknameService;
 import com.panita.enriquecraft.chat.service.ClientNames;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
@@ -52,13 +53,13 @@ public final class NickCommand implements ModCommand {
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.then(Commands.literal(OFF).executes(playerOnly.executes((context, player) -> clear(context.getSource(), player, false))))
                 .then(Commands.literal(OTHER)
-                        .requires(ChatPermissions::canChangeOthersNickname)
-                        .then(Commands.argument(PLAYER_ARGUMENT, EntityArgument.player())
+                        .requires(ChatPermissions.changeOthersNickname())
+                        .then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().playerArgument())
                                 .then(Commands.literal(OFF).executes(context -> clear(context.getSource(),
                                         EntityArgument.getPlayer(context, PLAYER_ARGUMENT), true)))
-                                .then(Commands.argument(NICKNAME_ARGUMENT, StringArgumentType.greedyString())
+                                .then(Commands.argument(NICKNAME_ARGUMENT, ServerCompat.get().greedyStringArgument())
                                         .executes(this::setOther))))
-                .then(Commands.argument(NICKNAME_ARGUMENT, StringArgumentType.greedyString())
+                .then(Commands.argument(NICKNAME_ARGUMENT, ServerCompat.get().greedyStringArgument())
                         .executes(playerOnly.executes(this::setOwn)));
     }
 

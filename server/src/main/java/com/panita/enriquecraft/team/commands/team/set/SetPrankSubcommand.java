@@ -3,6 +3,7 @@ package com.panita.enriquecraft.team.commands.team.set;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -37,7 +38,7 @@ public final class SetPrankSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(TeamArgument.id(teams).then(Commands.argument(LEVEL_ARGUMENT, StringArgumentType.word())
+        builder.then(TeamArgument.id(teams).then(Commands.argument(LEVEL_ARGUMENT, ServerCompat.get().wordArgument())
                 .suggests(CommandSuggestions.forSource(source -> profiles.prankLevels().stream().map(EmblemView::id).toList()))
                 .executes(context -> edits.setPrank(context.getSource(), TeamArgument.read(context),
                         StringArgumentType.getString(context, LEVEL_ARGUMENT)) ? Command.SINGLE_SUCCESS : 0)));

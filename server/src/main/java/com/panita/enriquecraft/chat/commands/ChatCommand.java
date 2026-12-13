@@ -11,6 +11,7 @@ import com.panita.enriquecraft.chat.channel.RoutedChannel;
 import com.panita.enriquecraft.chat.channel.RoutedChannels;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.ChatView;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -48,7 +49,7 @@ public final class ChatCommand implements ModCommand {
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.executes(playerOnly.executes(this::show))
-                .then(Commands.argument(CHANNEL_ARGUMENT, StringArgumentType.word())
+                .then(Commands.argument(CHANNEL_ARGUMENT, ServerCompat.get().wordArgument())
                         .suggests(CommandSuggestions.forSource(this::namesFor))
                         .executes(playerOnly.executes(this::change)));
     }

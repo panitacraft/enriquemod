@@ -3,6 +3,7 @@ package com.panita.enriquecraft.team.commands.team.set;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.team.commands.team.TeamArgument;
@@ -31,7 +32,7 @@ public final class SetColorSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(TeamArgument.id(teams).then(Commands.argument(COLOR_ARGUMENT, StringArgumentType.greedyString()).executes(context ->
+        builder.then(TeamArgument.id(teams).then(Commands.argument(COLOR_ARGUMENT, ServerCompat.get().greedyStringArgument()).executes(context ->
                 edits.colorize(context.getSource(), TeamArgument.read(context), StringArgumentType.getString(context, COLOR_ARGUMENT)) ? Command.SINGLE_SUCCESS : 0)));
     }
 }

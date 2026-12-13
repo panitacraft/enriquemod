@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -33,7 +34,7 @@ public final class CoordsRemoveSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(NAME_ARGUMENT, StringArgumentType.word())
+        builder.then(Commands.argument(NAME_ARGUMENT, ServerCompat.get().wordArgument())
                 .suggests(CommandSuggestions.forSource(source -> service.names()))
                 .executes(this::remove));
     }

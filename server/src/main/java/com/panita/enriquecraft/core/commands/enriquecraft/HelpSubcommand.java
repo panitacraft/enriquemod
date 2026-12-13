@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -33,7 +34,7 @@ public final class HelpSubcommand implements ModCommand {
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.executes(this::showOverview)
-                .then(Commands.argument(COMMAND_ARGUMENT, StringArgumentType.word())
+                .then(Commands.argument(COMMAND_ARGUMENT, ServerCompat.get().wordArgument())
                         .suggests(CommandSuggestions.forSource(helpService::visibleNames))
                         .executes(this::showUsage));
     }

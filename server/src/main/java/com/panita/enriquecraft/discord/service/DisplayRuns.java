@@ -2,6 +2,7 @@ package com.panita.enriquecraft.discord.service;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.panita.enriquecraft.compat.ServerCompat;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
@@ -29,7 +30,7 @@ public final class DisplayRuns {
     public static JsonArray of(Component line) {
         JsonArray runs = new JsonArray();
         int[] room = {MAX_CHARACTERS};
-        line.visit((style, text) -> {
+        ServerCompat.get().visit(line, Style.EMPTY, (style, text) -> {
             if (text.isEmpty() || room[0] <= 0 || runs.size() >= MAX_RUNS) {
                 return Optional.empty();
             }
@@ -37,7 +38,7 @@ public final class DisplayRuns {
             room[0] -= cut.length();
             runs.add(run(style, cut));
             return Optional.empty();
-        }, Style.EMPTY);
+        });
         return runs;
     }
 

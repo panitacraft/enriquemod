@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.config.CoreConfig;
 import com.panita.enriquecraft.core.event.CoreEvents;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
@@ -47,7 +48,7 @@ public final class BroadcastCommand implements ModCommand {
 
     private ArgumentBuilder<CommandSourceStack, ?> mode(String literal, boolean prefixed) {
         return Commands.literal(literal)
-                .then(Commands.argument(MESSAGE_ARGUMENT, StringArgumentType.greedyString())
+                .then(Commands.argument(MESSAGE_ARGUMENT, ServerCompat.get().greedyStringArgument())
                         .executes(context -> execute(context, prefixed)));
     }
 

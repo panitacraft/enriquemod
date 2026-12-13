@@ -3,6 +3,7 @@ package com.panita.enriquecraft.team.commands.team;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.team.message.TeamMessages;
@@ -29,8 +30,8 @@ public final class CreateSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(ID_ARGUMENT, StringArgumentType.word())
-                .then(Commands.argument(NAME_ARGUMENT, StringArgumentType.greedyString()).executes(context ->
+        builder.then(Commands.argument(ID_ARGUMENT, ServerCompat.get().wordArgument())
+                .then(Commands.argument(NAME_ARGUMENT, ServerCompat.get().greedyStringArgument()).executes(context ->
                         edits.create(context.getSource(), StringArgumentType.getString(context, ID_ARGUMENT), StringArgumentType.getString(context, NAME_ARGUMENT))
                                 ? Command.SINGLE_SUCCESS : 0)));
     }

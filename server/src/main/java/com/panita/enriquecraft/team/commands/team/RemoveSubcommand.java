@@ -3,6 +3,7 @@ package com.panita.enriquecraft.team.commands.team;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -33,7 +34,7 @@ public final class RemoveSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(TeamArgument.id(teams).then(Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
+        builder.then(TeamArgument.id(teams).then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
                 .suggests(CommandSuggestions.forSource(source -> teams.all().stream().flatMap(team -> team.members().stream()).map(TeamMember::name).toList()))
                 .executes(context -> edits.removePlayer(context.getSource(), TeamArgument.read(context),
                         StringArgumentType.getString(context, PLAYER_ARGUMENT)) ? Command.SINGLE_SUCCESS : 0)));

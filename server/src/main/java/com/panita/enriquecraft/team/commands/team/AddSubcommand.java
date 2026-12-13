@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
@@ -35,7 +36,7 @@ public final class AddSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(TeamArgument.id(teams).then(Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
+        builder.then(TeamArgument.id(teams).then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
                 .suggests(CommandSuggestions.forSource(source -> players.namesOn(source.getServer())))
                 .executes(context -> edits.addPlayer(context.getSource(), TeamArgument.read(context),
                         StringArgumentType.getString(context, PLAYER_ARGUMENT)) ? Command.SINGLE_SUCCESS : 0)));

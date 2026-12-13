@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.staff.gui;
 
 import com.mojang.brigadier.tree.CommandNode;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.ui.UiMenu;
 import com.panita.enriquecraft.core.ui.UiService;
 import com.panita.enriquecraft.staff.message.CoordinateView;
@@ -78,7 +79,7 @@ public final class StaffMenus {
 
     /** Whether the player may run the command, which is what grants access to a tool. */
     private static boolean mayUse(ServerPlayer player, List<String> command) {
-        CommandNode<CommandSourceStack> node = player.level().getServer().getCommands().getDispatcher().findNode(command);
+        CommandNode<CommandSourceStack> node = ServerCompat.get().dispatcher(player.level().getServer()).findNode(command);
         return node != null && node.canUse(player.createCommandSourceStack());
     }
 }

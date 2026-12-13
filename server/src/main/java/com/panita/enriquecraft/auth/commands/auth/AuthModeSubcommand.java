@@ -7,11 +7,13 @@ import com.mojang.brigadier.context.CommandContext;
 import com.panita.enriquecraft.auth.commands.WhitelistHandler;
 import com.panita.enriquecraft.auth.data.AuthMode;
 import com.panita.enriquecraft.auth.message.AuthMessages;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
+import java.util.List;
 import net.minecraft.server.permissions.PermissionLevel;
 
 /**
@@ -32,9 +34,8 @@ public final class AuthModeSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        var player = Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
-                .suggests((context, suggestions) -> SharedSuggestionProvider.suggest(
-                        context.getSource().getServer().getPlayerList().getWhiteListNames(), suggestions));
+        var player = Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
+                .suggests(CommandSuggestions.forServer(server -> List.of(server.getPlayerList().getWhiteListNames())));
         for (AuthMode mode : AuthMode.values()) {
             player.then(Commands.literal(mode.getSerializedName()).executes(context -> switchTo(context, mode)));
         }

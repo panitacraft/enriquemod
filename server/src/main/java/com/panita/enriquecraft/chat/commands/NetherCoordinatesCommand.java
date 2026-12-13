@@ -3,6 +3,7 @@ package com.panita.enriquecraft.chat.commands;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.service.CoordinateTools;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
@@ -31,7 +32,7 @@ public final class NetherCoordinatesCommand implements ModCommand {
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.executes(playerOnly.executes((context, player) -> tools.convertHere(player)))
-                .then(Commands.argument(POSITION_ARGUMENT, ColumnPosArgument.columnPos())
+                .then(Commands.argument(POSITION_ARGUMENT, ServerCompat.get().columnPosArgument())
                         .executes(playerOnly.executes((context, player) -> {
                             ColumnPos position = ColumnPosArgument.getColumnPos(context, POSITION_ARGUMENT);
                             return tools.convert(player, position.x(), position.z());

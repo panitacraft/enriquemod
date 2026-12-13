@@ -3,6 +3,7 @@ package com.panita.enriquecraft.chat.commands;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.service.CoordinateSharing;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
@@ -30,7 +31,7 @@ public final class ShareCoordinatesCommand implements ModCommand {
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
         builder.executes(playerOnly.executes((context, player) -> sharing.withEveryone(player)))
-                .then(Commands.argument(PLAYER_ARGUMENT, EntityArgument.player())
+                .then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().playerArgument())
                         .executes(playerOnly.executes((context, player) ->
                                 sharing.withPlayer(player, EntityArgument.getPlayer(context, PLAYER_ARGUMENT)))));
     }

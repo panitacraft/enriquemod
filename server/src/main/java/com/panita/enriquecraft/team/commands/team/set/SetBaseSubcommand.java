@@ -3,6 +3,7 @@ package com.panita.enriquecraft.team.commands.team.set;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
@@ -44,7 +45,7 @@ public final class SetBaseSubcommand implements ModCommand {
         builder.then(TeamArgument.id(teams)
                 .executes(playerOnly.executes(this::here))
                 .then(Commands.literal(CLEAR).executes(context -> apply(context, Optional.empty())))
-                .then(Commands.argument(POSITION_ARGUMENT, BlockPosArgument.blockPos())
+                .then(Commands.argument(POSITION_ARGUMENT, ServerCompat.get().blockPosArgument())
                         .executes(context -> apply(context, Optional.of(BlockPosArgument.getBlockPos(context, POSITION_ARGUMENT))))));
     }
 

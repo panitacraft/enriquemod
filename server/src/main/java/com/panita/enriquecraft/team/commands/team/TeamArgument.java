@@ -3,6 +3,7 @@ package com.panita.enriquecraft.team.commands.team;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import com.panita.enriquecraft.team.data.Team;
 import com.panita.enriquecraft.team.service.TeamService;
@@ -20,7 +21,7 @@ public final class TeamArgument {
     }
 
     public static RequiredArgumentBuilder<CommandSourceStack, String> id(TeamService teams) {
-        return Commands.argument(NAME, StringArgumentType.word())
+        return Commands.argument(NAME, ServerCompat.get().wordArgument())
                 .suggests(CommandSuggestions.forSource(source -> teams.all().stream().map(Team::id).toList()));
     }
 

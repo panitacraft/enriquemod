@@ -2,6 +2,7 @@ package com.panita.enriquecraft.moderation.service;
 
 import com.mojang.brigadier.Command;
 import com.panita.enriquecraft.auth.config.AuthConfig;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.moderation.config.ModerationConfig;
 import com.panita.enriquecraft.moderation.message.VoiceChatView;
 import net.minecraft.commands.CommandSourceStack;
@@ -86,7 +87,7 @@ public final class VoiceChatService {
 
     private int run(CommandSourceStack source, List<String> commands, Runnable report) {
         MinecraftServer server = source.getServer();
-        if (server.getCommands().getDispatcher().getRoot().getChild(LUCKPERMS_COMMAND) == null) {
+        if (ServerCompat.get().dispatcher(server).getRoot().getChild(LUCKPERMS_COMMAND) == null) {
             view.luckPermsMissing(source);
             return 0;
         }

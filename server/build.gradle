@@ -2,6 +2,8 @@ loom {
     mods {
         "enriquecraft" {
             sourceSet sourceSets.main
+            // The classes of the game version the dev server runs on
+            sourceSet project(':compat-263').sourceSets.main
         }
     }
 
@@ -13,12 +15,25 @@ loom {
     }
 }
 
+evaluationDependsOn(':compat-263')
+evaluationDependsOn(':compat-264')
+
+// The classes for each game version the mod runs on, which the mod picks from when it starts.
+tasks.named('jar') {
+    ['compat-263', 'compat-264'].each { name ->
+        dependsOn ":${name}:classes"
+        from(project(":${name}").sourceSets.main.output) {
+            include 'com/panita/enriquecraft/compat/server/**'
+            include 'enriquecraft.compat*.mixins.json'
+        }
+    }
+}
+
 dependencies {
     include(implementation(project(":lib")))
 
     // Bundled inside the mod jar so servers do not need to install them separately.
     include(implementation("eu.pb4:placeholder-api:${rootProject.placeholder_api_version}"))
-    include(implementation("me.lucko:fabric-permissions-api:${rootProject.permissions_api_version}"))
 
     // Optional integration: the classes are only used when the Vanish mod is installed next to this one.
     compileOnly "maven.modrinth:vanish:${rootProject.vanish_version}"
@@ -29,6 +44,9 @@ dependencies {
     // Starts a minimal Fabric Loader inside tests, which Placeholder API needs to parse text.
     testImplementation "net.fabricmc:fabric-loader-junit:${rootProject.loader_version}"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+    // The compat classes for the game version the tests run on
+    testRuntimeOnly rootProject.project(':compat-263').sourceSets.main.output
 }
 
 tasks.named("test") {

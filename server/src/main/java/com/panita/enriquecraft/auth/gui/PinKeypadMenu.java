@@ -1,5 +1,6 @@
 package com.panita.enriquecraft.auth.gui;
 
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.ui.PinKeys;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
@@ -38,17 +39,7 @@ final class PinKeypadMenu extends AbstractContainerMenu {
         this.onRemoved = onRemoved;
         this.resync = resync;
         for (int slot = 0; slot < PinKeypadLayout.SIZE; slot++) {
-            addSlot(new Slot(container, slot, 0, 0) {
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return false;
-                }
-
-                @Override
-                public boolean mayPickup(Player player) {
-                    return false;
-                }
-            });
+            addSlot(ServerCompat.get().inertSlot(container, slot));
         }
     }
 

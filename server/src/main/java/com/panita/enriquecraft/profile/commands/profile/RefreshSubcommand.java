@@ -7,6 +7,7 @@ import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import com.panita.enriquecraft.core.message.PlayerOnly;
 import com.panita.enriquecraft.chat.service.KnownPlayers;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.profile.ProfilePermissions;
 import com.panita.enriquecraft.profile.commands.ProfileCommand;
 import com.panita.enriquecraft.profile.message.ProfileMessages;
@@ -15,7 +16,7 @@ import com.panita.enriquecraft.profile.service.ProfileRefresher;
 import com.panita.enriquecraft.profile.service.ProfileSubjects;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 
 /**
  * {@code /profile refresh}: the player reads their own emblems again from Panitacraft, after a wait that keeps the command from
@@ -46,9 +47,9 @@ public final class RefreshSubcommand implements ModCommand {
         builder.executes(playerOnly.executes((context, player) -> {
             refresher.refreshSelf(player).thenAccept(result -> view.selfRefresh(player, result));
             return Command.SINGLE_SUCCESS;
-        })).then(Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
-                .requires(ProfilePermissions::canRefreshOthers)
-                .suggests((context, suggestions) -> SharedSuggestionProvider.suggest(known.namesOn(context.getSource().getServer()), suggestions))
+        })).then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
+                .requires(ProfilePermissions.refreshOthers())
+                .suggests(CommandSuggestions.forServer(known::namesOn))
                 .executes(context -> {
                     CommandSourceStack source = context.getSource();
                     String name = StringArgumentType.getString(context, PLAYER_ARGUMENT);

@@ -4,8 +4,15 @@ plugins {
 
 // Three jars: `lib` (the shared protocol) is bundled inside both `server` (the mod for hosting, installed on the
 // server only) and `client` (the optional companion, installed on the player's client only).
+// The compat projects are compiled against the game version they serve; everything else against minecraft_version.
+def gameVersions = [
+        'compat-263': [minecraft: minecraft_version, fabric: fabric_version],
+        'compat-264': [minecraft: minecraft_version_next, fabric: fabric_version_next]
+]
+
 subprojects {
     apply plugin: 'net.fabricmc.fabric-loom'
+    def game = gameVersions.get(project.name, [minecraft: minecraft_version, fabric: fabric_version])
 
     version = rootProject.mod_version
     group = rootProject.maven_group
@@ -38,21 +45,21 @@ subprojects {
 
     dependencies {
         // To change the versions see the gradle.properties file
-        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+        minecraft "com.mojang:minecraft:${game.minecraft}"
         implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
-        implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${game.fabric}"
     }
 
     processResources {
         inputs.property "version", project.version
-        inputs.property "minecraft_version", rootProject.minecraft_version
-        inputs.property "loader_version", rootProject.loader_version
+        inputs.property "minecraft_range", rootProject.minecraft_range
+        inputs.property "loader_min", rootProject.loader_min
         filteringCharset "UTF-8"
 
         filesMatching("fabric.mod.json") {
             expand "version": project.version,
-                    "minecraft_version": rootProject.minecraft_version,
-                    "loader_version": rootProject.loader_version
+                    "minecraft_range": rootProject.minecraft_range,
+                    "loader_min": rootProject.loader_min
         }
     }
 

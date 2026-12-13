@@ -2,9 +2,11 @@ package com.panita.enriquecraft.moderation.commands.voicechat;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.panita.enriquecraft.compat.ServerCompat;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
+import java.util.List;
 
 import java.util.function.BiFunction;
 import java.util.function.ToIntFunction;
@@ -21,9 +23,8 @@ final class VoiceChatTargets {
     static void attach(LiteralArgumentBuilder<CommandSourceStack> builder, ToIntFunction<CommandSourceStack> everyone,
                        BiFunction<CommandSourceStack, String, Integer> one) {
         builder.then(Commands.literal(ALL).executes(context -> everyone.applyAsInt(context.getSource())))
-                .then(Commands.argument(PLAYER, StringArgumentType.word())
-                        .suggests((context, suggestions) ->
-                                SharedSuggestionProvider.suggest(context.getSource().getServer().getPlayerList().getPlayerNamesArray(), suggestions))
+                .then(Commands.argument(PLAYER, ServerCompat.get().wordArgument())
+                        .suggests(CommandSuggestions.forServer(server -> List.of(server.getPlayerList().getPlayerNamesArray())))
                         .executes(context -> one.apply(context.getSource(), StringArgumentType.getString(context, PLAYER))));
     }
 }

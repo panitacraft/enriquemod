@@ -1,14 +1,13 @@
 package com.panita.enriquecraft.core.gui;
 
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.message.Message;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -77,7 +76,7 @@ public final class ItemBuilder {
 
     /** Hides the whole tooltip, name included. */
     public ItemBuilder hideTooltip() {
-        stack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+        stack.set(DataComponents.TOOLTIP_DISPLAY, ServerCompat.get().hiddenTooltip());
         return this;
     }
 

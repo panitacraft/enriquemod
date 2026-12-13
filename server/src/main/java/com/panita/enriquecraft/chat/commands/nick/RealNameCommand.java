@@ -8,6 +8,7 @@ import com.panita.enriquecraft.chat.data.ChatProfile;
 import com.panita.enriquecraft.chat.message.ChatMessages;
 import com.panita.enriquecraft.chat.message.NicknameView;
 import com.panita.enriquecraft.chat.service.NicknameService;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import net.minecraft.commands.CommandSourceStack;
@@ -32,7 +33,7 @@ public final class RealNameCommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(NICKNAME_ARGUMENT, StringArgumentType.greedyString()).executes(this::find));
+        builder.then(Commands.argument(NICKNAME_ARGUMENT, ServerCompat.get().greedyStringArgument()).executes(this::find));
     }
 
     private int find(CommandContext<CommandSourceStack> context) {

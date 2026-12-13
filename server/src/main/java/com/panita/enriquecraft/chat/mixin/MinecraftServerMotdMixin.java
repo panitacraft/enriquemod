@@ -1,6 +1,7 @@
 package com.panita.enriquecraft.chat.mixin;
 
 import com.panita.enriquecraft.chat.ChatHooks;
+import com.panita.enriquecraft.compat.ServerCompat;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.server.MinecraftServer;
@@ -22,7 +23,7 @@ public abstract class MinecraftServerMotdMixin {
         Component motd = hooks == null ? null : hooks.motd((MinecraftServer) (Object) this);
         if (motd != null) {
             ServerStatus status = callback.getReturnValue();
-            callback.setReturnValue(new ServerStatus(motd, status.players(), status.version(), status.favicon(), status.enforcesSecureChat()));
+            callback.setReturnValue(ServerCompat.get().withDescription(status, motd));
         }
     }
 }

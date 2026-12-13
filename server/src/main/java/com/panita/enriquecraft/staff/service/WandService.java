@@ -7,7 +7,7 @@ import com.panita.enriquecraft.moderation.service.VoiceChatService;
 import com.panita.enriquecraft.staff.config.StaffConfig;
 import com.panita.enriquecraft.staff.data.Dimensions;
 import com.panita.enriquecraft.staff.message.WandView;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import com.panita.enriquecraft.core.framework.permission.Permissions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;

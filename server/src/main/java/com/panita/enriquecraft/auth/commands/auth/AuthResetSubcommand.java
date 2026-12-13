@@ -8,11 +8,12 @@ import com.panita.enriquecraft.auth.data.AuthAccount;
 import com.panita.enriquecraft.auth.message.AdminView;
 import com.panita.enriquecraft.auth.message.AuthMessages;
 import com.panita.enriquecraft.auth.service.AccountService;
+import com.panita.enriquecraft.compat.ServerCompat;
 import com.panita.enriquecraft.core.framework.command.CommandSpec;
 import com.panita.enriquecraft.core.framework.command.ModCommand;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import com.panita.enriquecraft.core.framework.command.CommandSuggestions;
 import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.Optional;
@@ -37,8 +38,8 @@ public final class AuthResetSubcommand implements ModCommand {
 
     @Override
     public void configure(LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.then(Commands.argument(PLAYER_ARGUMENT, StringArgumentType.word())
-                .suggests((context, suggestions) -> SharedSuggestionProvider.suggest(accounts.names(), suggestions))
+        builder.then(Commands.argument(PLAYER_ARGUMENT, ServerCompat.get().wordArgument())
+                .suggests(CommandSuggestions.forServer(server -> accounts.names()))
                 .executes(this::reset));
     }
 
