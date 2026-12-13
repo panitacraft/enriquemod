@@ -19,8 +19,10 @@ public final class NetworkProtocol {
     public static final String NAMESPACE = "enriquecraft";
 
     /**
-     * Bumped on every change to a payload's layout. The server treats a client with a different
-     * version as vanilla, so a mismatch degrades to the vanilla experience instead of breaking.
+     * Bumped on every change to a payload's layout, and that change is written in {@link ClientFeature#since()} for the features that
+     * use the payload. A client that speaks a newer version than the server is treated as vanilla, since the server cannot know what
+     * changed; one that speaks an older version keeps the features whose messages did not change (see {@code ClientCapabilities}).
+     * A new payload type that only a client that knows it ever sends does not need a bump.
      */
     public static final int VERSION = 21;
 
@@ -46,6 +48,7 @@ public final class NetworkProtocol {
         PayloadTypeRegistry.clientboundPlay().register(EmojiListS2C.TYPE, EmojiListS2C.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CopyTextS2C.TYPE, CopyTextS2C.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(HelloC2S.TYPE, HelloC2S.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ClientVersionC2S.TYPE, ClientVersionC2S.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UiClickC2S.TYPE, UiClickC2S.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UiSubmitC2S.TYPE, UiSubmitC2S.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UiSelectC2S.TYPE, UiSelectC2S.STREAM_CODEC);

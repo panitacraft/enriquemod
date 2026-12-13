@@ -1,5 +1,6 @@
 package com.panita.enriquecraft.client.chat;
 
+import com.panita.enriquecraft.client.art.InlineArtTextures;
 import com.panita.enriquecraft.core.art.ArtLinks;
 import com.panita.enriquecraft.discord.network.EmojiListS2C;
 
@@ -13,6 +14,12 @@ public final class GuildEmojis {
 
     /** How tall the picker asks for the art to be drawn, in GUI pixels, which is the most {@link ArtLinks} allows. */
     static final int ART_HEIGHT = ArtLinks.MAX_SIZE;
+
+    /**
+     * How many pictures are fetched as soon as the list arrives, so the button and the first rows of the panel are ready when the chat
+     * opens. The rest wait for the panel, and the cap keeps a long list from taking the room the art of the chat needs.
+     */
+    static final int PREFETCH = 96;
 
     private static List<Emoji> emojis = List.of();
 
@@ -34,6 +41,7 @@ public final class GuildEmojis {
 
     public static void set(EmojiListS2C list) {
         emojis = list.emojis().stream().map(entry -> new Emoji(entry.name(), entry.id(), entry.animated())).toList();
+        emojis.stream().limit(PREFETCH).forEach(emoji -> InlineArtTextures.expect(emoji.artId(), emoji.artUrl()));
     }
 
     public static void clear() {

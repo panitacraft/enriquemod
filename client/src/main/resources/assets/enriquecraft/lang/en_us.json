@@ -11,6 +11,8 @@
   "enriquecraft.media.failed": "No se pudo cargar la imagen.",
   "enriquecraft.media.close": "Haz clic o pulsa Esc para cerrar",
   "enriquecraft.emoji.button": "Emojis del servidor",
+  "enriquecraft.emoji.loading": "Cargando emojis...",
+  "enriquecraft.emoji.failed": "No se pudieron cargar los emojis.",
   "enriquecraft.ui.copy": "Clic para copiar",
   "enriquecraft.ui.copied": "¡Copiado!",
   "enriquecraft.ui.edit": "Clic para editar",

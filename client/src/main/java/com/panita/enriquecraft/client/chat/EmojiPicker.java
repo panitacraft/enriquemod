@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 import java.util.Optional;
@@ -71,7 +72,7 @@ public final class EmojiPicker {
         private final boolean beside = FabricLoader.getInstance().isModLoaded(NO_CHAT_REPORTS);
         private boolean open;
         private int firstRow;
-        /** The emoji the button shows, picked the first time the list is there; -1 until then. */
+        /** The emoji the button shows, picked the first time the list is there among those fetched when it arrived; -1 until then. */
         private int shown = -1;
 
         Panel(ChatScreen screen) {
@@ -196,10 +197,8 @@ public final class EmojiPicker {
         /** The random emoji, or a smiley while its picture is still loading or when it could not be. */
         private void drawButtonIcon(GuiGraphicsExtractor graphics, Font font, List<GuildEmojis.Emoji> emojis) {
             if (shown < 0 || shown >= emojis.size()) {
-                shown = ThreadLocalRandom.current().nextInt(emojis.size());
-                // The picture is fetched once here, so the button has it by the time the player looks
-                GuildEmojis.Emoji chosen = emojis.get(shown);
-                InlineArtTextures.expect(chosen.artId(), chosen.artUrl());
+                // Only from the ones fetched when the list arrived, so the picture is there when the chat opens
+                shown = ThreadLocalRandom.current().nextInt(Math.min(emojis.size(), GuildEmojis.PREFETCH));
             }
             int x = buttonX() + (BUTTON - BUTTON_ICON) / 2;
             int y = buttonY() + (BUTTON - BUTTON_ICON) / 2;
@@ -212,6 +211,9 @@ public final class EmojiPicker {
             graphics.fill(panelX(), panelY(), panelX() + PANEL_WIDTH, panelY() + PANEL_HEIGHT, 0xE0101010);
             graphics.outline(panelX(), panelY(), PANEL_WIDTH, PANEL_HEIGHT, 0xFF555555);
             int hovered = emojiAt(mouseX, mouseY);
+            int cells = 0;
+            int drawn = 0;
+            int failed = 0;
             // The last row is not always full; what is left of it is simply not drawn
             for (int row = 0; row < ROWS; row++) {
                 for (int column = 0; column < COLUMNS; column++) {
@@ -224,7 +226,22 @@ public final class EmojiPicker {
                     if (index == hovered) {
                         graphics.fill(x, y, x + CELL, y + CELL, 0x60FFFFFF);
                     }
-                    drawEmoji(graphics, emojis.get(index), x + (CELL - ICON) / 2, y + (CELL - ICON) / 2, ICON);
+                    cells++;
+                    if (drawEmoji(graphics, emojis.get(index), x + (CELL - ICON) / 2, y + (CELL - ICON) / 2, ICON)) {
+                        drawn++;
+                    } else if (InlineArtTextures.failed(emojis.get(index).artId())) {
+                        failed++;
+                    }
+                }
+            }
+            if (drawn == 0) {
+                // Nothing to look at yet: say why, so the panel does not look empty
+                // Broken into lines, since the text in some languages is wider than the panel
+                List<FormattedCharSequence> lines = font.split(
+                        Component.translatable(failed == cells ? "enriquecraft.emoji.failed" : "enriquecraft.emoji.loading"), PANEL_WIDTH - 2 * PADDING);
+                int top = panelY() + (PANEL_HEIGHT - lines.size() * font.lineHeight) / 2;
+                for (int line = 0; line < lines.size(); line++) {
+                    graphics.centeredText(font, lines.get(line), panelX() + PANEL_WIDTH / 2, top + line * font.lineHeight, 0xFFAAAAAA);
                 }
             }
             if (hovered >= 0) {
