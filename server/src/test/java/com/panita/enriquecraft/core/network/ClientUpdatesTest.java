@@ -66,7 +66,7 @@ final class ClientUpdatesTest {
     @Test
     void aClientThatSaidNothingIsKnownByItsProtocol() {
         announce(18);
-        assertEquals("≤1.7.0", updates.outdated(PLAYER).orElseThrow().installed());
+        assertEquals("1.7.0", updates.outdated(PLAYER).orElseThrow().installed());
 
         announce(19);
         assertEquals("1.8.0", updates.outdated(PLAYER).orElseThrow().installed());

@@ -16,10 +16,11 @@ import java.util.UUID;
 public final class ClientUpdates {
 
     /**
-     * The newest release that speaks each protocol version, for clients that did not say their version. A range is written with
-     * {@code ≤}, since several releases spoke the same version. Versions not listed are builds in development, which never get a notice.
+     * The newest release that speaks each protocol version, for clients that did not say their version. Several releases spoke the
+     * same version (1.2.0 to 1.7.0 all spoke 18), so a client of one of the older ones is shown the newest of the group: those releases
+     * never sent their version, and the server cannot know it. Versions not listed are builds in development, which never get a notice.
      */
-    private static final Map<Integer, String> LEGACY = Map.of(17, "≤1.1.0", 18, "≤1.7.0", 19, "1.8.0");
+    private static final Map<Integer, String> LEGACY = Map.of(17, "1.1.0", 18, "1.7.0", 19, "1.8.0");
 
     private final ClientCapabilities capabilities;
     private final ClientVersions versions;
