@@ -6,6 +6,7 @@ import com.panita.enriquecraft.auth.message.RefusalView;
 import com.panita.enriquecraft.auth.service.Addresses;
 import com.panita.enriquecraft.auth.service.HeldPlayers;
 import com.panita.enriquecraft.auth.service.LoginGate;
+import com.panita.enriquecraft.core.service.BotPlayers;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -73,8 +74,15 @@ public final class AuthHooks {
         });
     }
 
-    /** A player is being placed in the world: decides whether they must enter a PIN. */
+    /**
+     * A player is being placed in the world: decides whether they must enter a PIN. A bot (Carpet's, or the stand-in of a player who
+     * unplugged) never does, since no client is behind it to enter one and it would wait as a spectator until it is kicked. Its connection
+     * must be a made-up one too: the game makes every real one a plain {@link Connection}, so nobody who connects can pass for a bot.
+     */
     public void playerJoining(Connection connection, ServerPlayer player) {
+        if (BotPlayers.is(player) && connection.getClass() != Connection.class) {
+            return;
+        }
         held.joining(player, connection.getRemoteAddress());
     }
 
