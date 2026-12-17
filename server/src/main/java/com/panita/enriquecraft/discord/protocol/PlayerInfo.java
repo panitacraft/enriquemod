@@ -13,4 +13,8 @@ import java.util.UUID;
  * @param skin     the hash of the skin the server shows the player with (SkinsRestorer's, when they chose one), if they have any
  */
 public record PlayerInfo(UUID uuid, String name, Optional<String> nickname, boolean premium, Optional<String> skin) {
+
+    public PlayerInfo withNickname(String shown) {
+        return new PlayerInfo(uuid, name, Optional.of(shown), premium, skin);
+    }
 }
