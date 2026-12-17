@@ -7,7 +7,8 @@
   "mixins": [
     "CommandsMixinUntil264",
     "LivingEntityTotemMixin",
-    "ServerCommonPacketListenerImplMixin"
+    "ServerCommonPacketListenerImplMixin",
+    "SleepStatusMixin"
   ],
   "injectors": {
     "defaultRequire": 1

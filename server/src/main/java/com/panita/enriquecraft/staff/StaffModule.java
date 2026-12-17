@@ -13,6 +13,7 @@ import com.panita.enriquecraft.staff.message.CoordinateView;
 import com.panita.enriquecraft.staff.message.CustomItemView;
 import com.panita.enriquecraft.staff.message.DeathInventoryView;
 import com.panita.enriquecraft.staff.message.StaffMessages;
+import com.panita.enriquecraft.staff.message.StaffModeView;
 import com.panita.enriquecraft.staff.message.WandView;
 import com.panita.enriquecraft.staff.service.CoordinateService;
 import com.panita.enriquecraft.staff.service.CustomItemService;
@@ -20,6 +21,7 @@ import com.panita.enriquecraft.staff.service.DeathInventoryService;
 import com.panita.enriquecraft.staff.message.StatView;
 import com.panita.enriquecraft.staff.service.PlayerStatistics;
 import com.panita.enriquecraft.staff.service.PvpGuard;
+import com.panita.enriquecraft.staff.service.StaffMode;
 import com.panita.enriquecraft.staff.service.WandEffects;
 import com.panita.enriquecraft.staff.service.WandItems;
 import com.panita.enriquecraft.staff.service.WandReset;
@@ -63,6 +65,9 @@ public final class StaffModule implements EnriquecraftModule {
 
         services.register(PlayerStatistics.class, new PlayerStatistics());
         services.register(StatView.class, new StatView(services.get(Messenger.class)));
+
+        services.register(StaffMode.class, new StaffMode());
+        services.register(StaffModeView.class, new StaffModeView(services.get(Messenger.class)));
 
         services.register(StaffMenus.class, new StaffMenus(services.get(UiService.class),
                 services.get(CoordinateService.class), services.get(CoordinateView.class),

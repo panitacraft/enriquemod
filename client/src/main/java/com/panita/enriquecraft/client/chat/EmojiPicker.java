@@ -1,14 +1,15 @@
 package com.panita.enriquecraft.client.chat;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.panita.enriquecraft.client.art.InlineArtTextures;
 import com.panita.enriquecraft.client.media.MediaImageSettings;
 import com.panita.enriquecraft.compat.ClientCompat;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -36,11 +37,10 @@ public final class EmojiPicker {
     private static final int BUTTON = 20;
     /** The picture of the button, centered in it. */
     private static final int BUTTON_ICON = 14;
-    private static final int RIGHT_MARGIN = 2;
-    /** Where the buttons above the chat input sit, measured from the bottom of the screen. */
-    private static final int BUTTON_BOTTOM = 42;
+    /** The place of a button above the chat input, from the right and the bottom of the screen: where No Chat Reports puts its own. */
+    private static final int RIGHT_MARGIN = 3;
+    private static final int BUTTON_BOTTOM = 37;
     private static final int GAP = 2;
-    private static final String NO_CHAT_REPORTS = "nochatreports";
 
     private static final int CELL = 20;
     private static final int ICON = 16;
@@ -68,8 +68,8 @@ public final class EmojiPicker {
     private static final class Panel {
 
         private final ChatScreen screen;
-        /** The button of another mod that sits at the right of the screen, which this one goes beside. */
-        private final boolean beside = FabricLoader.getInstance().isModLoaded(NO_CHAT_REPORTS);
+        /** Whether a button of another mod (No Chat Reports) is already in the corner, so this one goes beside it. */
+        private final boolean beside;
         private boolean open;
         private int firstRow;
         /** The emoji the button shows, picked the first time the list is there among those fetched when it arrived; -1 until then. */
@@ -77,12 +77,19 @@ public final class EmojiPicker {
 
         Panel(ChatScreen screen) {
             this.screen = screen;
+            this.beside = screen.children().stream().anyMatch(child -> child instanceof AbstractWidget widget && inCorner(widget));
             ClientCompat.get().afterExtract(screen, this::draw);
             ScreenMouseEvents.allowMouseClick(screen).register((current, event) -> click(event.x(), event.y()));
             ScreenMouseEvents.allowMouseScroll(screen).register((current, mouseX, mouseY, horizontal, vertical) -> scroll(mouseX, mouseY, vertical));
         }
 
         // ---- places
+
+        private boolean inCorner(AbstractWidget widget) {
+            int left = screen.width - RIGHT_MARGIN - BUTTON;
+            return widget.getX() < left + BUTTON && widget.getX() + widget.getWidth() > left
+                    && widget.getY() < buttonY() + BUTTON && widget.getY() + widget.getHeight() > buttonY();
+        }
 
         private int buttonX() {
             return screen.width - RIGHT_MARGIN - BUTTON - (beside ? BUTTON + GAP : 0);
@@ -188,6 +195,9 @@ public final class EmojiPicker {
             drawButtonIcon(graphics, font, emojis);
             if (hovered && !open) {
                 tooltip(graphics, font, Component.translatable("enriquecraft.emoji.button"), mouseX, mouseY);
+            }
+            if (hovered || emojiAt(mouseX, mouseY) >= 0) {
+                graphics.requestCursor(CursorTypes.POINTING_HAND);
             }
             if (open) {
                 drawPanel(graphics, font, emojis, mouseX, mouseY);
