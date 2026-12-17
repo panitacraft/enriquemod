@@ -58,9 +58,11 @@ public final class InlineArtTextures {
     private static final int MAX_BYTES = 2 * 1024 * 1024;
     /** An animated image keeps at most this many frames; the animation then loops over the ones kept. */
     private static final int MAX_ANIMATION_FRAMES = 40;
-    /** Only this many images play at once; the rest show their first frame, so a long chat of emojis stays cheap. */
-    private static final int MAX_ANIMATED = 16;
-    /** An animation only moves while something drew its glyph this recently, so an image nobody looks at costs nothing. */
+    /** How many pixels the frames of all the animated images may take (32 MB); the ones past it show their first frame. */
+    private static final long MAX_ANIMATION_PIXELS = 8L * 1024 * 1024;
+    /** The longest side the frames of an animated picture are kept at; the panel of emojis is what draws them, small. */
+    private static final int MAX_ICON_FRAME_SIDE = 64;
+    /** An animation only moves while something drew it this recently, so an image nobody looks at costs nothing. */
     private static final long DRAWN_WINDOW_MS = 500;
     /** A GIF frame that asks for almost no time is shown for a tenth of a second, as browsers do. */
     private static final int MIN_DELAY_MS = 20;
@@ -78,7 +80,7 @@ public final class InlineArtTextures {
         Identifier texture;
         /** The picture of an item, a square; its textures are made at the sizes it is drawn at. */
         BufferedImage iconSource;
-        final Map<Integer, Identifier> icons = new HashMap<>();
+        final Map<Integer, DynamicImage> icons = new HashMap<>();
         /** The image without its transparent margins, kept to make the glyph again when the GUI scale changes. */
         BufferedImage trimmed;
         /** The GUI scale the glyph texture was made for. */
@@ -88,11 +90,14 @@ public final class InlineArtTextures {
         OptionalInt size = OptionalInt.empty();
         /** The frames of an animated image as pixels, and how long each stays; empty for a still one. */
         List<Pixels> frames = List.of();
+        /** The same frames as the picture of an item, scaled to the size it is drawn at when they are shown. */
+        List<BufferedImage> iconFrames = List.of();
         List<Integer> delaysMs = List.of();
         DynamicImage dynamic;
         int frame;
         long dueAt;
         long drawnAt;
+        long iconDrawnAt;
 
         Entry() {
             glyph.onDrawn(() -> drawnAt = System.currentTimeMillis());
@@ -103,12 +108,20 @@ public final class InlineArtTextures {
     }
 
     /** @param trimmed null for an animated image, whose frames cannot be cut to a box of their own and made again at another GUI scale */
-    private record Prepared(Pixels glyph, Pixels icon, BufferedImage trimmed, int scale, List<Pixels> frames, List<Integer> delaysMs) {
+    private record Prepared(Pixels glyph, BufferedImage icon, BufferedImage trimmed, int scale, List<Pixels> frames, List<BufferedImage> iconFrames,
+                            List<Integer> delaysMs) {
+
+        long animationPixels() {
+            return frames.stream().mapToLong(frame -> frame.argb().length).sum()
+                    + iconFrames.stream().mapToLong(frame -> (long) frame.getWidth() * frame.getHeight()).sum();
+        }
     }
 
     private static final Map<String, Entry> ENTRIES = new HashMap<>();
     /** The textures made here, by the identifier they are registered under, so releasing one also frees its picture. */
     private static final Map<Identifier, DynamicImage> IMAGES = new HashMap<>();
+    /** How many pixels of {@link #MAX_ANIMATION_PIXELS} are taken. */
+    private static long animationPixels;
     /** Counts the glyphs that got their image, so a screen laid out before it can lay itself out again. */
     private static int generation;
     private static final ExecutorService WORKER = Executors.newFixedThreadPool(2, task -> {
@@ -150,20 +163,27 @@ public final class InlineArtTextures {
 
     /**
      * The picture an item marked with this id is drawn as, once it is ready, as a texture of exactly {@code screenSide} pixels: the size
-     * it takes on the screen, so one texture pixel is one screen pixel and the screen does not resample it unevenly.
+     * it takes on the screen, so one texture pixel is one screen pixel and the screen does not resample it unevenly. An animated image
+     * plays in it while it is asked for.
      */
     public static Optional<Icon> icon(String id, int screenSide) {
         Entry entry = ENTRIES.get(id);
         if (entry == null || entry.iconSource == null) {
             return Optional.empty();
         }
+        entry.iconDrawnAt = System.currentTimeMillis();
         int side = Math.max(4, Math.min(512, screenSide));
-        Identifier texture = entry.icons.get(side);
-        if (texture == null) {
-            texture = register(Minecraft.getInstance(), "inline_art/" + id + "_icon" + side, scale(entry.iconSource, side, side, side, side, 0, 0));
-            entry.icons.put(side, texture);
+        DynamicImage image = entry.icons.get(side);
+        if (image == null) {
+            image = register(Minecraft.getInstance(), "inline_art/" + id + "_icon" + side, iconPixels(entry, side));
+            entry.icons.put(side, image);
         }
-        return Optional.of(new Icon(texture, side));
+        return Optional.of(new Icon(image.id(), side));
+    }
+
+    /** What the picture of an item shows now, at the given size. */
+    private static Pixels iconPixels(Entry entry, int side) {
+        return scale(entry.iconFrames.isEmpty() ? entry.iconSource : entry.iconFrames.get(entry.frame), side, side, side, side, 0, 0);
     }
 
     /** Whether the image was asked for and could not be loaded after every attempt, so a screen waiting for it can say so. */
@@ -212,7 +232,9 @@ public final class InlineArtTextures {
     public static void tick() {
         long now = System.currentTimeMillis();
         for (Entry entry : ENTRIES.values()) {
-            if (entry.frames.size() < 2 || entry.dynamic == null || now - entry.drawnAt > DRAWN_WINDOW_MS) {
+            boolean glyphDrawn = entry.dynamic != null && now - entry.drawnAt <= DRAWN_WINDOW_MS;
+            boolean iconDrawn = now - entry.iconDrawnAt <= DRAWN_WINDOW_MS;
+            if (entry.frames.size() < 2 || !glyphDrawn && !iconDrawn) {
                 continue;
             }
             if (entry.dueAt == 0) {
@@ -221,8 +243,12 @@ public final class InlineArtTextures {
                 // A pause (nothing drew the image) is not caught up on: one step, then the delay counts from now
                 entry.frame = (entry.frame + 1) % entry.frames.size();
                 entry.dueAt = now + delayOf(entry, entry.frame);
-                copy(entry.frames.get(entry.frame), entry.dynamic.pixels());
-                entry.dynamic.upload();
+                if (glyphDrawn) {
+                    showIn(entry.dynamic, entry.frames.get(entry.frame));
+                }
+                if (iconDrawn) {
+                    entry.icons.forEach((side, image) -> showIn(image, iconPixels(entry, side)));
+                }
             }
         }
     }
@@ -230,6 +256,11 @@ public final class InlineArtTextures {
     private static int delayOf(Entry entry, int frame) {
         int delay = entry.delaysMs.get(frame);
         return delay < MIN_DELAY_MS ? DEFAULT_DELAY_MS : delay;
+    }
+
+    private static void showIn(DynamicImage image, Pixels pixels) {
+        copy(pixels, image.pixels());
+        image.upload();
     }
 
     private static void copy(Pixels pixels, NativeImage image) {
@@ -256,10 +287,11 @@ public final class InlineArtTextures {
             if (entry.texture != null) {
                 release(client, entry.texture);
             }
-            entry.icons.values().forEach(icon -> release(client, icon));
+            entry.icons.values().forEach(icon -> release(client, icon.id()));
         });
         ENTRIES.values().forEach(entry -> entry.glyph.hide());
         ENTRIES.clear();
+        animationPixels = 0;
     }
 
     private static Entry entry(String id) {
@@ -283,7 +315,8 @@ public final class InlineArtTextures {
             BufferedImage source = ImageDecoder.decode(bytes);
             BufferedImage original = nativePixels(source);
             BufferedImage trimmed = trim(original);
-            return new Prepared(glyphPixels(trimmed, scale, size), iconPixels(source, original), trimmed, scale, List.of(), List.of());
+            return new Prepared(glyphPixels(trimmed, scale, size), iconSource(source, original, ICON_SIDE), trimmed, scale, List.of(), List.of(),
+                    List.of());
         } catch (ImageDecoder.DecodeException e) {
             throw new IllegalStateException(e.failure().name(), e);
         }
@@ -298,14 +331,13 @@ public final class InlineArtTextures {
             return Optional.empty();
         }
         List<Pixels> frames = new ArrayList<>();
+        List<BufferedImage> iconFrames = new ArrayList<>();
         List<Integer> delays = new ArrayList<>();
-        BufferedImage[] first = new BufferedImage[1];
         try {
             GifDecoder.frames(bytes, MAX_ANIMATION_FRAMES, (canvas, delay) -> {
-                if (first[0] == null) {
-                    first[0] = nativePixels(canvas);
-                }
                 frames.add(glyphPixels(canvas, scale, size));
+                // Never read as enlarged art: frames of one animation could then be told apart and come out at different sizes
+                iconFrames.add(iconSource(canvas, canvas, MAX_ICON_FRAME_SIDE));
                 delays.add(delay);
             });
         } catch (ImageDecoder.DecodeException e) {
@@ -314,24 +346,24 @@ public final class InlineArtTextures {
         if (frames.size() < 2) {
             return Optional.empty();
         }
-        return Optional.of(new Prepared(frames.get(0), iconPixels(first[0], first[0]), null, scale, List.copyOf(frames), List.copyOf(delays)));
+        return Optional.of(new Prepared(frames.get(0), iconFrames.get(0), null, scale, List.copyOf(frames), List.copyOf(iconFrames), List.copyOf(delays)));
     }
 
     /**
      * The picture of an item, a square the image is fitted into. Art with a native pixel grid keeps that grid, centered and not resampled:
      * the texture is sampled without blending, so a screen that draws it at a whole multiple of its size (32 pixels at an even GUI scale)
-     * shows every pixel of the art as a square of equal size. Any other picture is fitted into {@link #ICON_SIDE} pixels.
+     * shows every pixel of the art as a square of equal size. Any other picture is shrunk to at most {@code maxSide} pixels; the square
+     * is never larger than the picture, which would leave a small one (an emoji of 64 pixels) lost in the middle of it.
      */
-    private static Pixels iconPixels(BufferedImage source, BufferedImage original) {
-        if (original != source) {
-            int side = Math.max(original.getWidth(), original.getHeight());
-            return scale(original, side, side, original.getWidth(), original.getHeight(), (side - original.getWidth()) / 2,
-                    (side - original.getHeight()) / 2);
-        }
-        float fit = Math.min(1.0F, (float) ICON_SIDE / Math.max(source.getWidth(), source.getHeight()));
-        int width = Math.max(1, Math.round(source.getWidth() * fit));
-        int height = Math.max(1, Math.round(source.getHeight() * fit));
-        return scale(source, ICON_SIDE, ICON_SIDE, width, height, (ICON_SIDE - width) / 2, (ICON_SIDE - height) / 2);
+    private static BufferedImage iconSource(BufferedImage source, BufferedImage original, int maxSide) {
+        int longest = Math.max(original.getWidth(), original.getHeight());
+        int side = original == source ? Math.min(maxSide, longest) : longest;
+        int width = Math.max(1, Math.round(original.getWidth() * (float) side / longest));
+        int height = Math.max(1, Math.round(original.getHeight() * (float) side / longest));
+        Pixels pixels = scale(original, side, side, width, height, (side - width) / 2, (side - height) / 2);
+        BufferedImage square = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);
+        square.setRGB(0, 0, side, side, pixels.argb(), 0, side);
+        return square;
     }
 
     /** The glyph's pixels: as tall as it is drawn on screen, so one texture pixel is one screen pixel at this GUI scale. */
@@ -472,31 +504,26 @@ public final class InlineArtTextures {
         return true;
     }
 
-    private static Identifier register(Minecraft client, String path, Pixels pixels) {
-        return register(client, path, pixels, new DynamicImage[1]);
-    }
-
-    /** @param made receives the texture that was registered, to write the next frame of an animation into */
-    private static Identifier register(Minecraft client, String path, Pixels pixels, DynamicImage[] made) {
+    private static DynamicImage register(Minecraft client, String path, Pixels pixels) {
         NativeImage image = new NativeImage(pixels.width(), pixels.height(), true);
         copy(pixels, image);
         Identifier texture = Identifier.fromNamespaceAndPath(NetworkProtocol.NAMESPACE, path);
-        made[0] = ClientCompat.get().dynamicImage(client, texture, "enriquecraft inline art", image);
-        IMAGES.put(texture, made[0]);
-        return texture;
+        DynamicImage made = ClientCompat.get().dynamicImage(client, texture, "enriquecraft inline art", image);
+        IMAGES.put(texture, made);
+        return made;
     }
 
     /** On the client thread: the textures are made here, and the glyph starts drawing its. */
     private static void show(Minecraft client, String id, Entry entry, Prepared prepared) {
         entry.trimmed = prepared.trimmed();
-        Pixels icon = prepared.icon();
-        entry.iconSource = new BufferedImage(icon.width(), icon.height(), BufferedImage.TYPE_INT_ARGB);
-        entry.iconSource.setRGB(0, 0, icon.width(), icon.height(), icon.argb(), 0, icon.width());
+        entry.iconSource = prepared.icon();
         showGlyph(client, id, entry, prepared.glyph(), prepared.scale());
         // Past the limit the image stays on its first frame
-        long playing = ENTRIES.values().stream().filter(other -> other.frames.size() > 1).count();
-        if (prepared.frames().size() > 1 && playing < MAX_ANIMATED) {
+        long pixels = prepared.animationPixels();
+        if (prepared.frames().size() > 1 && animationPixels + pixels <= MAX_ANIMATION_PIXELS) {
+            animationPixels += pixels;
             entry.frames = prepared.frames();
+            entry.iconFrames = prepared.iconFrames();
             entry.delaysMs = prepared.delaysMs();
             entry.frame = 0;
             entry.dueAt = 0;
@@ -508,9 +535,8 @@ public final class InlineArtTextures {
             release(client, entry.texture);
         }
         entry.scale = scale;
-        DynamicImage[] made = new DynamicImage[1];
-        entry.texture = register(client, "inline_art/" + id + "_x" + scale, pixels, made);
-        entry.dynamic = made[0];
+        entry.dynamic = register(client, "inline_art/" + id + "_x" + scale, pixels);
+        entry.texture = entry.dynamic.id();
         entry.glyph.show(entry.texture, pixels.width() / (float) scale, pixels.height() / (float) scale);
         generation++;
         // The lines that hold the glyph were laid out before it had its width
