@@ -212,6 +212,7 @@ Teams are made by staff: an id, a name, a description, a colour, a prank level, 
 ### 3.6 Staff tools (`staff`)
 
 - **Staff menu.** `/staff` (key U on the client) opens a menu whose cards are only shown to players who may run the matching command. Other modules add cards to it.
+- **Staff mode.** `/staff mode` puts away the inventory, attributes, effects, health, food and experience of a staff member and gives them creative with an empty inventory; running it again gives everything back in survival. The backup is saved with the player, so it survives a crash of the server.
 - **Saved coordinates.** `/staff coords save`, `tp`, `remove`: named places with an icon, shared by all staff, with a menu to browse and reorder them.
 - **Saved items.** `/staff item save`, `info`, `remove`: items kept with every component exactly, given back as copies. The menu also hands out the staff wands.
 - **Death inventory restore.** `/staff invrestore` keeps a record of each death (inventory, location, cause) and gives it back.
