@@ -28,6 +28,7 @@ public final class TeamChat implements RoutedChannel {
 
     /** The name that picks the channel, in {@code /chat team}. */
     public static final String ID = "team";
+    private static final String ALIAS = "t";
 
     private final TeamService teams;
     private final ChatService chat;
@@ -56,6 +57,11 @@ public final class TeamChat implements RoutedChannel {
     @Override
     public String id() {
         return ID;
+    }
+
+    @Override
+    public List<String> aliases() {
+        return List.of(ALIAS);
     }
 
     @Override

@@ -20,9 +20,9 @@ public final class RoutedChannels {
         return channels;
     }
 
-    /** The channel a name stands for, whatever its case. */
+    /** The channel a name or an alias stands for, whatever its case. */
     public Optional<RoutedChannel> find(String name) {
         String wanted = name.toLowerCase(Locale.ROOT);
-        return channels.stream().filter(channel -> channel.id().equals(wanted)).findFirst();
+        return channels.stream().filter(channel -> channel.id().equals(wanted) || channel.aliases().contains(wanted)).findFirst();
     }
 }

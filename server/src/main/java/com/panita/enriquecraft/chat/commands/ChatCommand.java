@@ -95,12 +95,12 @@ public final class ChatCommand implements ModCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    /** The names of the channels the one who is typing may use. */
+    /** The ids of the channels the one who is typing may use; aliases still work when typed, but only the ids are suggested. */
     private Collection<String> namesFor(CommandSourceStack source) {
         ServerPlayer player = source.getPlayer();
         Stream<String> configured = channels.all().stream()
                 .filter(channel -> player == null || channel.canUse(player))
-                .flatMap(channel -> channel.names().stream());
+                .map(ChannelDefinition::id);
         Stream<String> routed = routedChannels.all().stream()
                 .filter(channel -> player == null || channel.canUse(player))
                 .map(RoutedChannel::id);
