@@ -8,6 +8,7 @@ import com.panita.enriquecraft.discord.protocol.Protocol;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,13 +17,21 @@ import java.util.concurrent.ConcurrentHashMap;
  * Tells the bot what happens in the game. A join is reported when the player is ready, which for a player who has to enter
  * a PIN is later than when they connected, and a leave only for players who were ready, so nobody is announced who was never
  * really in. Text comes in as it is and leaves as plain text of a size the protocol allows.
+ * <p>
+ * Who is in is kept by player entity, not only by UUID: a mod such as Unplugged-AFK replaces a player who leaves with a bot of the same
+ * UUID, and the game announces the leave of the player only after the bot is in. A join of another entity under a UUID that is in first
+ * reports the one it replaces as gone, and a leave of an entity that is no longer the one reported is ignored.
  */
 public final class GameReporter {
 
     private final FrameSink sink;
-    private final Set<UUID> ready = ConcurrentHashMap.newKeySet();
+    /** The players reported as in, by UUID, with the entity that is in and what it was reported as. */
+    private final Map<UUID, Present> ready = new ConcurrentHashMap<>();
     private final Set<UUID> arrivedForTheFirstTime = ConcurrentHashMap.newKeySet();
     private final Mentions mentions;
+
+    private record Present(int entity, PlayerInfo player) {
+    }
 
     public GameReporter(FrameSink sink, Mentions mentions) {
         this.sink = sink;
@@ -53,24 +62,39 @@ public final class GameReporter {
         }
     }
 
-    /** A player is in and may play. */
-    public void ready(PlayerInfo player) {
+    /**
+     * A player is in and may play.
+     *
+     * @param entity the id of the player's entity, which tells two players of one UUID apart
+     */
+    public void ready(PlayerInfo player, int entity) {
         boolean first = arrivedForTheFirstTime.remove(player.uuid());
-        ready.add(player.uuid());
+        replace(player, entity);
         event(first ? EventKind.FIRST_JOIN : EventKind.JOIN, Optional.of(player), Optional.empty(), Optional.empty());
     }
 
     /** A player who was hidden appeared: reported as a join, unless they were already reported as in. */
-    public void revealed(PlayerInfo player) {
-        if (ready.add(player.uuid())) {
+    public void revealed(PlayerInfo player, int entity) {
+        Present present = ready.get(player.uuid());
+        if (present == null || present.entity() != entity) {
+            replace(player, entity);
             event(EventKind.JOIN, Optional.of(player), Optional.empty(), Optional.empty());
         }
     }
 
-    public void left(PlayerInfo player) {
+    public void left(PlayerInfo player, int entity) {
         arrivedForTheFirstTime.remove(player.uuid());
-        if (ready.remove(player.uuid())) {
+        Present present = ready.get(player.uuid());
+        if (present != null && present.entity() == entity && ready.remove(player.uuid(), present)) {
             event(EventKind.LEAVE, Optional.of(player), Optional.empty(), Optional.empty());
+        }
+    }
+
+    /** Records the entity as the one that is in; another entity that was in under the UUID is reported as gone first. */
+    private void replace(PlayerInfo player, int entity) {
+        Present previous = ready.put(player.uuid(), new Present(entity, player));
+        if (previous != null && previous.entity() != entity) {
+            event(EventKind.LEAVE, Optional.of(previous.player()), Optional.empty(), Optional.empty());
         }
     }
 
@@ -91,7 +115,7 @@ public final class GameReporter {
      * refuse the frame, and only for players who were reported as in.
      */
     public void afk(PlayerInfo player, boolean afk) {
-        if (ready.contains(player.uuid()) && sink.offers(Protocol.FEATURE_AFK)) {
+        if (ready.containsKey(player.uuid()) && sink.offers(Protocol.FEATURE_AFK)) {
             event(afk ? EventKind.AFK : EventKind.BACK, Optional.of(player), Optional.empty(), Optional.empty());
         }
     }
@@ -102,7 +126,7 @@ public final class GameReporter {
      * @param position the position as the game's players read it, such as {@code X: 10 Y: 64 Z: -20 (Overworld)}
      */
     public void coordinates(PlayerInfo player, String position) {
-        if (ready.contains(player.uuid()) && sink.offers(Protocol.FEATURE_COORDINATES)) {
+        if (ready.containsKey(player.uuid()) && sink.offers(Protocol.FEATURE_COORDINATES)) {
             event(EventKind.COORDINATES, Optional.of(player), Optional.of(PlainText.event(position)), Optional.empty());
         }
     }
@@ -113,7 +137,7 @@ public final class GameReporter {
      * @param position where it happened, as for {@link #coordinates}
      */
     public void totem(PlayerInfo player, String position) {
-        if (ready.contains(player.uuid()) && sink.offers(Protocol.FEATURE_TOTEM)) {
+        if (ready.containsKey(player.uuid()) && sink.offers(Protocol.FEATURE_TOTEM)) {
             event(EventKind.TOTEM, Optional.of(player), Optional.of(PlainText.event(position)), Optional.empty());
         }
     }
@@ -126,7 +150,7 @@ public final class GameReporter {
      * @return whether the bot was told, so the caller sends the line as chat when it was not
      */
     public boolean waypoint(PlayerInfo player, String text) {
-        if (!ready.contains(player.uuid()) || !sink.offers(Protocol.FEATURE_WAYPOINT)) {
+        if (!ready.containsKey(player.uuid()) || !sink.offers(Protocol.FEATURE_WAYPOINT)) {
             return false;
         }
         event(EventKind.WAYPOINT, Optional.of(player), Optional.of(PlainText.event(text)), Optional.empty());

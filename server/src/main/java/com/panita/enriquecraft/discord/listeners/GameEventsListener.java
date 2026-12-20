@@ -60,7 +60,7 @@ public final class GameEventsListener implements ModListener {
         // A player who joins hidden is not in the game for Discord until they appear
         AuthEvents.PLAYER_READY.register(player -> {
             if (!visibility.isHidden(player)) {
-                reporter.ready(infos.announced(player));
+                reporter.ready(infos.announced(player), player.getId());
             }
         });
         CoreEvents.BROADCAST.register(reporter::broadcast);
@@ -74,7 +74,7 @@ public final class GameEventsListener implements ModListener {
     private void system(SystemEvent event) {
         switch (event) {
             case SystemEvent.Joined joined -> reporter.arrived(joined.player().getUUID(), joined.first());
-            case SystemEvent.Left left -> reporter.left(infos.announced(left.player()));
+            case SystemEvent.Left left -> reporter.left(infos.announced(left.player()), left.player().getId());
             case SystemEvent.Died died -> reporter.died(infos.of(died.player()), died.message().getString(), keyOf(died.message()));
             case SystemEvent.Advanced advanced ->
                     reporter.advanced(infos.of(advanced.player()), advancementTitle(advanced.message()), keyOf(advanced.message()));

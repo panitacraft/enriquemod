@@ -25,6 +25,7 @@ import java.util.Set;
 public final class PrivateMessages {
 
     private final ChatTextParser parser;
+    private final ExternalEmojis externalEmojis;
     private final PrivateMessageView view;
     private final ReplyTracker replies;
     private final HeldPlayers held;
@@ -32,9 +33,10 @@ public final class PrivateMessages {
     private final PrivateMessagePings pings;
     private final IgnoreService ignores;
 
-    public PrivateMessages(ChatTextParser parser, PrivateMessageView view, ReplyTracker replies, HeldPlayers held, MuteService mutes,
+    public PrivateMessages(ChatTextParser parser, ExternalEmojis externalEmojis, PrivateMessageView view, ReplyTracker replies, HeldPlayers held, MuteService mutes,
                            PrivateMessagePings pings, IgnoreService ignores) {
         this.parser = parser;
+        this.externalEmojis = externalEmojis;
         this.view = view;
         this.replies = replies;
         this.held = held;
@@ -60,7 +62,8 @@ public final class PrivateMessages {
             return 0;
         }
         Set<ChatCapability> capabilities = sender == null ? EnumSet.allOf(ChatCapability.class) : ChatPermissions.capabilitiesOf(sender);
-        Component text = parser.parse(raw, capabilities);
+        // The emojis of Discord too, as in a channel
+        Component text = externalEmojis.applyTo(parser.parse(raw, capabilities), capabilities);
         if (text.getString().isBlank()) {
             return 0;
         }

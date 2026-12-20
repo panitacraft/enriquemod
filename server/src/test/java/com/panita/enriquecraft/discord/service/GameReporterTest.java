@@ -130,7 +130,7 @@ class GameReporterTest {
         reporter.arrived(JAVI.uuid(), false);
         assertTrue(sent.isEmpty());
 
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
 
         assertEquals(List.of(event(EventKind.JOIN, Optional.of(JAVI), Optional.empty(), Optional.empty())), sent);
     }
@@ -138,10 +138,10 @@ class GameReporterTest {
     @Test
     void reportsAFirstJoinOnlyOnceAndAsTheFirstTime() {
         reporter.arrived(JAVI.uuid(), true);
-        reporter.ready(JAVI);
-        reporter.left(JAVI);
+        reporter.ready(JAVI, 1);
+        reporter.left(JAVI, 1);
         reporter.arrived(JAVI.uuid(), false);
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
 
         assertEquals(List.of(EventKind.FIRST_JOIN, EventKind.LEAVE, EventKind.JOIN),
                 sent.stream().map(frame -> ((OutFrame.Event) frame).kind()).toList());
@@ -150,13 +150,13 @@ class GameReporterTest {
     @Test
     void reportsALeaveOnlyForAPlayerWhoWasReady() {
         reporter.arrived(JAVI.uuid(), true);
-        reporter.left(JAVI);
+        reporter.left(JAVI, 1);
 
         assertTrue(sent.isEmpty());
 
-        reporter.ready(JAVI);
-        reporter.left(JAVI);
-        reporter.left(JAVI);
+        reporter.ready(JAVI, 1);
+        reporter.left(JAVI, 1);
+        reporter.left(JAVI, 1);
 
         assertEquals(List.of(EventKind.JOIN, EventKind.LEAVE), sent.stream().map(frame -> ((OutFrame.Event) frame).kind()).toList());
     }
@@ -164,11 +164,38 @@ class GameReporterTest {
     @Test
     void aPlayerWhoLeftBeforeBeingReadyIsNotRememberedAsNew() {
         reporter.arrived(JAVI.uuid(), true);
-        reporter.left(JAVI);
+        reporter.left(JAVI, 1);
 
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
 
         assertEquals(EventKind.JOIN, ((OutFrame.Event) sent.get(0)).kind());
+    }
+
+    @Test
+    void aBotThatTakesThePlaceOfAPlayerReportsThePlayerAsGoneFirst() {
+        PlayerInfo bot = JAVI.withNickname("[BOT] Javithor360");
+        reporter.ready(JAVI, 1);
+        sent.clear();
+
+        // Unplugged-AFK puts a bot of the same UUID in, and the game announces the leave of the player only afterwards
+        reporter.ready(bot, 2);
+        reporter.left(JAVI, 1);
+
+        assertEquals(List.of(event(EventKind.LEAVE, Optional.of(JAVI), Optional.empty(), Optional.empty()),
+                event(EventKind.JOIN, Optional.of(bot), Optional.empty(), Optional.empty())), sent);
+    }
+
+    @Test
+    void thePlayerWhoComesBackReportsTheBotAsGone() {
+        PlayerInfo bot = JAVI.withNickname("[BOT] Javithor360");
+        reporter.ready(bot, 2);
+        sent.clear();
+
+        reporter.ready(JAVI, 3);
+        reporter.left(bot, 2);
+
+        assertEquals(List.of(event(EventKind.LEAVE, Optional.of(bot), Optional.empty(), Optional.empty()),
+                event(EventKind.JOIN, Optional.of(JAVI), Optional.empty(), Optional.empty())), sent);
     }
 
     @Test
@@ -198,7 +225,7 @@ class GameReporterTest {
     @Test
     void reportsAfkAndBackToABotThatOffersIt() {
         offered = Set.of("afk");
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
         reporter.afk(JAVI, true);
@@ -210,7 +237,7 @@ class GameReporterTest {
 
     @Test
     void tellsNothingAboutAfkToABotThatDoesNotOfferIt() {
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
         reporter.afk(JAVI, true);
@@ -229,18 +256,18 @@ class GameReporterTest {
 
     @Test
     void aPlayerWhoAppearsAfterBeingHiddenIsReportedAsJoining() {
-        reporter.revealed(JAVI);
+        reporter.revealed(JAVI, 1);
 
         assertEquals(List.of(event(EventKind.JOIN, Optional.of(JAVI), Optional.empty(), Optional.empty())), sent);
     }
 
     @Test
     void aPlayerWhoVanishesIsReportedAsLeavingAndAppearsAgainAsJoining() {
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
-        reporter.left(JAVI);
-        reporter.revealed(JAVI);
+        reporter.left(JAVI, 1);
+        reporter.revealed(JAVI, 1);
 
         assertEquals(List.of(event(EventKind.LEAVE, Optional.of(JAVI), Optional.empty(), Optional.empty()),
                 event(EventKind.JOIN, Optional.of(JAVI), Optional.empty(), Optional.empty())), sent);
@@ -248,21 +275,21 @@ class GameReporterTest {
 
     @Test
     void aVanishThatTheGameAlreadyAnnouncedAsALeaveIsNotReportedTwice() {
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
-        reporter.left(JAVI);
-        reporter.left(JAVI);
+        reporter.left(JAVI, 1);
+        reporter.left(JAVI, 1);
 
         assertEquals(1, sent.size());
     }
 
     @Test
     void aPlayerWhoIsAlreadyReportedAsInIsNotReportedAsJoiningAgain() {
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
-        reporter.revealed(JAVI);
+        reporter.revealed(JAVI, 1);
 
         assertTrue(sent.isEmpty());
     }
@@ -270,7 +297,7 @@ class GameReporterTest {
     @Test
     void reportsSharedCoordinatesToABotThatOffersThem() {
         offered = Set.of("coordinates");
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
         reporter.coordinates(JAVI, "X: 10 Y: 64 Z: -20 (Overworld)");
@@ -280,7 +307,7 @@ class GameReporterTest {
 
     @Test
     void tellsNothingAboutSharedCoordinatesToABotThatDoesNotOfferThem() {
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
         reporter.coordinates(JAVI, "X: 10 Y: 64 Z: -20 (Overworld)");
@@ -299,7 +326,7 @@ class GameReporterTest {
 
     @Test
     void reportsAWaypointOnlyToABotThatOffersItAndSaysWhetherItDid() {
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
         assertFalse(reporter.waypoint(JAVI, "Base - X: 1 Z: 2 (Nether)"));
@@ -320,7 +347,7 @@ class GameReporterTest {
 
     @Test
     void reportsATotemToABotThatOffersItAndNothingToOneThatDoesNot() {
-        reporter.ready(JAVI);
+        reporter.ready(JAVI, 1);
         sent.clear();
 
         reporter.totem(JAVI, "X: 1 Y: 2 Z: 3 (Nether)");

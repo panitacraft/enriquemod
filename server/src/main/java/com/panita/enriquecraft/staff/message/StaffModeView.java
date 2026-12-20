@@ -20,6 +20,7 @@ public final class StaffModeView {
         messenger.send(player, (switch (outcome) {
             case ENTERED -> Message.success(StaffMessages.Mode.ENTERED);
             case LEFT -> Message.success(StaffMessages.Mode.LEFT);
+            case LEFT_HERE -> Message.warning(StaffMessages.Mode.LEFT_HERE);
             case DEAD -> Message.error(StaffMessages.Mode.DEAD);
         }).prefixed());
     }

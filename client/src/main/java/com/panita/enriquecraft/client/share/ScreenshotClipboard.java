@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
 import javax.imageio.ImageIO;
+import java.awt.AWTError;
 import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
@@ -16,8 +17,8 @@ import java.nio.file.Path;
 
 /**
  * Puts a saved screenshot on the system clipboard as a picture, so it can be pasted into a chat or an editor. The game's own
- * clipboard only holds text, so this uses the JDK's, off the game thread; where the JDK has no clipboard (a headless
- * environment) the player is told it could not be done.
+ * clipboard only holds text, so this uses the JDK's, off the game thread ({@link ClipboardAccess} keeps it available); where the
+ * JDK has no clipboard (macOS, or a session with no display) the player is told it could not be done.
  */
 final class ScreenshotClipboard {
 
@@ -48,7 +49,8 @@ final class ScreenshotClipboard {
             picture.getGraphics().drawImage(read, 0, 0, null);
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new PictureSelection(picture), null);
             return true;
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | AWTError e) {
+            // A toolkit that cannot start (a Linux session the JDK cannot reach) throws an error rather than an exception
             return false;
         }
     }

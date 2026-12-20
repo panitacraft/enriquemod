@@ -119,7 +119,8 @@ public final class ChatModule implements EnriquecraftModule {
                 .map(linked -> new DiscordDirectory.Member(linked.ign(), linked.discordId()));
         ChatService chat = new ChatService(parser, view, held, selection, mutes, new Mentions(config, nicknames, sounds, pingSounds), ignores, externalEmojis);
         ReplyTracker replies = new ReplyTracker();
-        PrivateMessages privateMessages = new PrivateMessages(parser, new PrivateMessageView(messenger, names), replies, held, mutes,
+        PrivateMessages privateMessages = new PrivateMessages(parser, externalEmojis,
+                new PrivateMessageView(messenger, names, services.get(InlineArts.class)), replies, held, mutes,
                 new PrivateMessagePings(config, sounds, pingSounds), ignores);
 
         services.register(ChatTextParser.class, parser);

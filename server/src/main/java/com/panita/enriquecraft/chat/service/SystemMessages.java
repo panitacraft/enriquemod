@@ -27,6 +27,8 @@ public final class SystemMessages {
     private final HeldPlayers held;
     // The game announces a join before it adds the player to its list, so the one being placed is remembered here.
     private @Nullable ServerPlayer joining;
+    // A leave is announced by name, and a mod (Unplugged-AFK) may already have put a bot of that name in; the one leaving is remembered.
+    private @Nullable ServerPlayer leaving;
 
     public SystemMessages(SystemMessageClassifier classifier, SystemMessageView view, ChatConfig config, HeldPlayers held) {
         this.classifier = classifier;
@@ -44,12 +46,21 @@ public final class SystemMessages {
         joining = null;
     }
 
+    /** A player's connection is being removed from the world, which is when the game announces their leave. */
+    public void leaveBegins(ServerPlayer player) {
+        leaving = player;
+    }
+
+    public void leaveEnds() {
+        leaving = null;
+    }
+
     /**
      * @return whether the message was one of the events and so must not be broadcast by the game
      */
     public boolean handle(MinecraftServer server, Component message) {
         Optional<SystemEvent> found = classifier.recognize(message)
-                .flatMap(recognized -> eventOf(recognized, playerNamed(server, recognized.playerName())));
+                .flatMap(recognized -> eventOf(recognized, playerOf(server, recognized)));
         if (found.isEmpty()) {
             return false;
         }
@@ -63,7 +74,11 @@ public final class SystemMessages {
         return true;
     }
 
-    private @Nullable ServerPlayer playerNamed(MinecraftServer server, String name) {
+    private @Nullable ServerPlayer playerOf(MinecraftServer server, SystemMessageClassifier.Recognized recognized) {
+        String name = recognized.playerName();
+        if (recognized.kind() == SystemMessageClassifier.Kind.LEFT && leaving != null && leaving.getGameProfile().name().equals(name)) {
+            return leaving;
+        }
         ServerPlayer online = server.getPlayerList().getPlayerByName(name);
         return online == null && joining != null && joining.getGameProfile().name().equals(name) ? joining : online;
     }

@@ -152,7 +152,7 @@ public final class ChatService {
     public Component parse(ServerPlayer sender, String raw) {
         Set<ChatCapability> capabilities = ChatPermissions.capabilitiesOf(sender);
         Component text = parser.parse(raw, capabilities);
-        return capabilities.contains(ChatCapability.EMOJI) ? TextReplacements.replace(text, externalEmojis.pictures()) : text;
+        return externalEmojis.applyTo(text, capabilities);
     }
 
     private boolean deliver(ServerPlayer sender, ChannelDefinition channel, String raw,

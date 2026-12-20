@@ -80,7 +80,9 @@ public final class InlineArtTextures {
         Identifier texture;
         /** The picture of an item, a square; its textures are made at the sizes it is drawn at. */
         BufferedImage iconSource;
-        final Map<Integer, DynamicImage> icons = new HashMap<>();
+        /** How much of a tile the picture takes when it is not stretched to fill it; see {@link #iconFraction}. */
+        float iconFraction = 1.0F;
+        final Map<IconKey, DynamicImage> icons = new HashMap<>();
         /** The image without its transparent margins, kept to make the glyph again when the GUI scale changes. */
         BufferedImage trimmed;
         /** The GUI scale the glyph texture was made for. */
@@ -108,8 +110,12 @@ public final class InlineArtTextures {
     }
 
     /** @param trimmed null for an animated image, whose frames cannot be cut to a box of their own and made again at another GUI scale */
-    private record Prepared(Pixels glyph, BufferedImage icon, BufferedImage trimmed, int scale, List<Pixels> frames, List<BufferedImage> iconFrames,
-                            List<Integer> delaysMs) {
+    /** One texture of an item's picture: the side it is drawn at, and whether the picture fills it. */
+    private record IconKey(int side, boolean fill) {
+    }
+
+    private record Prepared(Pixels glyph, BufferedImage icon, float iconFraction, BufferedImage trimmed, int scale, List<Pixels> frames,
+                            List<BufferedImage> iconFrames, List<Integer> delaysMs) {
 
         long animationPixels() {
             return frames.stream().mapToLong(frame -> frame.argb().length).sum()
@@ -165,25 +171,31 @@ public final class InlineArtTextures {
      * The picture an item marked with this id is drawn as, once it is ready, as a texture of exactly {@code screenSide} pixels: the size
      * it takes on the screen, so one texture pixel is one screen pixel and the screen does not resample it unevenly. An animated image
      * plays in it while it is asked for.
+     *
+     * @param fill whether the picture is stretched to the whole square, as the emojis of the chat's panel are; otherwise it keeps the
+     *             size it has against {@link #ICON_SIDE}, so a small picture (the dot of an empty emblem place) stays small in its tile
      */
-    public static Optional<Icon> icon(String id, int screenSide) {
+    public static Optional<Icon> icon(String id, int screenSide, boolean fill) {
         Entry entry = ENTRIES.get(id);
         if (entry == null || entry.iconSource == null) {
             return Optional.empty();
         }
         entry.iconDrawnAt = System.currentTimeMillis();
-        int side = Math.max(4, Math.min(512, screenSide));
-        DynamicImage image = entry.icons.get(side);
+        IconKey key = new IconKey(Math.max(4, Math.min(512, screenSide)), fill);
+        DynamicImage image = entry.icons.get(key);
         if (image == null) {
-            image = register(Minecraft.getInstance(), "inline_art/" + id + "_icon" + side, iconPixels(entry, side));
-            entry.icons.put(side, image);
+            image = register(Minecraft.getInstance(), "inline_art/" + id + "_icon" + key.side() + (fill ? "_fill" : ""), iconPixels(entry, key));
+            entry.icons.put(key, image);
         }
-        return Optional.of(new Icon(image.id(), side));
+        return Optional.of(new Icon(image.id(), key.side()));
     }
 
-    /** What the picture of an item shows now, at the given size. */
-    private static Pixels iconPixels(Entry entry, int side) {
-        return scale(entry.iconFrames.isEmpty() ? entry.iconSource : entry.iconFrames.get(entry.frame), side, side, side, side, 0, 0);
+    /** What the picture of an item shows now, at the size and in the way of the key. */
+    private static Pixels iconPixels(Entry entry, IconKey key) {
+        int side = key.side();
+        int drawn = key.fill() ? side : Math.max(1, Math.round(side * entry.iconFraction));
+        int offset = (side - drawn) / 2;
+        return scale(entry.iconFrames.isEmpty() ? entry.iconSource : entry.iconFrames.get(entry.frame), side, side, drawn, drawn, offset, offset);
     }
 
     /** Whether the image was asked for and could not be loaded after every attempt, so a screen waiting for it can say so. */
@@ -247,7 +259,7 @@ public final class InlineArtTextures {
                     showIn(entry.dynamic, entry.frames.get(entry.frame));
                 }
                 if (iconDrawn) {
-                    entry.icons.forEach((side, image) -> showIn(image, iconPixels(entry, side)));
+                    entry.icons.forEach((key, image) -> showIn(image, iconPixels(entry, key)));
                 }
             }
         }
@@ -315,8 +327,8 @@ public final class InlineArtTextures {
             BufferedImage source = ImageDecoder.decode(bytes);
             BufferedImage original = nativePixels(source);
             BufferedImage trimmed = trim(original);
-            return new Prepared(glyphPixels(trimmed, scale, size), iconSource(source, original, ICON_SIDE), trimmed, scale, List.of(), List.of(),
-                    List.of());
+            return new Prepared(glyphPixels(trimmed, scale, size), iconSource(source, original, ICON_SIDE), iconFraction(source, original),
+                    trimmed, scale, List.of(), List.of(), List.of());
         } catch (ImageDecoder.DecodeException e) {
             throw new IllegalStateException(e.failure().name(), e);
         }
@@ -333,9 +345,11 @@ public final class InlineArtTextures {
         List<Pixels> frames = new ArrayList<>();
         List<BufferedImage> iconFrames = new ArrayList<>();
         List<Integer> delays = new ArrayList<>();
+        float[] fraction = new float[1];
         try {
             GifDecoder.frames(bytes, MAX_ANIMATION_FRAMES, (canvas, delay) -> {
                 frames.add(glyphPixels(canvas, scale, size));
+                fraction[0] = iconFraction(canvas, canvas);
                 // Never read as enlarged art: frames of one animation could then be told apart and come out at different sizes
                 iconFrames.add(iconSource(canvas, canvas, MAX_ICON_FRAME_SIDE));
                 delays.add(delay);
@@ -346,7 +360,7 @@ public final class InlineArtTextures {
         if (frames.size() < 2) {
             return Optional.empty();
         }
-        return Optional.of(new Prepared(frames.get(0), iconFrames.get(0), null, scale, List.copyOf(frames), List.copyOf(iconFrames), List.copyOf(delays)));
+        return Optional.of(new Prepared(frames.get(0), iconFrames.get(0), fraction[0], null, scale, List.copyOf(frames), List.copyOf(iconFrames), List.copyOf(delays)));
     }
 
     /**
@@ -364,6 +378,14 @@ public final class InlineArtTextures {
         BufferedImage square = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);
         square.setRGB(0, 0, side, side, pixels.argb(), 0, side);
         return square;
+    }
+
+    /**
+     * How much of a tile an item's picture takes when it is not stretched: art with a native pixel grid fills it, any other picture takes
+     * its own size against {@link #ICON_SIDE}, as an emblem of 128 pixels or more fills its tile and a smaller one is drawn smaller.
+     */
+    private static float iconFraction(BufferedImage source, BufferedImage original) {
+        return original != source ? 1.0F : Math.min(1.0F, Math.max(source.getWidth(), source.getHeight()) / (float) ICON_SIDE);
     }
 
     /** The glyph's pixels: as tall as it is drawn on screen, so one texture pixel is one screen pixel at this GUI scale. */
@@ -517,6 +539,7 @@ public final class InlineArtTextures {
     private static void show(Minecraft client, String id, Entry entry, Prepared prepared) {
         entry.trimmed = prepared.trimmed();
         entry.iconSource = prepared.icon();
+        entry.iconFraction = prepared.iconFraction();
         showGlyph(client, id, entry, prepared.glyph(), prepared.scale());
         // Past the limit the image stays on its first frame
         long pixels = prepared.animationPixels();
