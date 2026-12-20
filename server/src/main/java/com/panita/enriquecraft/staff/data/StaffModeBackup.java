@@ -2,6 +2,9 @@ package com.panita.enriquecraft.staff.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.panita.enriquecraft.staff.service.Teleporter;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ItemStackWithSlot;
@@ -16,6 +19,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * What a staff member had as a regular player when they entered staff mode, to give it back exactly when they leave it. Every stack
@@ -26,9 +30,10 @@ import java.util.List;
  *                   the game adds those by itself
  * @param effects    the active effects with the time they had left
  * @param vitals     health, food and experience
+ * @param place      where the player stood; absent in a backup made before it was kept
  */
 public record StaffModeBackup(List<ItemStackWithSlot> items, List<AttributeInstance.Packed> attributes, List<MobEffectInstance> effects,
-                              Vitals vitals) {
+                              Vitals vitals, Optional<Place> place) {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(StaffModeBackup.class);
 
@@ -36,7 +41,8 @@ public record StaffModeBackup(List<ItemStackWithSlot> items, List<AttributeInsta
             tolerantList(ItemStackWithSlot.CODEC).fieldOf("items").forGetter(StaffModeBackup::items),
             tolerantList(AttributeInstance.Packed.CODEC).fieldOf("attributes").forGetter(StaffModeBackup::attributes),
             tolerantList(MobEffectInstance.CODEC).fieldOf("effects").forGetter(StaffModeBackup::effects),
-            Vitals.CODEC.fieldOf("vitals").forGetter(StaffModeBackup::vitals)
+            Vitals.CODEC.fieldOf("vitals").forGetter(StaffModeBackup::vitals),
+            Place.CODEC.optionalFieldOf("place").forGetter(StaffModeBackup::place)
     ).apply(instance, StaffModeBackup::new));
 
     public StaffModeBackup {
@@ -64,11 +70,18 @@ public record StaffModeBackup(List<ItemStackWithSlot> items, List<AttributeInsta
             }
         }
         return new StaffModeBackup(items, player.getAttributes().pack(),
-                player.getActiveEffects().stream().map(MobEffectInstance::new).toList(), Vitals.of(player));
+                player.getActiveEffects().stream().map(MobEffectInstance::new).toList(), Vitals.of(player), Optional.of(Place.of(player)));
     }
 
-    /** Replaces what the player has now with what is in this backup. */
-    public void restore(ServerPlayer player) {
+    /**
+     * Replaces what the player has now with what is in this backup, and sends them back where they stood.
+     *
+     * @return false when the place could not be gone back to (its dimension no longer exists); everything else is restored anyway
+     */
+    public boolean restore(ServerPlayer player) {
+        // First, so the health and effects given back are not lost to a fall from where staff mode left the player
+        boolean placed = place.map(saved -> saved.sendBack(player)).orElse(true);
+        player.resetFallDistance();
         Inventory inventory = player.getInventory();
         inventory.clearContent();
         for (ItemStackWithSlot entry : items) {
@@ -82,6 +95,7 @@ public record StaffModeBackup(List<ItemStackWithSlot> items, List<AttributeInsta
         effects.forEach(effect -> player.addEffect(new MobEffectInstance(effect)));
         // Last, since the attributes and effects decide how much health and absorption the player can have
         vitals.restore(player);
+        return placed;
     }
 
     /** Leaves the modifiers that are not saved alone: they come from worn items and from the game mode, and follow those by themselves. */
@@ -97,6 +111,27 @@ public record StaffModeBackup(List<ItemStackWithSlot> items, List<AttributeInsta
                 instance.setBaseValue(saved.baseValue());
                 saved.modifiers().forEach(instance::addOrReplacePermanentModifier);
             }
+        }
+    }
+
+    /** Where a player stood and which way they faced. */
+    public record Place(ResourceKey<Level> dimension, double x, double y, double z, float yaw, float pitch) {
+
+        static final Codec<Place> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(Place::dimension),
+                Codec.DOUBLE.fieldOf("x").forGetter(Place::x),
+                Codec.DOUBLE.fieldOf("y").forGetter(Place::y),
+                Codec.DOUBLE.fieldOf("z").forGetter(Place::z),
+                Codec.FLOAT.fieldOf("yaw").forGetter(Place::yaw),
+                Codec.FLOAT.fieldOf("pitch").forGetter(Place::pitch)
+        ).apply(instance, Place::new));
+
+        private static Place of(ServerPlayer player) {
+            return new Place(player.level().dimension(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        }
+
+        private boolean sendBack(ServerPlayer player) {
+            return Teleporter.teleport(player, dimension, x, y, z, yaw, pitch) == Teleporter.Result.TELEPORTED;
         }
     }
 

@@ -15,10 +15,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,7 +40,8 @@ class StaffModeBackupTest {
                 List.of(new AttributeInstance.Packed(Attributes.MAX_HEALTH, 30.0, List.of(new AttributeModifier(
                         Identifier.withDefaultNamespace("extra"), 4.0, AttributeModifier.Operation.ADD_VALUE)))),
                 List.of(new MobEffectInstance(MobEffects.SPEED, 1200, 2)),
-                new StaffModeBackup.Vitals(17.5F, 2.0F, 13, 1.5F, 42, 0.25F, 4321));
+                new StaffModeBackup.Vitals(17.5F, 2.0F, 13, 1.5F, 42, 0.25F, 4321),
+                Optional.of(new StaffModeBackup.Place(Level.NETHER, 12.5, 70.0, -340.25, 90.0F, -15.0F)));
     }
 
     private static Tag encoded() {
@@ -60,6 +63,18 @@ class StaffModeBackupTest {
         }
         assertEquals(sample().attributes(), backup.attributes());
         assertEquals(sample().effects(), backup.effects());
+        assertEquals(sample().vitals(), backup.vitals());
+        assertEquals(sample().place(), backup.place());
+    }
+
+    @Test
+    void aBackupFromBeforeThePlaceWasKeptStillReads() {
+        CompoundTag tag = (CompoundTag) encoded();
+        tag.remove("place");
+
+        StaffModeBackup backup = decoded(tag);
+
+        assertEquals(Optional.empty(), backup.place());
         assertEquals(sample().vitals(), backup.vitals());
     }
 

@@ -27,9 +27,10 @@ public final class StaffMessages {
     }
 
     public static final class Mode {
-        public static final String DESCRIPTION = "Cambia entre jugador normal y modo staff: guarda tus cosas y te pone en creativo, o te las devuelve";
+        public static final String DESCRIPTION = "Cambia entre jugador normal y modo staff: guarda tus cosas y tu posición y te pone en creativo, o te lo devuelve";
         public static final String ENTERED = "Modo staff <bold>activado</bold>: tu inventario está guardado y lo recuperas al volver a usar <white>/staff mode</white>.";
-        public static final String LEFT = "Modo staff <bold>desactivado</bold>: has recuperado tu inventario, atributos y efectos.";
+        public static final String LEFT = "Modo staff <bold>desactivado</bold>: has recuperado tu inventario, atributos y efectos, y has vuelto a donde estabas.";
+        public static final String LEFT_HERE = "Modo staff <bold>desactivado</bold>: has recuperado tu inventario, atributos y efectos, pero la dimensión donde estabas ya no existe, así que te quedas aquí.";
         public static final String DEAD = "No puedes cambiar de modo mientras estás muerto.";
         public static final String STILL_ACTIVE = "Sigues en modo staff y tu inventario está guardado. Usa <white>/staff mode</white> para recuperarlo.";
 

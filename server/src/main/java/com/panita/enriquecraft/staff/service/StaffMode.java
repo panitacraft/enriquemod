@@ -9,8 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 
 /**
- * Turns a staff member from a regular player into staff and back: entering puts away everything they have and gives them creative mode
- * with an empty inventory, and leaving gives it all back in survival mode.
+ * Turns a staff member from a regular player into staff and back: entering puts away everything they have and where they stand and
+ * gives them creative mode with an empty inventory, and leaving gives it all back in survival mode, where they stood.
  * <p>
  * The backup is attached to the player, so the game writes it in the same file as their inventory, in one step. That is what makes it
  * safe: whenever the server stops, the file holds either the regular player with their things or the staff member with the backup of
@@ -22,6 +22,8 @@ public final class StaffMode {
     /** What running the command did. */
     public enum Outcome {
         ENTERED, LEFT,
+        /** Everything was given back, but the place the player stood in is in a dimension the server no longer has. */
+        LEFT_HERE,
         /** A dead player's things are gone or about to be replaced when they respawn, so nothing can be put away or given back. */
         DEAD
     }
@@ -56,9 +58,9 @@ public final class StaffMode {
 
     private static Outcome leave(ServerPlayer player) {
         player.setGameMode(GameType.SURVIVAL);
-        player.getAttachedOrThrow(BACKUP).restore(player);
+        boolean placed = player.getAttachedOrThrow(BACKUP).restore(player);
         // Only once everything is back
         player.removeAttached(BACKUP);
-        return Outcome.LEFT;
+        return placed ? Outcome.LEFT : Outcome.LEFT_HERE;
     }
 }
