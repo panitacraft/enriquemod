@@ -10,6 +10,9 @@
   "icon": "assets/enriquecraft/icon.png",
   "environment": "client",
   "entrypoints": {
+    "preLaunch": [
+      "com.panita.enriquecraft.client.share.ClipboardAccess"
+    ],
     "client": [
       "com.panita.enriquecraft.client.EnriquecraftClient"
     ]
