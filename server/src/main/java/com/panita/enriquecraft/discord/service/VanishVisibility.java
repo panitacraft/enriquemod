@@ -26,9 +26,9 @@ public final class VanishVisibility implements PlayerVisibility {
     public static void follow(GameReporter reporter, PlayerInfos infos) {
         VanishEvents.VANISH_EVENT.register((player, vanished) -> {
             if (vanished) {
-                reporter.left(infos.of(player));
+                reporter.left(infos.of(player), player.getId());
             } else {
-                reporter.revealed(infos.of(player));
+                reporter.revealed(infos.of(player), player.getId());
             }
         });
     }

@@ -13,6 +13,7 @@
     "PlayerDisplayNameMixin",
     "PlayerInfoEntryMixin",
     "PlayerListSystemMessageMixin",
+    "ServerGamePacketListenerLeaveMixin",
     "ServerPlayerTabNameMixin",
     "ServerScoreboardMixin",
     "TrackedEntityInvoker"

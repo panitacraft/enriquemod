@@ -72,6 +72,14 @@ public final class ChatHooks {
         systemMessages.joinEnds();
     }
 
+    public void leaveBegins(ServerPlayer player) {
+        systemMessages.leaveBegins(player);
+    }
+
+    public void leaveEnds() {
+        systemMessages.leaveEnds();
+    }
+
     /** The profile a client is told a player has: the nickname as the name when they have one, with the same id and skin. */
     public GameProfile profileShownToClients(ServerPlayer player, GameProfile real) {
         return nicknames.plainNicknameOf(player.getUUID())
