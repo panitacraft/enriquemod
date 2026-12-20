@@ -267,7 +267,7 @@ public final class EmojiPicker {
          */
         private static boolean drawEmoji(GuiGraphicsExtractor graphics, GuildEmojis.Emoji emoji, int x, int y, int size) {
             int side = size * Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
-            Optional<InlineArtTextures.Icon> icon = InlineArtTextures.icon(emoji.artId(), side);
+            Optional<InlineArtTextures.Icon> icon = InlineArtTextures.icon(emoji.artId(), side, true);
             if (icon.isEmpty()) {
                 return false;
             }

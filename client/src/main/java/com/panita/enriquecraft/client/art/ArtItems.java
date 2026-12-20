@@ -61,6 +61,6 @@ public final class ArtItems {
             return Optional.empty();
         }
         String id = data.copyTag().getStringOr(ArtLinks.ITEM_KEY, "");
-        return id.isEmpty() ? Optional.empty() : InlineArtTextures.icon(id, screenSide);
+        return id.isEmpty() ? Optional.empty() : InlineArtTextures.icon(id, screenSide, false);
     }
 }
