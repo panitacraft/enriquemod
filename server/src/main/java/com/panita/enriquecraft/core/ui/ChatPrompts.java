@@ -50,7 +50,12 @@ public final class ChatPrompts {
      * @param cancel runs when the player backs out
      */
     public void ask(ServerPlayer player, Component field, Consumer<String> answer, Runnable cancel) {
-        messenger.send(player, Message.info(Messages.Gui.PROMPT).with("field", field));
+        ask(player, Message.info(Messages.Gui.PROMPT).with("field", field), answer, cancel);
+    }
+
+    /** Sends the player an instruction of its own, which should name the word that cancels, and waits for the answer. */
+    public void ask(ServerPlayer player, Message instruction, Consumer<String> answer, Runnable cancel) {
+        messenger.send(player, instruction);
         expect(player.getUUID(), answer, cancel);
     }
 

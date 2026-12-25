@@ -149,7 +149,7 @@ public final class TeamView {
     }
 
     /** The name of the team in its own color. */
-    private static Component name(Team team) {
+    public static Component name(Team team) {
         return Component.literal(team.displayName()).withColor(rgb(team));
     }
 
